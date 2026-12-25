@@ -108,7 +108,7 @@ def ekle_poly(e, dis, delik, k):
         if D: o['delik'] = D
         st = stil(tur, kat or yuk/3.2, t); st != 'kamienica' and o.update(stil=st)
         if renk(t): o['renk'] = renk(t); say['renkli'] += 1
-        if b == 'manufaktura' and a > 150 and k != 'w174638513' and la < 51.7815 and lo < 19.4503: o.update(renk='#9a4632', stil='fabrika')   # Poznański fabrikası: sıvasız kırmızı tuğla
+        if b == 'manufaktura' and a > 150 and k != 'w174638513' and 51.7772 < la < 51.7815 and lo < 19.4503: o.update(renk='#9a4632', stil='fabrika')   # Poznański fabrikası: sıvasız kırmızı tuğla
         o.update({a: v for a, v in GORUNUM.get(k, {}).items() if a in ('renk', 'cati', 'stil')})
         if tahmin: o['tahmin'] = 1
         if t.get('name'): o['ad'] = t['name']
