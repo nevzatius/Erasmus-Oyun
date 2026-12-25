@@ -337,12 +337,189 @@ function ec1Yapilari(o, grup) {
   ekleMesh(grup, koyuG, new THREE.MeshLambertMaterial({ color: 0x262932 }));
 }
 
+/* ---------- 4. Yakın binalar (60 m) ve simgeler: saçak çıkıntısı ve balkon (InstancedMesh, <= 400) ---------- */
+function cepheDetayKur(o, grup) {
+  const MAX_SACAK = 220, MAX_BALKON = 180, H_IZ = 60;
+  const SIMGE_ID = new Set(['w37550695', 'w36894066', 'w188336616', 'r16510680']);
+  for (const y of o.dizin?.ozel || []) if (y.bina) SIMGE_ID.add(y.bina);
+
+  const sacakGeo = birlestir([
+    new THREE.BoxGeometry(1, .28, .50).translate(0, -.16, .25),
+    new THREE.BoxGeometry(1, .14, .68).translate(0, .05, .34),
+  ]);
+  const balkonGeo = birlestir([
+    new THREE.BoxGeometry(2.3, .15, 1.02).translate(0, 0, .51),
+    new THREE.BoxGeometry(2.3, .06, .06).translate(0, .94, .99),
+    new THREE.BoxGeometry(.06, .06, 1.02).translate(-1.12, .94, .51),
+    new THREE.BoxGeometry(.06, .06, 1.02).translate(1.12, .94, .51),
+    new THREE.BoxGeometry(2.26, .24, .05).translate(0, .18, .98),
+    new THREE.BoxGeometry(.05, .88, .05).translate(-1.12, .48, .98),
+    new THREE.BoxGeometry(.05, .88, .05).translate(-.56, .48, .98),
+    new THREE.BoxGeometry(.05, .88, .05).translate(0, .48, .98),
+    new THREE.BoxGeometry(.05, .88, .05).translate(.56, .48, .98),
+    new THREE.BoxGeometry(.05, .88, .05).translate(1.12, .48, .98),
+    new THREE.BoxGeometry(.14, .22, .56).translate(-.82, -.16, .28),
+    new THREE.BoxGeometry(.14, .22, .56).translate(.82, -.16, .28),
+  ]);
+
+  const sacakMat = new THREE.MeshLambertMaterial({ color: 0xe6dfd0 });
+  const balkonMat = new THREE.MeshLambertMaterial({ color: 0xd9d2c4 });
+  const sacakMesh = new THREE.InstancedMesh(sacakGeo, sacakMat, MAX_SACAK);
+  const balkonMesh = new THREE.InstancedMesh(balkonGeo, balkonMat, MAX_BALKON);
+  sacakMesh.count = balkonMesh.count = 0;
+  sacakMesh.receiveShadow = balkonMesh.receiveShadow = true;
+  sacakMesh.frustumCulled = balkonMesh.frustumCulled = false;
+  grup.add(sacakMesh, balkonMesh);
+
+  const izgara = new Map(), simgeListe = [];
+  for (const z of o.veri) {
+    for (const b of z.binalar) {
+      if (b.tur === 'roof' || b.h < 6 || b.stil === 'cam' || /garage|shed/.test(b.tur || '')) continue;
+      const p = b.p;
+      if (!p || p.length < 3) continue;
+      const A = alan(p), s = A >= 0 ? 1 : -1;
+      let sx = 0, sy = 0;
+      for (const q of p) { sx += q[0]; sy += q[1]; }
+      const cx = sx / p.length, cy = sy / p.length;
+      let r = 0;
+      const kenarlar = [];
+      for (let i = 0; i < p.length; i++) {
+        const a = p[i], q = p[(i + 1) % p.length];
+        const d = Math.hypot(a[0] - cx, a[1] - cy);
+        if (d > r) r = d;
+        const dx = q[0] - a[0], dy = q[1] - a[1], L = Math.hypot(dx, dy);
+        if (L < 4.2) continue;
+        const nx = s * dy / L, ny = -s * dx / L;
+        kenarlar.push({
+          ax: a[0], ay: a[1], dx, dy,
+          mx: (a[0] + q[0]) / 2, my: (a[1] + q[1]) / 2,
+          L, nx, ny, aci: Math.atan2(nx, -ny),
+        });
+      }
+      if (!kenarlar.length) continue;
+      const simgeMi = SIMGE_ID.has(b.id);
+      const kayit = {
+        b, cx, cy, r, h: b.h, stil: b.stil || '', simgeMi, kenarlar,
+        renk: b.stil === 'fabrika' ? 0xd9c7a8 : b.stil === 'saray' ? 0xefe9db : 0xe0d8c8,
+      };
+      if (simgeMi) simgeListe.push(kayit);
+      const gx0 = Math.floor((cx - r) / H_IZ), gx1 = Math.floor((cx + r) / H_IZ);
+      const gy0 = Math.floor((cy - r) / H_IZ), gy1 = Math.floor((cy + r) / H_IZ);
+      for (let gx = gx0; gx <= gx1; gx++) {
+        for (let gy = gy0; gy <= gy1; gy++) {
+          const k = gx + ',' + gy;
+          let arr = izgara.get(k);
+          if (!arr) izgara.set(k, arr = []);
+          arr.push(kayit);
+        }
+      }
+    }
+  }
+
+  const _m4 = new THREE.Matrix4(), _q = new THREE.Quaternion(), _pos = new THREE.Vector3(), _olc = new THREE.Vector3(), _eks = new THREE.Vector3(0, 1, 0), _col = new THREE.Color();
+  const _gordu = new Set(), _aday = [];
+  let sonX = 1e9, sonY = 1e9;
+
+  function guncelle(bx, by, icerde) {
+    if (icerde) {
+      sacakMesh.visible = balkonMesh.visible = false;
+      return;
+    }
+    sacakMesh.visible = balkonMesh.visible = true;
+    const dx0 = bx - sonX, dy0 = by - sonY;
+    if (dx0 * dx0 + dy0 * dy0 < 144) return;
+    sonX = bx; sonY = by;
+
+    _gordu.clear();
+    _aday.length = 0;
+
+    // 1) Ana simge binalar (260 m içindeyse öncelikli)
+    for (let i = 0; i < simgeListe.length; i++) {
+      const k = simgeListe[i];
+      const d = Math.hypot(k.cx - bx, k.cy - by) - k.r;
+      if (d < 260) {
+        _gordu.add(k);
+        k._d = d - 40;   // simge önceliği
+        _aday.push(k);
+      }
+    }
+
+    // 2) Oyuncuya 60 m'den yakın binalar
+    const gx0 = Math.floor((bx - 60) / H_IZ), gx1 = Math.floor((bx + 60) / H_IZ);
+    const gy0 = Math.floor((by - 60) / H_IZ), gy1 = Math.floor((by + 60) / H_IZ);
+    for (let gx = gx0; gx <= gx1; gx++) {
+      for (let gy = gy0; gy <= gy1; gy++) {
+        const arr = izgara.get(gx + ',' + gy);
+        if (!arr) continue;
+        for (let i = 0; i < arr.length; i++) {
+          const k = arr[i];
+          if (_gordu.has(k)) continue;
+          const d = Math.hypot(k.cx - bx, k.cy - by) - k.r;
+          if (d <= 60) {
+            _gordu.add(k);
+            k._d = d;
+            _aday.push(k);
+          }
+        }
+      }
+    }
+
+    _aday.sort((a, b) => a._d - b._d);
+
+    let sN = 0, bN = 0;
+    for (let i = 0; i < _aday.length && (sN + bN) < 400; i++) {
+      const k = _aday[i];
+      _col.setHex(k.renk);
+      const katAdim = k.stil === 'fabrika' || k.stil === 'saray' ? 3.5 : 3.3;
+      const katSay = Math.round(k.h / katAdim);
+      const balkonlu = k.stil !== 'fabrika' && katSay >= 3;
+
+      for (let j = 0; j < k.kenarlar.length && (sN + bN) < 400; j++) {
+        const e = k.kenarlar[j];
+        if (sN < MAX_SACAK) {
+          _q.setFromAxisAngle(_eks, e.aci);
+          _m4.compose(_pos.set(e.mx, k.h - .04, -e.my), _q, _olc.set(e.L + .36, 1, 1));
+          sacakMesh.setMatrixAt(sN, _m4);
+          sacakMesh.setColorAt(sN, _col);
+          sN++;
+        }
+        if (balkonlu && bN < MAX_BALKON && e.L >= 6.8 && (sN + bN) < 400) {
+          _q.setFromAxisAngle(_eks, e.aci);
+          const adet = e.L >= 16 ? 2 : 1;
+          const ustKat = Math.min(4, katSay - 1);
+          for (let kat = 2; kat <= ustKat && bN < MAX_BALKON && (sN + bN) < 400; kat++) {
+            const byuk = k.stil === '' && katSay >= 2 ? (1.18 + (kat - 1) * (katSay - 1.18) / (katSay - 1)) * katAdim : kat * katAdim;
+            for (let m = 0; m < adet && bN < MAX_BALKON && (sN + bN) < 400; m++) {
+              const t = adet === 1 ? .5 : (m === 0 ? .30 : .70);
+              const px = e.ax + e.dx * t, py = e.ay + e.dy * t;
+              _m4.compose(_pos.set(px, byuk - .08, -py), _q, _olc.set(1, 1, 1));
+              balkonMesh.setMatrixAt(bN, _m4);
+              balkonMesh.setColorAt(bN, _col);
+              bN++;
+            }
+          }
+        }
+      }
+    }
+
+    sacakMesh.count = sN;
+    balkonMesh.count = bN;
+    sacakMesh.instanceMatrix.needsUpdate = true;
+    balkonMesh.instanceMatrix.needsUpdate = true;
+    if (sacakMesh.instanceColor) sacakMesh.instanceColor.needsUpdate = true;
+    if (balkonMesh.instanceColor) balkonMesh.instanceColor.needsUpdate = true;
+  }
+
+  return guncelle;
+}
+
 export function simgelerKur(o) {
   const grup = new THREE.Group();
   grup.name = 'simgeler';
   poznanskiKubbeleri(o, grup);
   manufakturaKapisi(o, grup);
   ec1Yapilari(o, grup);
+  o.detayGuncelle = cepheDetayKur(o, grup);
   o.sahne.add(grup);
   o.simgeler = grup;
   o.ciz();

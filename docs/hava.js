@@ -14,10 +14,21 @@ export function uygula(kod, derece, gunduz) {
 }
 o.havaKare = dt => {
   yagis.visible = !!tur && !o.ortam.icerde; if (!yagis.visible) return; t += dt;
-  const s = o.olcek * 2.6, a = g.attributes.position.array, kar = tur === 'kar', hiz = kar ? .1 : .75, boy = kar ? s * .0028 : s * .016;
+  const goz = !!o.goz?.etkin;
+  const s = goz ? 36 : o.olcek * 2.6;
+  const cx = goz ? o.kam.position.x : o.hedef.x;
+  const cz = goz ? o.kam.position.z : o.hedef.z;
+  const a = g.attributes.position.array, kar = tur === 'kar', hiz = kar ? (goz ? .14 : .1) : (goz ? 1.15 : .75);
+  const boy = goz ? (kar ? .14 : .65) : (kar ? s * .0028 : s * .016);
+  const alan = s * 1.4, yuk = s * .6, kay = kar ? s * .006 : 0;
+  if (mat.depthTest !== goz) { mat.depthTest = goz; mat.needsUpdate = true; }
   for (let i = 0; i < N; i++) {
-    const x = (P[i * 3] - .5) * s * 1.4 + o.hedef.x + (kar ? Math.sin(t + i) * s * .006 : 0), z = (P[i * 3 + 1] - .5) * s * 1.4 + o.hedef.z, y = (1 - (P[i * 3 + 2] + t * hiz * (.8 + i % 5 / 12)) % 1) * s * .6;
-    a.set([x, y, z, x + (kar ? boy : 0), y + boy, z], i * 6);
+    const j = i * 3, k = i * 6;
+    const x = (P[j] - .5) * alan + cx + (kar ? Math.sin(t + i) * kay : 0);
+    const z = (P[j + 1] - .5) * alan + cz;
+    const y = (1 - (P[j + 2] + t * hiz * (.8 + (i % 5) / 12)) % 1) * yuk;
+    a[k] = x; a[k + 1] = y; a[k + 2] = z;
+    a[k + 3] = x + (kar ? boy : 0); a[k + 4] = y + boy; a[k + 5] = z;
   }
   g.attributes.position.needsUpdate = true;
 };

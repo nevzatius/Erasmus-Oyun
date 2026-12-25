@@ -72,8 +72,9 @@ export function lambaSistemiKur(YOL, YON) {
   });
 
   const lambaIzgara = new Map();
-  const haleler = [];
+  const havaHaleler = [], yerHaleler = [];
   let sonGece = true;
+  let gozModu = false;
   let toplam = 0;
 
   function yakinLamba(x, y) {
@@ -182,9 +183,11 @@ export function lambaSistemiKur(YOL, YON) {
     direk.frustumCulled = ampul.frustumCulled = havaHale.frustumCulled = yerHale.frustumCulled = false;
     havaHale.renderOrder = 2;
     yerHale.renderOrder = 1;
-    havaHale.visible = yerHale.visible = sonGece;
+    havaHale.visible = sonGece && !gozModu;
+    yerHale.visible = sonGece;
 
-    haleler.push(havaHale, yerHale);
+    havaHaleler.push(havaHale);
+    yerHaleler.push(yerHale);
     grup.add(direk, ampul, havaHale, yerHale);
     return n;
   }
@@ -192,8 +195,14 @@ export function lambaSistemiKur(YOL, YON) {
   function geceAyarla(n) {
     sonGece = !!n;
     ampulMat.color.setHex(sonGece ? 0xffe6a3 : 0x7c828f);
-    for (const h of haleler) h.visible = sonGece;
+    for (const h of havaHaleler) h.visible = sonGece && !gozModu;
+    for (const h of yerHaleler) h.visible = sonGece;
   }
 
-  return { bolgeEkle, geceAyarla, get sayi() { return toplam; } };
+  function gozAyarla(etkin) {
+    gozModu = !!etkin;
+    for (const h of havaHaleler) h.visible = sonGece && !gozModu;
+  }
+
+  return { bolgeEkle, geceAyarla, gozAyarla, get sayi() { return toplam; } };
 }

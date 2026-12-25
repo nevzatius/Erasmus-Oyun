@@ -386,6 +386,20 @@ function kasaBip() {
   osc.start(t); osc.stop(t + 0.085);
 }
 
+function biletBip() {
+  if (!aktifMi()) return;
+  const t = ctx.currentTime;
+  for (const [f, gec, sure] of [[1560, 0, 0.075], [2080, 0.09, 0.11]]) {
+    const osc = ctx.createOscillator(), g = ctx.createGain();
+    osc.type = 'sine'; osc.frequency.setValueAtTime(f, t + gec);
+    g.gain.setValueAtTime(0.0008, t + gec);
+    g.gain.linearRampToValueAtTime(0.15, t + gec + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0008, t + gec + sure);
+    osc.connect(g).connect(ana);
+    osc.start(t + gec); osc.stop(t + gec + sure + 0.02);
+  }
+}
+
 function tramvayCan(yakinlik) {
   if (!aktifMi() || yakinlik <= 0.02) return;
   const t = ctx.currentTime;
@@ -655,6 +669,7 @@ addEventListener('keydown', e => {
 o.ses = {
   kare,
   kasaBip,
+  biletBip,
   bisikletZili,
   sahneBasla(sure = 18) { if (ctx) sahneBitis = ctx.currentTime + sure; },
   get acik() { return acik; },
