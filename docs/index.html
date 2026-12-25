@@ -6,6 +6,7 @@
 canvas{display:block;touch-action:none;cursor:grab}canvas.tut{cursor:grabbing}canvas.sec{cursor:pointer}
 button{font:inherit;font-weight:600;border:0;border-radius:9px;background:#fff;color:inherit;padding:8px 13px;white-space:nowrap;cursor:pointer}
 button:hover{background:#e6eaf5}button.acik{background:#1c2338;color:#fff}button:focus-visible{outline:3px solid #f5c542;outline-offset:2px}
+#sesBtn::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#9aa3ba;margin-right:5px;vertical-align:middle}#sesBtn.acik::before{background:#3fa66b}
 #ust{position:fixed;left:14px;top:14px;right:14px;display:flex;gap:8px;align-items:flex-start;pointer-events:none}#ust>*{pointer-events:auto}
 #baslik{background:#fff;border-radius:9px;padding:8px 13px;margin-right:auto}#baslik b{display:block;font-size:16px}
 #yerler{position:fixed;right:14px;top:60px;width:250px;max-height:calc(100% - 160px);overflow:auto;background:#fff;border-radius:9px;padding:6px}#yerler[hidden]{display:none}
@@ -29,11 +30,11 @@ dialog{border:0;border-radius:12px;padding:18px;width:min(470px,94vw);max-height
 fieldset{border:0;padding:0;margin:0 0 7px;display:flex;flex-wrap:wrap;gap:6px}legend,label{font-size:13px;font-weight:600;padding:0 0 3px}#secenek button{background:#e8ecf5;padding:6px 10px}#secenek .renk{width:34px;height:34px;padding:0;border:2px solid #0002}#secenek [aria-pressed=true]{outline:3px solid #1c2338;outline-offset:1px}
 #ad{font:inherit;width:100%;padding:8px;border:1px solid #9aa3ba;border-radius:7px;margin-bottom:8px}#basla{grid-column:1/-1;background:#1c2338;color:#fff;padding:12px;font-size:16px}
 @media (pointer:coarse){.oyunda #kol{display:block}#eylem{left:auto;right:calc(18px + env(safe-area-inset-right));bottom:calc(58px + env(safe-area-inset-bottom));transform:none;max-width:50vw;white-space:normal;min-height:64px}}
-@media (max-width:620px){#ust{left:10px;top:10px;right:10px;flex-wrap:wrap;gap:6px}#ust button{padding:7px 9px;font-size:12.5px}#baslik{flex-basis:100%;padding:6px 10px;font-size:12.5px}#baslik b{font-size:14.5px}#gorev{left:10px;top:120px;width:min(290px,calc(100% - 20px))}#yerler{right:10px;top:120px;max-height:calc(100% - 170px)}#karakterForm{grid-template-columns:1fr}#vitrin{height:130px;width:106px;justify-self:center}dialog{padding:14px}}
+@media (max-width:620px){#ust{left:10px;top:10px;right:10px;flex-wrap:wrap;gap:5px}#ust button{padding:6px 8px;font-size:12px}#baslik{flex-basis:100%;padding:6px 10px;font-size:12.5px}#baslik b{font-size:14.5px}#gorev{left:10px;top:120px;width:min(290px,calc(100% - 20px))}#yerler{right:10px;top:120px;max-height:calc(100% - 170px)}#karakterForm{grid-template-columns:1fr}#vitrin{height:130px;width:106px;justify-self:center}dialog{padding:14px}}
 @media (max-height:480px){#gorev{top:96px;width:250px}#kol{width:104px;height:104px}#kol i{inset:27px}}
 </style>
 <script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script></head>
-<body><div id="ust"><div id="baslik"><b id="bolgeAd">Łódź</b><span id="durum">Yükleniyor…</span><br><span id="hava"></span></div><button id="haritaBtn">Harita</button><button id="karakterBtn">Karakter</button><button id="isik">Gündüz yap</button><button id="yerBtn" aria-expanded="false">Yerler</button></div>
+<body><div id="ust"><div id="baslik"><b id="bolgeAd">Łódź</b><span id="durum">Yükleniyor…</span><br><span id="hava"></span></div><button id="haritaBtn">Harita</button><button id="karakterBtn">Karakter</button><button id="isik">Gündüz yap</button><button id="yerBtn" aria-expanded="false">Yerler</button><button id="sesBtn" aria-pressed="true">Ses</button></div>
 <div id="yerler" hidden></div><nav id="alt" aria-label="Bölgeler"></nav>
 <div id="kaynak">Harita: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · Hava: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></div>
 <div id="gorev"><b id="gorevAd"></b><span id="gorevMetin"></span><div id="pusula"><span id="ok"></span><span id="mesafe"></span></div></div>

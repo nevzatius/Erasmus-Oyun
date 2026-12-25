@@ -129,7 +129,7 @@ function odaKur(y) {
   const nk = (tur, x, z, metin) => { E.push({ tur, x, z, metin }); const h = new THREE.Mesh(new THREE.RingGeometry(.7, .95, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xf5c542 })); h.position.set(x, .05, z); g.add(h); };
   const kisi = (x, z, aci, i, yy = 0) => { const k = karakterYap({ ten: SEC.ten[i % 4], sac: SEC.sac[i % 5], ust: SEC.ust[(i * 2 + 1) % 6], alt: SEC.alt[i % 3], bas: SEC.bas[i % 3], cins: SEC.cins[i % 2], boy: i % 2 ? 'Kısa' : SEC.boy[1 + (i >> 1) % 2] }); k.position.set(x, yy, z); k.rotation.y = aci; g.add(k); return k; };
   const parlak = c => new THREE.MeshBasicMaterial({ color: c });
-  const dans = [];
+  const dans = []; let karaokeci = null;
   if (y.tur === 'yurt') { es(3, .9, 6, -4.6, -1.8, 0x8a5f3c); es(2.8, .4, 5.8, -4.6, -1.8, 0x5a86c8, false).position.y = 1.1; es(2, .4, 1.1, -4.6, -4.1, 0xffffff, false).position.y = 1.45; es(4.5, 1.8, 1.8, 2, -4.3, 0xa87c4f); es(1.4, 1, .15, 2, -4.4, 0x20242e, false).position.y = 2.4; es(1.2, 1, 1.2, 2, -2.4, 0x3a4458); es(2.4, 4.4, 1.5, 5, -4.4, 0x9a6d45); kutu(g, 3.4, 2.6, .1, 2, 3.7, -D / 2 + .25, parlak(0x9cc4ea)); es(1.4, 1.6, .9, -1.9, 1, 0xc8372d); nk('yatak', -2, -1.2, 'Yatağın yanına yerleş'); nk('masa', 3.6, -2.4, 'Masaya otur'); }
   if (y.tur === 'market') { for (let i = 0; i < 3; i++) { es(1.6, 3, 8, -6 + i * 4.6, -2.6, 0xc9ced4); for (let k = 0; k < 30; k++) { const r = kutu(g, .5, .5, .5, -6 + i * 4.6 + .85, .6 + (k % 3) * .95, -6 + Math.floor(k / 3) * .8, [0xd9382c, 0xf2b52c, 0x3a9a55, 0x2f62b8, 0xe9e4d8][(k * 7 + i) % 5]); r.scale.z = .6; } } es(4, 1.7, 1.6, 5.5, 4.6, /abka/.test(y.ad) ? 0x1f8a3f : /Lidl/.test(y.ad) ? 0x1f4fa8 : 0xc8202a); kisi(5.5, 2.9, 0, 3); kisi(-1.2, 3, 2, 1); nk('raf', 1.2, -1, 'Raftan al'); nk('kasa', 5.5, 6.6, 'Kasada öde'); }
   if (y.tur === 'okul') { for (let i = 0; i < 6; i++) { es(3.4, 1.7, 1.6, -5 + (i % 3) * 5.4, -1.6 + Math.floor(i / 3) * 4.6, 0xb08a5c); } es(8, 3, .2, 0, -D / 2 + .4, 0x2f5a48, false).position.y = 3.2; for (let i = 0; i < 3; i++) es(1.3, 4, 3.4, -W / 2 + 1, -5 + i * 4.4, 0x7a5638); kisi(-5, .4, Math.PI, 0); kisi(5.8, 5, Math.PI, 4); kisi(1.8, -6.2, 0, 2); nk('masa', .4, .6, 'Masaya otur'); }
@@ -143,7 +143,7 @@ function odaKur(y) {
       kutu(g, 6.6, 2.6, .14, 3.5, 3.8, -D / 2 + .28, parlak(0x30e8ff));
       kutu(g, 6.2, 2.2, .16, 3.5, 3.8, -D / 2 + .33, parlak(0x0d1f3a));
       for (let i = 0; i < 6; i++) { const m = parlak(0x30e8ff); kutu(g, 4.4 - (i % 3) * 1.1, .16, .1, 3.5 - (i % 2) * .4, 3.0 + i * .32, -D / 2 + .42, m); odaIsik.push({ m, mod: 'karaoke', i }); }
-      for (const mx of [2.5, 4.5]) { kutu(g, .09, 1.8, .09, mx, 1.7, -5.5, 0xc8ccd6); kutu(g, .26, .26, .26, mx, 2.65, -5.5, 0x1c1e26, kure); }
+      for (const mx of [1.4, 5.8]) { kutu(g, .09, 1.8, .09, mx, 1.7, -5.5, 0xc8ccd6); kutu(g, .26, .26, .26, mx, 2.65, -5.5, 0x1c1e26, kure); }
       const bilardo = (bx, bz) => {
         engel.push([bx - 2.6, bz - 1.75, bx + 2.6, bz + 1.75]);
         for (const dx of [-1.8, 1.8]) for (const dz of [-.95, .95]) kutu(g, .26, 1.2, .26, bx + dx, .6, bz + dz, 0x4a2917);
@@ -156,7 +156,27 @@ function odaKur(y) {
         kutu(g, .06, 1.5, .06, bx, 5.2, bz, 0x262830); kutu(g, 2.4, .4, .75, bx, 4.35, bz, 0x1e6b3a); kutu(g, 2.1, .08, .55, bx, 4.14, bz, parlak(0xfff1c4));
       };
       bilardo(.2, 1.0); bilardo(6.4, 1.0);
-      dans.push(kisi(2.2, -6.1, .2, 1, .8));
+      // Indeks'in karaokecisi: büyük kırmızı yuvarlak gözlük ve sağ elinde mikrofon
+      const kg = karakterYap({ ten: SEC.ten[0], sac: SEC.sac[0], ust: '#30343f', alt: SEC.alt[0], bas: 'Yok', cins: 'Erkek', boy: 'Kısa' });
+      const gozMat = new THREE.MeshLambertMaterial({ color: 0xe21c24, emissive: 0x3b0608 });
+      const halkaG = new THREE.TorusGeometry(.155, .03, 8, 20);
+      for (const sx of [-1, 1]) {
+        const halka = new THREE.Mesh(halkaG, gozMat);
+        halka.position.set(sx * .2, 2.04, .43);
+        kg.ic.add(halka);
+        const sap = kutu(kg.ic, .038, .042, .46, sx * .395, 2.04, .2, gozMat);
+        sap.rotation.y = -sx * .08;
+      }
+      kutu(kg.ic, .12, .042, .045, 0, 2.06, .43, gozMat);
+      const mik = new THREE.Group();
+      mik.position.set(0, -.58, 0);
+      mik.quaternion.setFromUnitVectors(new V3(0, 1, 0), new V3(.4, -.74, .54).normalize());
+      mik.add(new THREE.Mesh(new THREE.CylinderGeometry(.048, .038, .36, 8).translate(0, .04, 0), lam(0x1b1d24)));
+      mik.add(new THREE.Mesh(new THREE.SphereGeometry(.115, 10, 8).translate(0, .28, 0), lam(0xb8bec8)));
+      kg.uz[2].add(mik);
+      kg.uz[2].rotation.set(-2.05, 0, .48);
+      kg.position.set(3.5, .8, -6.0); kg.rotation.y = .22; g.add(kg);
+      karaokeci = { g: kg, x: 3.5, aci: .22, eslik: 0, egilSayac: 2.6, egilSure: 0, adimFaz: 0 };
       kisi(-10, -1, Math.PI / 2, 2); kisi(-2.8, 1.0, Math.PI / 2, 0); kisi(9.4, 1.0, -Math.PI / 2, 4); kisi(-4.6, -3.4, .6, 5); kisi(5.4, -2.8, -.4, 3);
       nk('bar', -6.2, -1.5, 'Bardan içecek al'); nk('sahne', 3.5, -3.5, 'Sahnede karaoke söyle'); nk('bilardo', 3.3, 3.6, 'Bilardo oyna');
     } else if (y.ad === 'El Cubano') {
@@ -295,7 +315,7 @@ function odaKur(y) {
     }
   }
   E.push({ tur: 'cikis', x: 0, z: D / 2 - 1, metin: 'Dışarı çık' }); kutu(g, 3, .06, 1.6, 0, .05, D / 2 - .9, 0x3a9a55);
-  return { g, W, D, E, engel, dans, donen, y };
+  return { g, W, D, E, engel, dans, donen, karaokeci, y };
 }
 function gir(y) {
   const oda = odaKur(y); odaG = oda.g; o.sahne.add(odaG); Object.assign(ben, { oda, disari: [...y.kapi], x: 0, y: -(oda.D / 2 - 2.4), aci: Math.PI }); if (ben.arac) in_();
@@ -322,7 +342,7 @@ function hedefYer() {
 let bz; function bildir(m, sure = 2600) { const b = $('#bildirim'); b.textContent = m; b.hidden = false; clearTimeout(bz); bz = setTimeout(() => b.hidden = true, sure); }
 const in_ = () => { const a = ben.arac; if (!a) return; a.x = ben.x; a.y = ben.y; ben.arac = null; const q = bos(ben.x, ben.y, 2.4); ben.x = q[0]; ben.y = q[1]; };
 function eylem() {   // o an yapılabilecek tek eylem: [yazı, işlev]
-  if (ben.oda) { const e = ben.oda.E.map(e => [Math.hypot(e.x - ben.x, e.z + ben.y), e]).sort((a, b) => a[0] - b[0])[0]; return e[0] < 2.4 ? [e[1].metin, () => { if (e[1].tur === 'cikis') return cik(); const t = e[1].tur; if (t === 'pist' || t === 'sahne' || t === 'dj') ben.dans = 4; bildir({ yatak: 'Yerleştin', raf: 'Sepete kondu', kasa: 'Ödendi, dziękuję!', masa: 'Oturdun, ders başlıyor', bar: 'Na zdrowie!', pist: 'Pist senin', sahne: 'Bütün mekân sana eşlik ediyor', bilardo: 'Güzel atış! 8 topu cebe gidiyor', kitap: 'Raftan eski bir Łódź romanı aldın', koltuk: 'Loş ışıkta biraz soluklandın', dj: "80'ler hitleri çalıyor!", vip: 'VIP locada gece devam ediyor' }[t] || 'Tamam'); ilerlet('kullan', t); }] : null; }
+  if (ben.oda) { const e = ben.oda.E.map(e => [Math.hypot(e.x - ben.x, e.z + ben.y), e]).sort((a, b) => a[0] - b[0])[0]; return e[0] < 2.4 ? [e[1].metin, () => { if (e[1].tur === 'cikis') return cik(); const t = e[1].tur; if (t === 'pist' || t === 'sahne' || t === 'dj') ben.dans = 4; if (t === 'kasa') o.ses?.kasaBip(); if (t === 'sahne' && ben.oda.y.ad === 'Indeks') { o.ses?.sahneBasla(18); if (ben.oda.karaokeci) ben.oda.karaokeci.eslik = 16; } bildir({ yatak: 'Yerleştin', raf: 'Sepete kondu', kasa: 'Ödendi, dziękuję!', masa: 'Oturdun, ders başlıyor', bar: 'Na zdrowie!', pist: 'Pist senin', sahne: 'Bütün mekân sana eşlik ediyor', bilardo: 'Güzel atış! 8 topu cebe gidiyor', kitap: 'Raftan eski bir Łódź romanı aldın', koltuk: 'Loş ışıkta biraz soluklandın', dj: "80'ler hitleri çalıyor!", vip: 'VIP locada gece devam ediyor' }[t] || 'Tamam'); ilerlet('kullan', t); }] : null; }
   if (ben.tram) return ben.tram.bekle > 0 ? ['Tramvaydan in', () => { const q = bos(ben.tram.x, ben.tram.y, 5); ben.tram = null; ben.x = q[0]; ben.y = q[1]; }] : ['Durakta inebilirsin', () => bildir('Tramvay hareket hâlinde, durağı bekle')];
   let y = null, yd = 1e9; for (const q of yerler.values()) { const d = Math.min(kenar(ben.x, ben.y, q.b.p) - 5, Math.hypot(q.kapi[0] - ben.x, q.kapi[1] - ben.y)); if (d < 5 && d < yd) { yd = d; y = q; } }
   const istenen = suAnki()?.yer === y?.ad;
@@ -370,8 +390,31 @@ o.kare = dt => {
     });
     ben.oda.donen?.forEach(d => { d.m.rotation[d.eksen] += dt * d.hiz; });
     ben.oda.dans.forEach((k, i) => { adim(k, sayac * 9 + i, .8); k.uz[3].rotation.x = -2 + Math.sin(sayac * 9 + i) * .6; k.rotation.y += dt * Math.sin(sayac + i); });
+    const ks = ben.oda.karaokeci;
+    if (ks) {
+      if (ks.eslik > 0) ks.eslik = Math.max(0, ks.eslik - dt);
+      const hedefX = ks.eslik > 0 ? 5.6 : 3.5, hedefAci = ks.eslik > 0 ? -.42 : .22;
+      const dx = hedefX - ks.x, yuruyor = Math.abs(dx) > .03;
+      if (yuruyor) { ks.x += Math.sign(dx) * Math.min(Math.abs(dx), dt * 2.4); ks.adimFaz += dt * 9; }
+      ks.aci += (hedefAci - ks.aci) * Math.min(1, dt * 5);
+      ks.egilSayac -= dt;
+      if (ks.egilSayac <= 0) { ks.egilSure = 1.6; ks.egilSayac = 4.2 + Math.random() * 1.8; }
+      let egil = 0;
+      if (ks.egilSure > 0) { ks.egilSure = Math.max(0, ks.egilSure - dt); egil = Math.sin((ks.egilSure / 1.6) * Math.PI); }
+      const ritim = sayac * 4.084;
+      ks.g.position.set(ks.x, .8, -6.0);
+      ks.g.rotation.y = ks.aci + Math.sin(ritim * .5) * .08;
+      ks.g.ic.rotation.z = Math.sin(ritim * .5) * (ks.eslik > 0 ? .11 : .075);
+      ks.g.ic.rotation.x = egil * .28;
+      ks.g.ic.position.y = Math.abs(Math.sin(ritim)) * (ks.eslik > 0 ? .06 : .035);
+      const bacak = yuruyor ? Math.sin(ks.adimFaz) * .55 : Math.sin(ritim * .5) * .06;
+      ks.g.uz[0].rotation.x = bacak; ks.g.uz[1].rotation.x = -bacak;
+      ks.g.uz[2].rotation.set(-2.05 - egil * .14 + Math.sin(ritim) * .04, 0, .48 + egil * .05);
+      ks.g.uz[3].rotation.x = ks.eslik > 0 ? -1.15 + Math.sin(ritim) * .35 : -.35 + Math.sin(ritim * .5) * .3;
+    }
   }
   else if (o.takip) o.git.set(ben.x, 0, -ben.y);
+  o.ses?.kare(dt);
   const h = !ben.oda && hedefYer(); isaret.visible = !!h; if (h) { isaret.position.set(h[0], 7 + Math.sin(sayac * 3), -h[1]); isaret.rotation.y = sayac; isaret.scale.setScalar(Math.max(1, o.olcek / 90)); }
   const e = eylem(), d = $('#eylem'); d.hidden = !e; if (e) { const y = (dokunmatik ? '' : 'E: ') + e[0]; if (d.textContent !== y) d.textContent = y; }
   const u = h ? Math.hypot(h[0] - ben.x, h[1] - ben.y) : 0; $('#mesafe').textContent = h ? (u > 950 ? (u / 1000).toFixed(1).replace('.', ',') + ' km' : Math.round(u / 5) * 5 + ' m') : ''; if (h) { const ax = h[0] - ben.x, ay = h[1] - ben.y; $('#ok').style.transform = `rotate(${Math.atan2(ax + ay, ay - ax)}rad)`; } $('#ok').hidden = !h;

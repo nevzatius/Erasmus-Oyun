@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { lambaSistemiKur } from './lambalar.js';
+import { simgelerKur } from './simgeler.js';
 const $ = s => document.querySelector(s), al = async f => (await fetch('harita/' + f)).json();
 const TUR = { yurt: ['Yurtlar', 0x4f86e0], gece: ['Gece hayatı', 0xd9428f], market: ['Marketler', 0x3fa66b], okul: ['Üniversite', 0xe0a03a] };
 const DUVAR = [0xd8c3a5, 0xc98d6b, 0xb8705a, 0xe0d5c0, 0xa9b0ba, 0xcdb48a, 0x9c6a58, 0xbfc7c4].map(c => new THREE.Color(c));
@@ -33,22 +34,60 @@ const gece = { value: 1 };
 const duvarMat = new THREE.MeshLambertMaterial({ vertexColors: true });
 duvarMat.onBeforeCompile = s => {
   s.uniforms.gece = gece; dunya(s);
-  s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 pen; varying vec3 vPen;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPen=pen;');
-  s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float gece; varying vec3 vPen; float yak;')
+  s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 pen; attribute vec3 cephe; varying vec3 vPen; varying vec3 vCephe;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPen=pen; vCephe=cephe;');
+  s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float gece; varying vec3 vPen; varying vec3 vCephe; float yak;')
     .replace('#include <color_fragment>', `#include <color_fragment>
       vec2 f=fract(vPen.xy), w=fwidth(vPen.xy)+1e-4; float stil=floor(vPen.z), tohum=fract(vPen.z), zeminKat=1.-step(1.,vPen.y);
-      vec4 k=stil<.5?vec4(.27,.73,.20,.82):stil<1.5?vec4(.14,.86,.30,.80):vec4(.06,.94,.10,.92);   // kamienica, blok, cam: pencere kenarları
+      float fab=step(2.5,stil)*step(stil,3.5), sar=step(3.5,stil), uzak=1.-smoothstep(.35,.9,max(w.x,w.y));
+      vec4 k=stil<.5?vec4(.27,.73,.20,.82):stil<1.5?vec4(.14,.86,.30,.80):stil<2.5?vec4(.06,.94,.10,.92):stil<3.5?vec4(.16,.84,.15,.85):vec4(.27,.73,.14,.86);   // kamienica, blok, cam, fabrika, saray
       vec2 m=smoothstep(k.xz-w,k.xz+w,f)*(1.-smoothstep(k.yw-w,k.yw+w,f));
-      float uzak=1.-smoothstep(.35,.9,max(w.x,w.y)), dolu=(k.y-k.x)*(k.w-k.z), pc=mix(dolu,m.x*m.y,uzak)*step(0.,vPen.z);
-      float r=fract(sin(dot(floor(vPen.xy),vec2(12.99,78.23))+tohum*37.7)*43758.5); yak=mix(.3,step(stil>1.5?.62:.7,r),uzak)*pc*gece;
+      vec2 kem=vec2((f.x-.5)/.34,max(0.,f.y-.60)/.25); float kemR=length(kem), kemW=max(w.x/.34,w.y/.25);
+      float fabPenc=smoothstep(.15-w.y,.15+w.y,f.y)*(1.-smoothstep(1.-kemW,1.+kemW,kemR));
+      float hamPenc=mix(m.x*m.y,fabPenc,fab);
+      float ustMes=vCephe.y, koseMes=min(vCephe.x,vCephe.z-vCephe.x);
+      float sarPil=sar*step(2.4,vCephe.z)*(1.-smoothstep(.60,.74,koseMes)), fabSacak=fab*(1.-smoothstep(.19,.23,ustMes));
+      if(vPen.z>=0.) hamPenc*=1.-max(sarPil,fabSacak);
+      float dolu=mix((k.y-k.x)*(k.w-k.z),.42,fab)*(1.-sarPil*.5), pc=mix(dolu,hamPenc,uzak)*step(0.,vPen.z);
+      float r=fract(sin(dot(floor(vPen.xy),vec2(12.99,78.23))+tohum*37.7)*43758.5); yak=mix(.3,step(stil>1.5&&stil<2.5?.62:stil>2.5?.66:.7,r),uzak)*pc*gece;
       if(vPen.z>=0.){ float bant=stil<.5?zeminKat*.22+(1.-smoothstep(.06,.06+w.y,f.y))*.16*uzak:stil<1.5?(1.-smoothstep(.10,.10+w.y,f.y))*.24*uzak+step(.5,fract(floor(vPen.x)*.5))*.05:0.; diffuseColor.rgb*=1.-bant; }
-      float leke=gr(vec2(vWp.x+vWp.z,vWp.y)*.35), kirmizi=step(1.3,diffuseColor.r/max(diffuseColor.g,.01));
+      float leke=gr(vec2(vWp.x+vWp.z,vWp.y)*.35), kirmizi=max(step(1.3,diffuseColor.r/max(diffuseColor.g,.01)),fab);
       diffuseColor.rgb*=.88+.2*leke+.1*(1.-smoothstep(0.,2.5,vWp.y))*(leke-1.);
       vec2 tg=vec2(vPen.x*7.,vPen.y*13.); tg.x+=.5*mod(floor(tg.y),2.); vec2 tf=fract(tg); float derz=1.-step(.1,tf.x)*step(.16,tf.y);
-      diffuseColor.rgb*=1.+kirmizi*sil(tg)*(.22*(hs(floor(tg))-.5)-.0)-0.; diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.6+vec3(.16),derz*kirmizi*sil(tg)*.6);
+      diffuseColor.rgb*=1.+kirmizi*sil(tg)*(.24*(hs(floor(tg))-.5)); diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.58+vec3(.17),derz*kirmizi*sil(tg)*(fab>.5?.80:.6));
+      if(vPen.z>=0.&&fab>.5){
+        vec3 acikTugla=vec3(.82,.72,.56)*(.92+.14*hs(floor(tg)));
+        float kBant=step(.5,vPen.y)*step(.24,ustMes)*(1.-smoothstep(.085,.085+w.y,f.y));
+        diffuseColor.rgb=mix(diffuseColor.rgb,acikTugla,kBant*uzak*.84);
+        float kemHalka=step(.59,f.y)*smoothstep(.98-kemW,.98+kemW,kemR)*(1.-smoothstep(1.16-kemW,1.16+kemW,kemR));
+        float denizlik=smoothstep(.10-w.y,.10+w.y,f.y)*(1.-smoothstep(.15-w.y,.15+w.y,f.y))*smoothstep(.13-w.x,.13+w.x,f.x)*(1.-smoothstep(.87-w.x,.87+w.x,f.x));
+        diffuseColor.rgb=mix(diffuseColor.rgb,acikTugla,max(kemHalka,denizlik)*uzak*.80);
+        float disli=step(.09,ustMes)*(1.-smoothstep(.20,.22,ustMes)), dis=step(.48,fract(vPen.x*6.)), ustBant=1.-smoothstep(.085,.095,ustMes);
+        diffuseColor.rgb=mix(diffuseColor.rgb,mix(diffuseColor.rgb*.55,acikTugla,.74*dis),disli*uzak*.90);
+        diffuseColor.rgb=mix(diffuseColor.rgb,acikTugla*.92,ustBant*.86);
+      }
+      if(vPen.z>=0.&&sar>.5){
+        vec2 ts=vec2(vPen.x*3.,vPen.y*5.); ts.x+=.5*mod(floor(ts.y),2.); vec2 tsf=fract(ts);
+        diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.82,(1.-step(.06,tsf.x)*step(.09,tsf.y))*sil(ts)*.45);
+        diffuseColor.rgb*=1.-zeminKat*.08;
+        vec3 tasAcik=vec3(.92,.89,.82);
+        float silme=(1.-smoothstep(.07,.07+w.y,f.y))+step(.95,f.y)*.5, ustKornis=1.-smoothstep(.12,.16,ustMes);
+        diffuseColor.rgb=mix(diffuseColor.rgb,tasAcik,min(silme,1.)*uzak*.78);
+        diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.78,smoothstep(.89,.95,f.y)*(1.-smoothstep(.95,.99,f.y))*uzak*.5);
+        diffuseColor.rgb=mix(diffuseColor.rgb,tasAcik,ustKornis*.84);
+        vec2 sp=smoothstep(k.xz-.045-w,k.xz-.045+w,f)*(1.-smoothstep(k.yw+.045-w,k.yw+.045+w,f));
+        float alinlik=smoothstep(.86-w.y,.86+w.y,f.y)*(1.-smoothstep(.93-w.y,.93+w.y,f.y))*smoothstep(.20-w.x,.20+w.x,f.x)*(1.-smoothstep(.80-w.x,.80+w.x,f.x));
+        diffuseColor.rgb=mix(diffuseColor.rgb,tasAcik,max(sp.x*sp.y,alinlik)*uzak*(1.-sarPil)*.82);
+        float pilKenar=smoothstep(.58,.66,koseMes)*(1.-smoothstep(.68,.76,koseMes));
+        diffuseColor.rgb=mix(diffuseColor.rgb,tasAcik,sarPil*.80);
+        diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.72,pilKenar*sar*step(2.4,vCephe.z)*.65);
+      }
       vec2 cm=smoothstep(k.xz-.05-w,k.xz-.05+w,f)*(1.-smoothstep(k.yw+.05-w,k.yw+.05+w,f)); if(vPen.z>=0.&&stil<1.5) diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.84,.79),cm.x*cm.y*uzak*.75);
-      float orta=step(abs(f.x-.5),.022)+step(abs(f.y-mix(k.z,k.w,.68)),.018); pc*=1.-.85*min(orta,1.)*uzak*(1.-smoothstep(.02,.06,w.x));
-      diffuseColor.rgb=mix(diffuseColor.rgb,mix(stil>1.5?vec3(.36,.50,.60):vec3(.30,.40,.50),vec3(.07,.10,.17),gece),pc);`)
+      float orta=fab>.5?(step(abs(fract((f.x-.16)/.68*3.)-.5),.085)+step(abs(fract((f.y-.15)/.70*4.)-.5),.085)):sar>.5?(step(abs(f.x-.5),.024)+step(abs(f.y-.38),.018)+step(abs(f.y-.66),.018)):(step(abs(f.x-.5),.022)+step(abs(f.y-mix(k.z,k.w,.68)),.018));
+      float cubukSil=1.-smoothstep(.02,.08,max(w.x,w.y));
+      if(vPen.z>=0.&&fab>.5) diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.20,.21,.23),hamPenc*uzak*min(orta,1.)*cubukSil*.92);
+      pc*=1.-(fab>.5?.82:.85)*min(orta,1.)*uzak*cubukSil;
+      vec3 camGun=stil>3.5?vec3(.25,.34,.44):stil>2.5?vec3(.20,.26,.33):stil>1.5?vec3(.36,.50,.60):vec3(.30,.40,.50);
+      diffuseColor.rgb=mix(diffuseColor.rgb,mix(camGun,vec3(.07,.10,.17),gece),pc);`)
     .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vec3(1.,.72,.32)*yak*.95;');
 };
 const karU = { value: 0 }, catiMat = new THREE.MeshLambertMaterial({ vertexColors: true });
@@ -82,6 +121,7 @@ function egimliCati(p, h, D, C, renk, catiRenk) {
   const duvarUc = (ax, ay, az, bx, by, bz, cx, cy, cz) => {
     D.pos.push(ax, ay, az, bx, by, bz, cx, cy, cz);
     D.pen.push(0, 0, -1, 0, 0, -1, 0, 0, -1);
+    D.cephe.push(0, 1, 0, 0, 1, 0, 0, 1, 0);
     for (let k = 0; k < 3; k++) D.color.push(renk.r, renk.g, renk.b);
   };
   catiUc(B[0], h, -B[1], K[0], h, -K[1], m2x, h + rh, -m2y);
@@ -95,24 +135,27 @@ function egimliCati(p, h, D, C, renk, catiRenk) {
 function binaYaz(b, D, C, renk, catiRenk) {
   if (b.renk) renk = new THREE.Color(b.renk); if (b.cati) catiRenk = new THREE.Color(b.cati);
   const tohum = kar(b.id) % 997 / 997, h = b.h, cik = b.tur === 'roof', basit = cik || h < 5 && /garage|shed/.test(b.tur);
+  const stilNo = b.stil === 'saray' ? 4 : b.stil === 'fabrika' ? 3 : b.stil === 'cam' ? 2 : b.stil === 'blok' ? 1 : 0;
+  const uAdim = stilNo === 3 ? 3.8 : stilNo === 4 ? 3.2 : 3.4, vAdim = stilNo >= 3 ? 3.5 : 3.3;
   const halka = [[b.p, 1], ...(b.delik || []).map(d => [d, -1])].map(([p, y]) => alan(p) * y > 0 ? p : [...p].reverse());
   if (!cik) for (const p of halka) for (let i = 0; i < p.length; i++) {
     const [x, y] = p[i], [X, Y] = p[(i + 1) % p.length], L = Math.hypot(X - x, Y - y); if (L < .05) continue;
-    const u = Math.max(L < 2 ? 0 : 1, Math.round(L / 3.4)), v = Math.max(1, Math.round(h / 3.3)), s = basit || !u ? -1 : tohum * .99 + (b.stil === 'cam' ? 2 : b.stil === 'blok' ? 1 : 0), o = i * 17;
+    const u = Math.max(L < 2 ? 0 : 1, Math.round(L / uAdim)), v = Math.max(1, Math.round(h / vAdim)), s = basit || !u ? -1 : tohum * .99 + stilNo, o = i * 17;
     D.pos.push(x, 0, -y, X, 0, -Y, X, h, -Y, x, 0, -y, X, h, -Y, x, h, -y);
     D.pen.push(o, 0, s, o + u, 0, s, o + u, v, s, o, 0, s, o + u, v, s, o, v, s);
+    D.cephe.push(0, v, L, L, v, L, L, 0, L, 0, v, L, L, 0, L, 0, 0, L);
     for (let k = 0; k < 6; k++) D.color.push(renk.r, renk.g, renk.b);
   }
   const kiremit = catiRenk.r / Math.max(catiRenk.b, .01) >= 1.25;
-  const egimli = !cik && !b.delik?.length && b.stil !== 'cam' && b.stil !== 'blok' && kiremit && halka[0].length === 4 && Math.abs(alan(halka[0])) < 250 && egimliCati(halka[0], h, D, C, renk, catiRenk);
+  const egimli = !cik && !b.delik?.length && !stilNo && kiremit && halka[0].length === 4 && Math.abs(alan(halka[0])) < 250 && egimliCati(halka[0], h, D, C, renk, catiRenk);
   if (!egimli) {
     const V = halka.map(p => p.map(q => new THREE.Vector2(...q))), hepsi = V.flat();
     for (const t of THREE.ShapeUtils.triangulateShape(V[0], V.slice(1))) for (const i of t) { C.pos.push(hepsi[i].x, h, -hepsi[i].y); C.color.push(catiRenk.r, catiRenk.g, catiRenk.b); }
   }
 }
-const yeni = () => ({ pos: [], pen: [], color: [] });
+const yeni = () => ({ pos: [], pen: [], cephe: [], color: [] });
 function binaMesh(D, C, grup) {
-  const a = new THREE.Mesh(geo(D.pos, { pen: D.pen, color: D.color }), duvarMat), b = new THREE.Mesh(geo(C.pos, { color: C.color }), catiMat);
+  const a = new THREE.Mesh(geo(D.pos, { pen: D.pen, cephe: D.cephe, color: D.color }), duvarMat), b = new THREE.Mesh(geo(C.pos, { color: C.color }), catiMat);
   for (const m of [a, b]) { m.castShadow = m.receiveShadow = true; grup.add(m); } return [a, b];
 }
 function serit(P, w, y, pos) {
@@ -237,4 +280,5 @@ for (const t in TUR) { $('#yerler').append(Object.assign(document.createElement(
 bolgeyeGit(dizin.bolgeler[0]); hedef.copy(git); olcek = gitOlcek; let n = 0;
 await Promise.all(dizin.bolgeler.map(async b => { bolgeKur({ id: b.id, ...await al(b.id + '.json') }); sokaklar.sort((a, b) => b.L - a.L); $('#durum').textContent = ++n < dizin.bolgeler.length ? `Yükleniyor ${n}/${dizin.bolgeler.length}` : `${dizin.bolgeler.reduce((t, b) => t + b.bina, 0).toLocaleString('tr')} gerçek bina`; }));
 oyun.dizin = dizin;
-await import('./oyuncu.js'); import('./hava.js');
+simgelerKur(oyun);
+await import('./oyuncu.js'); import('./hava.js'); import('./ses.js');
