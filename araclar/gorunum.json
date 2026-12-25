@@ -1,0 +1,4 @@
+{
+ "_aciklama": "Bina görünüşü. Anahtar: OSM kimliği (docs/harita/index.json içindeki 'bina'). renk/cati: #hex, stil: kamienica | blok | cam. Değiştirince harita_uret.py çalıştır.",
+ "w284457369": {"renk": "#c4532d", "cati": "#8a8f96", "stil": "cam", "kaynak": "Wikimedia Commons, Wydział Filologiczny (1)-(3), CC BY-SA 4.0; yalnız renk ve cephe tipi için bakıldı"}
+}

@@ -1,0 +1,9 @@
+[
+ {"ad":"Yurda yerleş","adimlar":[{"tur":"gir","yer":"Basecamp 1","metin":"Basecamp 1'e gir"},{"tur":"kullan","esya":"yatak","metin":"Bavulunu yatağın yanına bırak"}],"ani":""},
+ {"ad":"İlk alışveriş","adimlar":[{"tur":"gir","yer":"Lidl Pomorska","metin":"Lidl Pomorska'ya gir"},{"tur":"kullan","esya":"raf","metin":"Raftan alacaklarını topla"},{"tur":"kullan","esya":"kasa","metin":"Kasada öde"}],"ani":""},
+ {"ad":"Derse yetiş","adimlar":[{"tur":"bin","arac":"bisiklet","metin":"Bir bisiklete bin"},{"tur":"gir","yer":"Filoloji Fakültesi","metin":"Filoloji Fakültesi'ne git ve gir"},{"tur":"kullan","esya":"masa","metin":"Bir masaya otur"}],"ani":""},
+ {"ad":"Tramvayla şehre","adimlar":[{"tur":"bin","arac":"tramvay","metin":"Bir tramvaya bin"},{"tur":"bolge","bolge":["piotrkowska","fabryczna","plac-wolnosci"],"metin":"Merkeze kadar git (Piotrkowska, Fabryczna ya da Plac Wolności)"}],"ani":""},
+ {"ad":"Gece turu","adimlar":[{"tur":"gir","yer":"El Cubano","metin":"El Cubano'ya gir"},{"tur":"kullan","esya":"pist","metin":"Pistte dans et"},{"tur":"gir","yer":"Pub Biblioteka","metin":"Pub Biblioteka'ya geç"},{"tur":"gir","yer":"Prywatka","metin":"Prywatka'ya uğra"},{"tur":"gir","yer":"Lordi's","metin":"Geceyi Lordi's'te bitir"}],"ani":""},
+ {"ad":"Mikrofon sende","adimlar":[{"tur":"gir","yer":"Indeks","metin":"Indeks'e gir"},{"tur":"kullan","esya":"sahne","metin":"Sahnede karaoke söyle"}],"ani":""},
+ {"ad":"Arkadaşa uğra","adimlar":[{"tur":"bin","arac":"araba","metin":"Bir arabaya bin"},{"tur":"gir","yer":"Basecamp 2","metin":"Basecamp 2'ye sür ve gir"}],"ani":""}
+]

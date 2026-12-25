@@ -1,0 +1,747 @@
+{
+ "kaynak": "© OpenStreetMap contributors (ODbL)",
+ "origin": [
+  51.76625,
+  19.4752
+ ],
+ "bolgeler": [
+  {
+   "id": "yurtlar",
+   "ad": "Lumumbowo: Yurtlar",
+   "kutu": [
+    900.4,
+    1227.5,
+    1783.9,
+    1806.2
+   ],
+   "bina": 139,
+   "sokaklar": [
+    "Pomorska",
+    "Strajku Łódzkich Studentów w 1981 r.",
+    "Tamka",
+    "Patrice Lumumby",
+    "Poranna",
+    "Styrska",
+    "Franciszka Ksawerego Lubeckiego",
+    "Dniestrzańska"
+   ]
+  },
+  {
+   "id": "kampus",
+   "ad": "Üniversite Kampüsü",
+   "kutu": [
+    344.9,
+    686.0,
+    1603.2,
+    1825.4
+   ],
+   "bina": 492,
+   "sokaklar": [
+    "Doktora Stefana Kopcińskiego",
+    "Prezydenta Gabriela Narutowicza",
+    "Jana Matejki",
+    "Stefana Jaracza",
+    "Aleja Grzegorza Palki",
+    "Konstytucyjna",
+    "Pomorska",
+    "Aleksandra Zelwerowicza",
+    "Stefana Banacha",
+    "Rondo Solidarności",
+    "Henryka Debicha",
+    "Uniwersytecka",
+    "Jana Muszyńskiego",
+    "Ludwika Krzywickiego",
+    "Franciszka Ksawerego Lubeckiego",
+    "Źródłowa",
+    "Edukacyjna",
+    "Mieczysława Siewierskiego",
+    "Stefanii Sempołowskiej",
+    "Józefa Pilarskiego"
+   ]
+  },
+  {
+   "id": "rewolucji",
+   "ad": "Rewolucji: Basecamp 1",
+   "kutu": [
+    -931.8,
+    650.1,
+    377.7,
+    1808.8
+   ],
+   "bina": 987,
+   "sokaklar": [
+    "Uniwersytecka",
+    "Pomorska",
+    "Stefana Jaracza",
+    "Północna",
+    "Rewolucji 1905 r.",
+    "Wierzbowa",
+    "Doktora Seweryna Sterlinga",
+    "Harcmistrza Aleksandra Kamińskiego",
+    "Jana Kilińskiego",
+    "Prezydenta Gabriela Narutowicza",
+    "Źródłowa",
+    "Polskiej Organizacji Wojskowej",
+    "Smugowa",
+    "Plac Generała Jana Henryka Dąbrowskiego",
+    "Aleja Karola Anstadta",
+    "Zacisze",
+    "Księdza Hugona Kołłątaja",
+    "Generała Józefa Dwernickiego",
+    "Sporna",
+    "Grzegorza Piramowicza",
+    "Plac Pokoju"
+   ]
+  },
+  {
+   "id": "plac-wolnosci",
+   "ad": "Plac Wolności",
+   "kutu": [
+    -1778.0,
+    638.0,
+    -887.0,
+    1820.4
+   ],
+   "bina": 886,
+   "sokaklar": [
+    "Zachodnia",
+    "Północna",
+    "Wschodnia",
+    "Ogrodowa",
+    "Nowomiejska",
+    "Rewolucji 1905 r.",
+    "Stefana Jaracza",
+    "Piotrkowska",
+    "Pomorska",
+    "Doktora Adama Próchnika",
+    "Podrzeczna",
+    "Wolborska",
+    "Drewnowska",
+    "Legionów",
+    "Włókiennicza",
+    "Jana Kilińskiego",
+    "Solna",
+    "Jakuba",
+    "Wólczańska",
+    "Dawna ul. Wschodnia",
+    "Eliasza Chaima Majzela",
+    "Zgierska",
+    "Pułkownika Doktora Stanisława Więckowskiego",
+    "Plac Wolności",
+    "Bojowników Getta Warszawskiego",
+    "Dawna ul. Wolborska",
+    "Pasaż Hilarego Majewskiego",
+    "Aleja 1 Maja",
+    "Dawna ul. Jerozolimska",
+    "Smugowa"
+   ]
+  },
+  {
+   "id": "piotrkowska",
+   "ad": "Piotrkowska: Gece Hayatı",
+   "kutu": [
+    -1786.3,
+    -339.3,
+    -744.7,
+    716.7
+   ],
+   "bina": 943,
+   "sokaklar": [
+    "Aleja Tadeusza Kościuszki",
+    "Wólczańska",
+    "Piotrkowska",
+    "Prezydenta Gabriela Narutowicza",
+    "Andrzeja Struga",
+    "Henryka Sienkiewicza",
+    "Generała Romualda Traugutta",
+    "Juliana Tuwima",
+    "6 Sierpnia",
+    "Gdańska",
+    "Zachodnia",
+    "Pasaż Margaret Thatcher",
+    "Szwaczek",
+    "Aleja Leona Schillera",
+    "Jana Kilińskiego",
+    "Stanisława Moniuszki",
+    "Zielona",
+    "Pułkownika Doktora Stanisława Więckowskiego",
+    "Plac Komuny Paryskiej",
+    "Wschodnia",
+    "Aleja Harcerzy Legionistów",
+    "Aleja Jerzego Szletyńskiego",
+    "Plac 4 Czerwca 1989 r.",
+    "Tkaczek",
+    "Hotelowa",
+    "Mikołaja Kopernika"
+   ]
+  },
+  {
+   "id": "fabryczna",
+   "ad": "Fabryczna",
+   "kutu": [
+    -797.6,
+    -326.8,
+    395.5,
+    754.5
+   ],
+   "bina": 852,
+   "sokaklar": [
+    "Aleja Rodziny Poznańskich",
+    "Prezydenta Gabriela Narutowicza",
+    "Juliana Tuwima",
+    "Aleja Rodziny Scheiblerów",
+    "Aleja Rodziny Grohmanów",
+    "Jana Kilińskiego",
+    "Wojciecha Hasa",
+    "Wierzbowa",
+    "Nawrot",
+    "Targowa",
+    "Tramwajowa",
+    "Wodna",
+    "Składowa",
+    "Krzysztofa Kieślowskiego",
+    "Wysoka",
+    "Przędzalniana",
+    "Dowborczyków",
+    "Witolda Knychalskiego",
+    "Williama Heerleina Lindleya",
+    "Polskiej Organizacji Wojskowej",
+    "Plac Generała Jana Henryka Dąbrowskiego",
+    "Barbary Sass-Zdort",
+    "Pasaż Andrzeja Wajdy",
+    "Aleja Harcerzy Legionistów",
+    "Złota",
+    "Aleja Jerzego Szletyńskiego",
+    "Węglowa",
+    "Grzegorza Piramowicza",
+    "Aleja Franciszka Walickiego",
+    "Uniwersytecka",
+    "Prządek"
+   ]
+  },
+  {
+   "id": "dogu",
+   "ad": "Doğu Mahallesi",
+   "kutu": [
+    348.0,
+    -332.0,
+    1776.1,
+    705.4
+   ],
+   "bina": 652,
+   "sokaklar": [
+    "Doktora Stefana Kopcińskiego",
+    "Stanisława Małachowskiego",
+    "Tkacka",
+    "Wydawnicza",
+    "Juliana Tuwima",
+    "Aleja Rodziny Grohmanów",
+    "Aleksandra Zelwerowicza",
+    "Nowa",
+    "Plac Stanisława Mikulskiego",
+    "Ludwika Solskiego",
+    "Konstytucyjna",
+    "Aleja Rodziny Kindermannów",
+    "Nawrot",
+    "Edukacyjna",
+    "Ludwika Krzywickiego",
+    "Gustawa Holoubka",
+    "Przędzalniana",
+    "Rondo Marka Edelmana",
+    "Rondo Wacława Bobrowskiego"
+   ]
+  },
+  {
+   "id": "politechnika",
+   "ad": "Politechnika: Indeks ve Basecamp 2",
+   "kutu": [
+    -2408.4,
+    -2091.7,
+    -1302.2,
+    -1073.5
+   ],
+   "bina": 372,
+   "sokaklar": [
+    "Radwańska",
+    "Stefana Żeromskiego",
+    "Wólczańska",
+    "Wołowa",
+    "Profesora Bohdana Stefanowskiego",
+    "Rajmunda Rembielińskiego",
+    "Kapitana Pilota Franciszka Żwirki",
+    "Aleje Politechniki",
+    "Inżynierska",
+    "Jerzego Potza",
+    "Proletariacka",
+    "Gdańska"
+   ]
+  },
+  {
+   "id": "piotrkowska-guney",
+   "ad": "Piotrkowska Güney",
+   "kutu": [
+    -1812.9,
+    -1819.3,
+    -608.1,
+    -275.2
+   ],
+   "bina": 1071,
+   "sokaklar": [
+    "Aleja Tadeusza Kościuszki",
+    "Aleja Adama Mickiewicza",
+    "Aleja Marszałka Józefa Piłsudskiego",
+    "Piotrkowska",
+    "Henryka Sienkiewicza",
+    "Wólczańska",
+    "Gdańska",
+    "Nawrot",
+    "Ludwika Zamenhofa",
+    "Stanisława Wigury",
+    "Aleja Henryka Jana Józewskiego",
+    "Brzeźna",
+    "Franklina Delano Roosevelta",
+    "Radwańska",
+    "Kapitana Pilota Franciszka Żwirki",
+    "Orla",
+    "Mikołaja Kopernika",
+    "Aleja PCK",
+    "Aleja ZHP",
+    "10 Lutego",
+    "Edwarda Abramowskiego",
+    "Pasaż Joanny Kulmowej",
+    "Aleja Anny Rynkowskiej",
+    "Rondo Jezuitów",
+    "Ojca Tomasza Rostworowskiego",
+    "Pasaż Chavy Rosenfarb",
+    "Ojca Stefana Miecznikowskiego",
+    "Tylna"
+   ]
+  },
+  {
+   "id": "ksiezy-mlyn",
+   "ad": "Księży Młyn",
+   "kutu": [
+    -714.4,
+    -1831.5,
+    1793.2,
+    -281.5
+   ],
+   "bina": 1693,
+   "sokaklar": [
+    "Aleja Marszałka Józefa Piłsudskiego",
+    "Aleja Marszałka Edwarda Śmigłego-Rydza",
+    "Księdza Biskupa Wincentego Tymienieckiego",
+    "Milionowa",
+    "Jana Kilińskiego",
+    "Przędzalniana",
+    "Targowa",
+    "Fabryczna",
+    "Szlak rowerowy \"Scheiblerówka\" na Kolei Scheiblerowskiej",
+    "Częstochowska",
+    "Zbiorcza",
+    "Plac Zwycięstwa",
+    "Księży Młyn",
+    "Do Folwarku",
+    "Doktora Stefana Kopcińskiego",
+    "Magazynowa",
+    "Nawrot",
+    "Edwarda Abramowskiego",
+    "Pasaż Kory",
+    "Stanisława Popowskiego",
+    "Dowborczyków",
+    "Miedziana",
+    "Wilcza",
+    "Stanisława Wigury",
+    "Wysoka",
+    "Wodna",
+    "Gołębia",
+    "Orla",
+    "Szlak rowerowy na Kolei Scheiblerowskiej",
+    "Tatrzańska",
+    "Głęboka",
+    "Niska",
+    "Sucha",
+    "Sarnia",
+    "Nowa",
+    "Wydawnicza",
+    "Winna",
+    "Ruska",
+    "Koci Szlak",
+    "Paryska",
+    "Tylna",
+    "Dobra",
+    "Żelazna",
+    "Ojca Stefana Miecznikowskiego",
+    "Nieszawska",
+    "Konstytucyjna",
+    "Łęczycka",
+    "Aleja Antoniego Szrama"
+   ]
+  }
+ ],
+ "ozel": [
+  {
+   "ad": "Basecamp 1",
+   "tur": "yurt",
+   "bolge": "rewolucji",
+   "p": [
+    -594.9,
+    971.4
+   ],
+   "bina": "w122355291",
+   "h": 20.0
+  },
+  {
+   "ad": "Basecamp 2",
+   "tur": "yurt",
+   "bolge": "politechnika",
+   "p": [
+    -2068.0,
+    -1810.3
+   ],
+   "bina": "w989434451",
+   "h": 23.2
+  },
+  {
+   "ad": "Prywatka",
+   "tur": "gece",
+   "bolge": "piotrkowska",
+   "p": [
+    -1383.6,
+    -134.8
+   ],
+   "bina": "r14057704",
+   "h": 7.2
+  },
+  {
+   "ad": "Lordi's",
+   "tur": "gece",
+   "bolge": "piotrkowska",
+   "p": [
+    -1150.9,
+    -131.5
+   ],
+   "bina": "w104189398",
+   "h": 4.0
+  },
+  {
+   "ad": "Pub Biblioteka",
+   "tur": "gece",
+   "bolge": "piotrkowska",
+   "p": [
+    -1415.4,
+    -89.0
+   ],
+   "bina": "r1483251",
+   "h": 16.8
+  },
+  {
+   "ad": "El Cubano",
+   "tur": "gece",
+   "bolge": "piotrkowska",
+   "p": [
+    -1171.3,
+    265.3
+   ],
+   "bina": "w103393889",
+   "h": 13.6
+  },
+  {
+   "ad": "Indeks",
+   "tur": "gece",
+   "bolge": "politechnika",
+   "p": [
+    -1559.3,
+    -1579.9
+   ],
+   "bina": "w1594915634",
+   "h": 13.6
+  },
+  {
+   "ad": "Üniversite Kütüphanesi (BUŁ)",
+   "tur": "okul",
+   "bolge": "kampus",
+   "p": [
+    849.2,
+    892.5
+   ],
+   "bina": "w103526315",
+   "h": 13.6
+  },
+  {
+   "ad": "Filoloji Fakültesi",
+   "tur": "okul",
+   "bolge": "kampus",
+   "p": [
+    1332.0,
+    1090.9
+   ],
+   "bina": "w284457369",
+   "h": 16.8
+  },
+  {
+   "ad": "Lidl Pomorska",
+   "tur": "market",
+   "bolge": "rewolucji",
+   "p": [
+    -224.3,
+    1250.7
+   ],
+   "bina": "w136107334",
+   "h": 13.6
+  },
+  {
+   "ad": "Lidl Konstytucyjna",
+   "tur": "market",
+   "bolge": "kampus",
+   "p": [
+    1553.4,
+    1164.3
+   ],
+   "bina": "w1010287282",
+   "h": 4.0
+  },
+  {
+   "ad": "Biedronka Tamka",
+   "tur": "market",
+   "bolge": "yurtlar",
+   "p": [
+    1046.9,
+    1406.0
+   ],
+   "bina": "w114648648",
+   "h": 4.0
+  },
+  {
+   "ad": "Biedronka Pomorska",
+   "tur": "market",
+   "bolge": "rewolucji",
+   "p": [
+    -391.0,
+    1376.7
+   ],
+   "bina": "w105636090",
+   "h": 7.2
+  },
+  {
+   "ad": "XIV. Yurt Wieża Babel",
+   "tur": "yurt",
+   "bolge": "kampus",
+   "p": [
+    713.5,
+    1084.5
+   ],
+   "bina": "w103651306",
+   "h": 36.0
+  },
+  {
+   "ad": "X. Yurt Olimp",
+   "tur": "yurt",
+   "bolge": "yurtlar",
+   "p": [
+    1185.6,
+    1434.2
+   ],
+   "bina": "w103656195",
+   "h": 42.4
+  },
+  {
+   "ad": "II. Yurt Balbina",
+   "tur": "yurt",
+   "bolge": "yurtlar",
+   "p": [
+    1222.0,
+    1523.5
+   ],
+   "bina": "w103656198",
+   "h": 16.8
+  },
+  {
+   "ad": "I. Yurt Klub Medyk",
+   "tur": "yurt",
+   "bolge": "yurtlar",
+   "p": [
+    1283.8,
+    1535.8
+   ],
+   "bina": "w103656216",
+   "h": 16.8
+  },
+  {
+   "ad": "V. Yurt Panda",
+   "tur": "yurt",
+   "bolge": "yurtlar",
+   "p": [
+    1486.7,
+    1350.3
+   ],
+   "bina": "w103656219",
+   "h": 16.8
+  },
+  {
+   "ad": "VIII. Yurt Cecylia",
+   "tur": "yurt",
+   "bolge": "yurtlar",
+   "p": [
+    1333.3,
+    1568.9
+   ],
+   "bina": "w103656223",
+   "h": 16.8
+  },
+  {
+   "ad": "V. Yurt Tygrys",
+   "tur": "yurt",
+   "bolge": "yurtlar",
+   "p": [
+    1318.1,
+    1424.8
+   ],
+   "bina": "w103656228",
+   "h": 16.8
+  },
+  {
+   "ad": "VII. Yurt Heptagon",
+   "tur": "yurt",
+   "bolge": "yurtlar",
+   "p": [
+    1444.6,
+    1342.7
+   ],
+   "bina": "w103656230",
+   "h": 16.8
+  },
+  {
+   "ad": "III. Yurt Pretor",
+   "tur": "yurt",
+   "bolge": "yurtlar",
+   "p": [
+    1392.8,
+    1356.4
+   ],
+   "bina": "w103656234",
+   "h": 16.8
+  },
+  {
+   "ad": "II. Yurt Synapsa",
+   "tur": "yurt",
+   "bolge": "yurtlar",
+   "p": [
+    1391.5,
+    1494.2
+   ],
+   "bina": "w103656247",
+   "h": 13.6
+  },
+  {
+   "ad": "XIII. Yurt Alkatraz",
+   "tur": "yurt",
+   "bolge": "yurtlar",
+   "p": [
+    1547.6,
+    1498.2
+   ],
+   "bina": "w103656220",
+   "h": 16.8
+  },
+  {
+   "ad": "IX. Yurt Hades",
+   "tur": "yurt",
+   "bolge": "yurtlar",
+   "p": [
+    1527.9,
+    1364.0
+   ],
+   "bina": "w103656226",
+   "h": 16.8
+  },
+  {
+   "ad": "XI. Yurt Eden",
+   "tur": "yurt",
+   "bolge": "yurtlar",
+   "p": [
+    1505.3,
+    1482.8
+   ],
+   "bina": "w103656224",
+   "h": 16.8
+  },
+  {
+   "ad": "Żabka ",
+   "tur": "market",
+   "bolge": "kampus",
+   "p": [
+    491.2,
+    808.9
+   ],
+   "bina": "w143567140",
+   "h": 16.8
+  },
+  {
+   "ad": "Żabka Prezydenta Gabriela Narutowicza",
+   "tur": "market",
+   "bolge": "kampus",
+   "p": [
+    894.6,
+    786.0
+   ],
+   "bina": "w139378885",
+   "h": 13.6
+  },
+  {
+   "ad": "Żabka ",
+   "tur": "market",
+   "bolge": "kampus",
+   "p": [
+    675.4,
+    1592.3
+   ],
+   "bina": "w140367525",
+   "h": 7.2
+  },
+  {
+   "ad": "Żabka Pomorska",
+   "tur": "market",
+   "bolge": "yurtlar",
+   "p": [
+    1186.0,
+    1306.4
+   ],
+   "bina": "w1001869049",
+   "h": 4.0
+  },
+  {
+   "ad": "Żabka Patrice Lumumby",
+   "tur": "market",
+   "bolge": "yurtlar",
+   "p": [
+    1278.6,
+    1381.5
+   ],
+   "bina": "w1065546629",
+   "h": 4.0
+  },
+  {
+   "ad": "Żabka ",
+   "tur": "market",
+   "bolge": "yurtlar",
+   "p": [
+    1664.6,
+    1533.4
+   ],
+   "bina": "w669063721",
+   "h": 16.8
+  },
+  {
+   "ad": "VIII Dom Studenta Politechniki Łódzkiej",
+   "tur": "yurt",
+   "bolge": "politechnika",
+   "p": [
+    -1884.3,
+    -1649.9
+   ],
+   "bina": "w176031410",
+   "h": 36.0
+  }
+ ]
+}
