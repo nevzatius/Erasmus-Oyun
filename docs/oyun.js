@@ -177,7 +177,7 @@ const isin = new THREE.Raycaster(), duzlem = new THREE.Plane(new THREE.Vector3(0
 const isinla = (x, y) => (isin.setFromCamera(nk.set(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2), kam), isin);
 const yer = (x, y) => isinla(x, y).ray.intersectPlane(duzlem, new THREE.Vector3());
 const par = new Map(); let ustunde = null, kaydi = 0;
-const kisit = () => { git.x = THREE.MathUtils.clamp(git.x, -2650, 1800); git.z = THREE.MathUtils.clamp(git.z, -1850, 2100); };
+const kisit = () => { git.x = THREE.MathUtils.clamp(git.x, -2800, 1800); git.z = THREE.MathUtils.clamp(git.z, -1850, 2100); };
 function yakin(k) { gitOlcek = THREE.MathUtils.clamp(gitOlcek * k, 20, 1500); }
 tuval.onpointerdown = e => { tuval.setPointerCapture(e.pointerId); par.set(e.pointerId, [e.clientX, e.clientY]); kaydi = 0; };
 const oyun = window.oyun = { renderer, sahne, kam, hedef, git, veri, ortam, isik, yereGit, bolgeyeGit, kare: null, takip: false, ciz() { kirli = true; }, zum(k) { gitOlcek = k; }, geceYap(g) { geceMi = g; isik(); }, get olcek() { return olcek; } };

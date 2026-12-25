@@ -8,6 +8,7 @@
 | --- | --- | --- |
 | Yürü / sür | WASD ya da oklar (Shift: koş) | Soldaki kol |
 | Etkileş | E | Sarı düğme |
+| Araba çağır | C | Araba çağır düğmesi |
 | Yakınlaş | Tekerlek | İki parmak |
 
 Yerelde çalıştırmak için `baslat.bat` (Python gerekir). Harita verisi `araclar/harita_uret.py` ile üretilir.
