@@ -6,6 +6,29 @@
  ],
  "bolgeler": [
   {
+   "id": "manufaktura",
+   "ad": "Manufaktura",
+   "kutu": [
+    -2401.1,
+    984.3,
+    -1614.9,
+    1872.9
+   ],
+   "bina": 393,
+   "sokaklar": [
+    "Drewnowska",
+    "Ogrodowa",
+    "Zachodnia",
+    "Romualda Mielczarskiego",
+    "Legionów",
+    "Gdańska",
+    "Piwna",
+    "Żytnia",
+    "Pasaż Michała Szewczyka",
+    "Pasaż Barbary Połomskiej"
+   ]
+  },
+  {
    "id": "yurtlar",
    "ad": "Lumumbowo: Yurtlar",
    "kutu": [
@@ -102,29 +125,29 @@
     -887.0,
     1820.4
    ],
-   "bina": 886,
+   "bina": 812,
    "sokaklar": [
     "Zachodnia",
     "Północna",
     "Wschodnia",
-    "Ogrodowa",
     "Nowomiejska",
     "Rewolucji 1905 r.",
     "Stefana Jaracza",
     "Piotrkowska",
     "Pomorska",
     "Doktora Adama Próchnika",
+    "Ogrodowa",
     "Podrzeczna",
     "Wolborska",
-    "Drewnowska",
-    "Legionów",
     "Włókiennicza",
     "Jana Kilińskiego",
     "Solna",
     "Jakuba",
     "Wólczańska",
     "Dawna ul. Wschodnia",
+    "Legionów",
     "Eliasza Chaima Majzela",
+    "Drewnowska",
     "Zgierska",
     "Pułkownika Doktora Stanisława Więckowskiego",
     "Plac Wolności",
@@ -521,6 +544,17 @@
     1376.7
    ],
    "bina": "w105636090",
+   "h": 7.2
+  },
+  {
+   "ad": "Manufaktura",
+   "tur": "market",
+   "bolge": "manufaktura",
+   "p": [
+    -2193.4,
+    1424.8
+   ],
+   "bina": "w174638513",
    "h": 7.2
   },
   {

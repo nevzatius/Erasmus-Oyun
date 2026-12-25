@@ -15,13 +15,17 @@ paylasMat.add(golgeMat);
 const golge = r => { const m = new THREE.Mesh(golgeGeo, golgeMat); m.scale.set(r, 1, r); m.position.y = .42; return m; };
 
 /* ---------- Karakter ---------- */
-const SEC = { ten: ['#f2c9a1', '#d9a273', '#a9744f', '#6f4a35'], sac: ['#2b2320', '#6b4226', '#c98f3c', '#a33b24', '#d8d4cc'], ust: ['#c8372d', '#2f62b8', '#2c8a57', '#e0a03a', '#6b4aa0', '#30343f'], alt: ['#2b3a5c', '#3a3a3a', '#8a7452'], bas: ['Saç', 'Bere', 'Şapka'] };
+const SEC = { ten: ['#f2c9a1', '#d9a273', '#a9744f', '#6f4a35'], sac: ['#2b2320', '#6b4226', '#c98f3c', '#a33b24', '#d8d4cc'], ust: ['#c8372d', '#2f62b8', '#2c8a57', '#e0a03a', '#6b4aa0', '#30343f'], alt: ['#2b3a5c', '#3a3a3a', '#8a7452'], bas: ['Yok', 'Bere', 'Şapka'], cins: ['Kadın', 'Erkek'], boy: ['Kısa', 'Uzun', 'At kuyruğu'] };
 const kure = new THREE.SphereGeometry(.5, 14, 10), kapsul = new THREE.CapsuleGeometry(.5, .6, 4, 10);
 function karakterYap(a, sil) {
   const g = new THREE.Group(), ic = new THREE.Group(), ten = lamOrtak(a.ten), ust = lamOrtak(a.ust), alt = lamOrtak(a.alt), sac = lamOrtak(a.sac), goz = lamOrtak(0x20202a), ayakkabi = lamOrtak(0xf0f0f0), ponpon = lamOrtak(0xffffff); g.add(ic);
-  kutu(ic, .74, .62, .5, 0, 1.12, 0, ust, kapsul); kutu(ic, .82, .82, .78, 0, 2.02, 0, ten, kure);
+  const kadin = a.cins === 'Kadın', boy = a.boy || 'Kısa', sapkali = a.bas === 'Bere' || a.bas === 'Şapka';
+  if (kadin) { kutu(ic, .64, .56, .44, 0, 1.18, 0, ust, kapsul); kutu(ic, .72, .42, .5, 0, .84, 0, ust, kure); } else kutu(ic, .78, .62, .5, 0, 1.12, 0, ust, kapsul); kutu(ic, .82, .82, .78, 0, 2.02, 0, ten, kure);
   for (const x of [-.15, .15]) kutu(ic, .09, .13, .05, x, 2.04, .38, goz, kure);
-  if (a.bas === 'Saç') { kutu(ic, .9, .62, .88, 0, 2.24, -.07, sac, kure); kutu(ic, .8, .7, .4, 0, 2, -.24, sac, kure); }
+  if (kadin) for (const x of [-1, 1]) { const k = kutu(ic, .11, .03, .03, x * .16, 2.125, .365, goz); k.rotation.z = x * .35; }   // kirpik
+  if (boy === 'Uzun') { kutu(ic, .84, .72, .34, 0, 1.6, -.3, sac, kapsul); for (const x of [-.4, .4]) kutu(ic, .2, .56, .3, x, 1.72, .02, sac, kapsul); }
+  if (boy === 'At kuyruğu') { kutu(ic, .26, .26, .26, 0, 2.2, -.52, ust, kure); const k = kutu(ic, .28, .52, .26, 0, 1.82, -.66, sac, kapsul); k.rotation.x = .25; }
+  if (!sapkali) { kutu(ic, .9, .62, .88, 0, 2.24, -.07, sac, kure); kutu(ic, .8, .7, .4, 0, 2, -.24, sac, kure); }
   else { kutu(ic, .86, .6, .5, 0, 1.98, -.2, sac, kure); kutu(ic, .92, .6, .9, 0, 2.3, -.02, ust, kure); if (a.bas === 'Bere') kutu(ic, .22, .22, .22, 0, 2.64, 0, ponpon, kure); else kutu(ic, .7, .07, .6, 0, 2.22, .45, ust); }
   const uzuv = (x, y, w, h, m, uc) => { const p = new THREE.Group(); p.position.set(x, y, 0); kutu(p, w, h, w, 0, -h / 2, 0, m); kutu(p, w * 1.1, .15, w * (uc === ten ? 1.1 : 1.6), 0, -h - .02, uc === ten ? 0 : .06, uc); ic.add(p); return p; };
   g.uz = [uzuv(-.2, .78, .24, .64, alt, ayakkabi), uzuv(.2, .78, .24, .64, alt, ayakkabi), uzuv(-.47, 1.46, .19, .56, ust, ten), uzuv(.47, 1.46, .19, .56, ust, ten)];
@@ -54,7 +58,8 @@ tabelaKur(o, binalar);
 
 /* ---------- Oyuncu ve durum ---------- */
 let kayit = {}; try { kayit = JSON.parse(localStorage.erasmusOyun || '{}'); } catch { }
-let gorunum = kayit.gorunum || { ad: '', ten: SEC.ten[0], sac: SEC.sac[1], ust: SEC.ust[1], alt: SEC.alt[0], bas: 'Saç' }, gorev = kayit.gorev || 0, adimNo = kayit.adim || 0;
+let gorunum = kayit.gorunum || { ad: '', ten: SEC.ten[0], sac: SEC.sac[1], ust: SEC.ust[1], alt: SEC.alt[0], bas: 'Yok', cins: 'Erkek', boy: 'Kısa' }, gorev = kayit.gorev || 0, adimNo = kayit.adim || 0;
+if (!SEC.bas.includes(gorunum.bas)) gorunum.bas = 'Yok'; gorunum.cins ||= 'Erkek'; gorunum.boy ||= 'Kısa';   // eski kayıtlar
 const kaydet = () => { try { localStorage.erasmusOyun = JSON.stringify({ gorunum, gorev, adim: adimNo }); } catch { } };
 const ben = { x: 0, y: 0, aci: 0, faz: 0, arac: null, tram: null, oda: null }; let oyunda = false, kr = null;
 function giydir() { if (kr) o.sahne.remove(kr); kr = karakterYap(gorunum, true); kr.add(golge(.55)); o.sahne.add(kr); }
@@ -122,7 +127,7 @@ function odaKur(y) {
   kutu(g, W, 6, .4, 0, 3, -D / 2, T[1]); kutu(g, .4, 6, D, -W / 2, 3, 0, T[2]);
   const es = (w, h, d, x, z, c, k = true) => { const m = kutu(g, w, h, d, x, h / 2, z, c); if (k) engel.push([x - w / 2 - .5, z - d / 2 - .5, x + w / 2 + .5, z + d / 2 + .5]); return m; };
   const nk = (tur, x, z, metin) => { E.push({ tur, x, z, metin }); const h = new THREE.Mesh(new THREE.RingGeometry(.7, .95, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xf5c542 })); h.position.set(x, .05, z); g.add(h); };
-  const kisi = (x, z, aci, i, yy = 0) => { const k = karakterYap({ ten: SEC.ten[i % 4], sac: SEC.sac[i % 5], ust: SEC.ust[(i * 2 + 1) % 6], alt: SEC.alt[i % 3], bas: SEC.bas[i % 3] }); k.position.set(x, yy, z); k.rotation.y = aci; g.add(k); return k; };
+  const kisi = (x, z, aci, i, yy = 0) => { const k = karakterYap({ ten: SEC.ten[i % 4], sac: SEC.sac[i % 5], ust: SEC.ust[(i * 2 + 1) % 6], alt: SEC.alt[i % 3], bas: SEC.bas[i % 3], cins: SEC.cins[i % 2], boy: i % 2 ? 'Kısa' : SEC.boy[1 + (i >> 1) % 2] }); k.position.set(x, yy, z); k.rotation.y = aci; g.add(k); return k; };
   const parlak = c => new THREE.MeshBasicMaterial({ color: c });
   const dans = [];
   if (y.tur === 'yurt') { es(3, .9, 6, -4.6, -1.8, 0x8a5f3c); es(2.8, .4, 5.8, -4.6, -1.8, 0x5a86c8, false).position.y = 1.1; es(2, .4, 1.1, -4.6, -4.1, 0xffffff, false).position.y = 1.45; es(4.5, 1.8, 1.8, 2, -4.3, 0xa87c4f); es(1.4, 1, .15, 2, -4.4, 0x20242e, false).position.y = 2.4; es(1.2, 1, 1.2, 2, -2.4, 0x3a4458); es(2.4, 4.4, 1.5, 5, -4.4, 0x9a6d45); kutu(g, 3.4, 2.6, .1, 2, 3.7, -D / 2 + .25, parlak(0x9cc4ea)); es(1.4, 1.6, .9, -1.9, 1, 0xc8372d); nk('yatak', -2, -1.2, 'Yatağın yanına yerleş'); nk('masa', 3.6, -2.4, 'Masaya otur'); }
@@ -376,9 +381,10 @@ o.kare = dt => {
 
 /* ---------- Karakter ekranı ---------- */
 const vit = new THREE.WebGLRenderer({ canvas: $('#vitrin'), antialias: true, alpha: true }), vs = new THREE.Scene(), vk = new THREE.PerspectiveCamera(30, 1, .1, 50); vit.setSize(180, 220, false); vk.aspect = 180 / 220; vk.position.set(0, 2.6, 9); vk.lookAt(0, 1.9, 0); vk.updateProjectionMatrix(); vs.add(new THREE.HemisphereLight(0xffffff, 0x8890a8, 2.6)); let vm;
-const vitrin = () => { if (vm) vs.remove(vm); vm = karakterYap(gorunum); vm.rotation.y = .35; vs.add(vm); vit.render(vs, vk); };
-const AD = { ten: 'Ten', sac: 'Saç rengi', bas: 'Baş', ust: 'Üst', alt: 'Alt' };
-for (const k of ['ten', 'sac', 'bas', 'ust', 'alt']) { const f = document.createElement('fieldset'); f.append(Object.assign(document.createElement('legend'), { textContent: AD[k] })); SEC[k].forEach((v, i) => { const b = document.createElement('button'); b.type = 'button'; if (k === 'bas') b.textContent = v; else { b.className = 'renk'; b.style.background = v; b.setAttribute('aria-label', `${AD[k]} ${i + 1}`); } b.setAttribute('aria-pressed', gorunum[k] === v); b.onclick = () => { gorunum[k] = v; f.querySelectorAll('button').forEach(q => q.setAttribute('aria-pressed', q === b)); vitrin(); }; f.append(b); }); $('#secenek').append(f); }
+const vitrin = () => { if (vm) vs.remove(vm); vm = karakterYap(gorunum); vm.rotation.y = vaci; vs.add(vm); vit.render(vs, vk); };
+let vaci = .35, vson = 0; const don = t => { if ($('#karakter').open) { vaci += Math.min(t - vson, 50) * .0009; vm.rotation.y = vaci; vit.render(vs, vk); } vson = t; requestAnimationFrame(don); }; requestAnimationFrame(don);   // saçın arkası da görünsün
+const AD = { cins: 'Cinsiyet', boy: 'Saç', ten: 'Ten', sac: 'Saç rengi', bas: 'Şapka', ust: 'Üst', alt: 'Alt' };
+for (const k of ['cins', 'boy', 'sac', 'ten', 'bas', 'ust', 'alt']) { const f = document.createElement('fieldset'); f.append(Object.assign(document.createElement('legend'), { textContent: AD[k] })); SEC[k].forEach((v, i) => { const b = document.createElement('button'); b.type = 'button'; if (v[0] !== '#') b.textContent = v; else { b.className = 'renk'; b.style.background = v; b.setAttribute('aria-label', `${AD[k]} ${i + 1}`); } b.setAttribute('aria-pressed', gorunum[k] === v); b.onclick = () => { gorunum[k] = v; f.querySelectorAll('button').forEach(q => q.setAttribute('aria-pressed', q === b)); vitrin(); }; f.append(b); }); $('#secenek').append(f); }
 $('#ad').value = gorunum.ad; vitrin(); $('#karakter').showModal(); $('#karakter').oncancel = e => { if (!oyunda) e.preventDefault(); };
 $('#karakterForm').onsubmit = () => { gorunum.ad = $('#ad').value.trim(); kaydet(); giydir(); if (!oyunda) { const k = yerler.get('X. Yurt Olimp').kapi, q = bos(...k, 1); ben.x = q[0]; ben.y = q[1]; } oyunda = true; document.body.classList.add('oyunda'); mod(true); gorevYaz(); bildir(`Hoş geldin${gorunum.ad ? ', ' + gorunum.ad : ''}. ${dokunmatik ? 'Soldaki kolla yürü.' : 'WASD ya da oklarla yürü, Shift koş, E ile etkileş.'}`, 6000); };
 function mod(oyna) { document.body.classList.toggle('haritada', !oyna); $('#haritaBtn').textContent = oyna ? 'Harita' : 'Oyuna dön'; if (oyna && !ben.oda) { o.takip = true; o.zum(YAKIN); } else if (!ben.oda) { o.takip = false; o.zum(900); } }

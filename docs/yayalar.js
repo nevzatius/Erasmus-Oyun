@@ -65,6 +65,7 @@ export function yayaKur({ o, karakterYap, adim, SEC, golge }) {
       alt: SEC.alt[(i * 5 + 2) % SEC.alt.length],
       bas: i % 5 === 0 ? 'Bere' : i % 7 === 0 ? 'Şapka' : 'Saç',
     };
+    gorunum.cins = SEC.cins[Math.floor(Math.random() * 2)]; gorunum.boy = gorunum.cins === 'Kadın' ? SEC.boy[Math.floor(Math.random() * 3)] : 'Kısa';
     const g = karakterYap(gorunum, false);
     g.add(golge(.48));
     g.visible = false;
