@@ -342,7 +342,8 @@ function odaKur(y) {
   return { g, W, D, E, engel, dans, donen, karaokeci, y };
 }
 function gir(y) {
-  const oda = odaKur(y); odaG = oda.g; o.sahne.add(odaG); Object.assign(ben, { oda, disari: [...y.kapi], x: 0, y: -(oda.D / 2 - 2.4), aci: Math.PI }); if (ben.arac) in_();
+  if (ben.arac) in_(); ben.tram = null;   // önce araçtan in: sonra inerse karakter odanın dışına fırlıyor
+  const oda = odaKur(y); odaG = oda.g; o.sahne.add(odaG); Object.assign(ben, { oda, disari: [...y.kapi], x: 0, y: -(oda.D / 2 - 2.4), aci: Math.PI });
   o.ortam.icerde = true; o.isik(); o.zum(oda.W * .62); o.git.copy(ODA); o.hedef.copy(ODA); $('#bolgeAd').textContent = y.ad; ilerlet('gir', y.ad); bildir(y.ad);
 }
 function cik() { const d = ben.disari; o.sahne.remove(odaG); odaG.traverse(m => { if (m.isMesh) { if (m.geometry !== kutuG && m.geometry !== kure && m.geometry !== kapsul && m.geometry !== golgeGeo) m.geometry.dispose(); if (!paylasMat.has(m.material)) m.material.dispose(); } }); odaG = null; Object.assign(ben, { oda: null, x: d[0], y: d[1] }); o.ortam.icerde = false; o.isik(); o.zum(YAKIN); o.takip = true; o.hedef.set(d[0], 0, -d[1]); }
