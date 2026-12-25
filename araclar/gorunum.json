@@ -1,4 +1,67 @@
 {
- "_aciklama": "Bina görünüşü. Anahtar: OSM kimliği (docs/harita/index.json içindeki 'bina'). renk/cati: #hex, stil: kamienica | blok | cam. Değiştirince harita_uret.py çalıştır.",
- "w284457369": {"renk": "#c4532d", "cati": "#8a8f96", "stil": "cam", "kaynak": "Wikimedia Commons, Wydział Filologiczny (1)-(3), CC BY-SA 4.0; yalnız renk ve cephe tipi için bakıldı"}
+ "_aciklama": "Bina görünüşü. Anahtar: OSM kimliği (docs/harita/index.json içindeki 'bina'). renk/cati: #hex, stil: kamienica | blok | cam | fabrika | saray. Değiştirince harita_uret.py çalıştır.",
+ "w284457369": {
+  "renk": "#c4532d",
+  "cati": "#8a8f96",
+  "stil": "cam",
+  "kaynak": "Wikimedia Commons, Wydział Filologiczny (1)-(3), CC BY-SA 4.0; yalnız renk ve cephe tipi için bakıldı"
+ },
+ "w36894066": {
+  "renk": "#9a4632",
+  "stil": "fabrika"
+ },
+ "w174638508": {
+  "renk": "#9a4632",
+  "stil": "fabrika"
+ },
+ "w188336616": {
+  "renk": "#9a4632",
+  "stil": "fabrika"
+ },
+ "w203400510": {
+  "renk": "#9a4632",
+  "stil": "fabrika"
+ },
+ "w103281492": {
+  "renk": "#9a4632",
+  "stil": "fabrika"
+ },
+ "w107465738": {
+  "renk": "#9a4632",
+  "stil": "fabrika"
+ },
+ "r16510680": {
+  "renk": "#9a4632",
+  "stil": "fabrika"
+ },
+ "w37550695": {
+  "renk": "#cfc6b2",
+  "cati": "#5f6f68",
+  "stil": "saray"
+ },
+ "w101293559": {
+  "renk": "#d8cbb0",
+  "stil": "saray"
+ },
+ "w104189409": {
+  "renk": "#d8cbb0",
+  "stil": "saray"
+ },
+ "w174955736": {
+  "renk": "#d8cbb0",
+  "stil": "saray"
+ },
+ "w174531565": {
+  "renk": "#d8cbb0",
+  "stil": "saray"
+ },
+ "w76277579": {
+  "renk": "#d8cbb0",
+  "stil": "saray"
+ },
+ "w186401319": {
+  "renk": "#d8cbb0",
+  "stil": "saray"
+ },
+ "_not": "fabrika ve saray renkleri genel bilgiden; Nevzatcan'ın fotoğraflarıyla düzeltilecek"
 }

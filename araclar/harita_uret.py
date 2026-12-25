@@ -8,8 +8,10 @@ ORIGIN = (51.76625, 19.4752)
 MX = 111320 * math.cos(math.radians(ORIGIN[0])); MY = 111250
 ANA = (51.7500, 19.4495, 51.7825, 19.5010)   # istenen alan + kenar payı
 EK = (51.7475, 19.4405, 51.7560, 19.4495)    # Basecamp 2 için batı eki
+MAN = (51.7755, 19.4405, 51.7830, 19.4500)    # Manufaktura eki
 # sıra önemli: ilk uyan bölge alır (güney, batı, kuzey, doğu)
 BOLGELER = [
+ ('manufaktura', 'Manufaktura', (51.7755, 19.4400, 51.7830, 19.4515)),
  ('yurtlar', 'Lumumbowo: Yurtlar', (51.7775, 19.4885, 51.7830, 19.5020)),
  ('kampus', 'Üniversite Kampüsü', (51.7725, 19.4805, 51.7830, 19.5020)),
  ('rewolucji', 'Rewolucji: Basecamp 1', (51.7725, 19.4620, 51.7830, 19.4805)),
@@ -30,9 +32,10 @@ OZEL = [
  ('Üniversite Kütüphanesi (BUŁ)', 'w103526315', 'okul'), ('Filoloji Fakültesi', 'w284457369', 'okul'),
  ('Lidl Pomorska', 'w136107334', 'market'), ('Lidl Konstytucyjna', 'w1010287282', 'market'),
  ('Biedronka Tamka', 'w114648648', 'market'), ('Biedronka Pomorska', 'w105636090', 'market'),
+ ("Manufaktura", 'w174638513', 'market'),
 ]
 def icinde(la, lo, b): return b[0] <= la <= b[2] and b[1] <= lo <= b[3]
-def alan_ici(la, lo): return icinde(la, lo, ANA) or icinde(la, lo, EK)
+def alan_ici(la, lo): return icinde(la, lo, ANA) or icinde(la, lo, EK) or icinde(la, lo, MAN)
 def xy(la, lo): return (round((lo - ORIGIN[1]) * MX, 1), round((la - ORIGIN[0]) * MY, 1))
 def ll(x, y): return y / MY + ORIGIN[0], x / MX + ORIGIN[1]
 def bolge(la, lo): return next((k for k, _, b in BOLGELER if icinde(la, lo, b)), None)
@@ -68,7 +71,7 @@ def halkalar(uyeler):
         if r[0] == r[-1] and len(r) > 3: cik.append(r)
     return cik
 ham = {}
-for f in ('genis-bina', 'genis-diger', 'genis-ek', 'genis-mural'):
+for f in ('genis-bina', 'genis-diger', 'genis-ek', 'genis-manufaktura', 'genis-mural'):
     for e in json.loads((KOK/f'veri/{f}.json').read_text('utf-8'))['elements']:
         ham.setdefault(e['type'][0]+str(e['id']), e)
 cikti = {k: dict(binalar=[], yollar=[], yesil=[], su=[], otopark=[], tramvay=[], agaclar=[], mekanlar=[]) for k, _, _ in BOLGELER}
@@ -105,6 +108,7 @@ def ekle_poly(e, dis, delik, k):
         if D: o['delik'] = D
         st = stil(tur, kat or yuk/3.2, t); st != 'kamienica' and o.update(stil=st)
         if renk(t): o['renk'] = renk(t); say['renkli'] += 1
+        if b == 'manufaktura' and a > 150 and k != 'w174638513' and la < 51.7815 and lo < 19.4503: o.update(renk='#9a4632', stil='fabrika')   # Poznański fabrikası: sıvasız kırmızı tuğla
         o.update({a: v for a, v in GORUNUM.get(k, {}).items() if a in ('renk', 'cati', 'stil')})
         if tahmin: o['tahmin'] = 1
         if t.get('name'): o['ad'] = t['name']
