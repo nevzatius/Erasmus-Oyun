@@ -356,6 +356,10 @@ function ilerlet(tur, deger) {
 }
 function gorevYaz() { const g = gorevler[gorev]; $('#gorevAd').textContent = g ? `${gorev + 1}/${gorevler.length} ${g.ad}` : 'Bütün görevler bitti'; $('#gorevMetin').textContent = g ? suAnki().metin : 'Şehir senin, istediğin gibi gez.'; }
 const isaret = new THREE.Mesh(new THREE.ConeGeometry(1.6, 3.4, 4).rotateX(Math.PI), new THREE.MeshBasicMaterial({ color: 0xf5c542, depthTest: false })); isaret.renderOrder = 6; o.sahne.add(isaret);
+// Arabanın üstünde duran, göreve dönen ok
+const okSekil = new THREE.Shape([[0, 1.9], [1.35, .1], [.5, .1], [.5, -1.5], [-.5, -1.5], [-.5, .1], [-1.35, .1]].map(p => new THREE.Vector2(...p)));
+const arabaOk = new THREE.Mesh(new THREE.ExtrudeGeometry(okSekil, { depth: .3, bevelEnabled: false }).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xf5c542, depthTest: false }));
+arabaOk.add(new THREE.LineSegments(new THREE.EdgesGeometry(arabaOk.geometry), new THREE.LineBasicMaterial({ color: 0x4a3200, depthTest: false }))); arabaOk.renderOrder = 7; arabaOk.children[0].renderOrder = 8; arabaOk.visible = false; o.sahne.add(arabaOk);
 function hedefYer() {
   const a = suAnki(); if (!a) return null; if (a.tur === 'gir') return yerler.get(a.yer).kapi; const en = L => L.reduce((e, v) => { const d = Math.hypot(v.x - ben.x, v.y - ben.y); return !e || d < e[0] ? [d, v] : e; }, null)?.[1];
   if (a.tur === 'bin') { const v = a.arac === 'tramvay' ? en(tramlar) : en(araclar.filter(v => v.tur === a.arac)); return v && [v.x, v.y]; }
@@ -444,6 +448,7 @@ o.kare = dt => {
   $('#cagir').hidden = !cagirilabilir();
   const e = eylem(), d = $('#eylem'); d.hidden = !e; if (e) { const y = (dokunmatik ? '' : 'E: ') + e[0]; if (d.textContent !== y) d.textContent = y; }
   const u = h ? Math.hypot(h[0] - ben.x, h[1] - ben.y) : 0; $('#mesafe').textContent = h ? (u > 950 ? (u / 1000).toFixed(1).replace('.', ',') + ' km' : Math.round(u / 5) * 5 + ' m') : ''; if (h) { const ax = h[0] - ben.x, ay = h[1] - ben.y; $('#ok').style.transform = `rotate(${Math.atan2(ax + ay, ay - ax)}rad)`; } $('#ok').hidden = !h;
+  arabaOk.visible = !!h && ben.arac?.tur === 'araba' && u > 12; if (arabaOk.visible) { arabaOk.position.set(ben.x, 4.6 + Math.sin(sayac * 4) * .2, -ben.y); arabaOk.rotation.y = Math.atan2(h[0] - ben.x, -(h[1] - ben.y)); arabaOk.scale.setScalar(Math.max(1, o.olcek / 40)); }
   if (sayac - (sonBolge || 0) > .5) { sonBolge = sayac; if (!ben.oda) { const b = o.veri.findIndex(z => z.binalar.some(b => Math.hypot(b.p[0][0] - ben.x, b.p[0][1] - ben.y) < 60)); if (b >= 0) ilerlet('bolge', o.veri[b].id); } }
   o.ciz();
 };
@@ -459,5 +464,5 @@ $('#karakterForm').onsubmit = () => { gorunum.ad = $('#ad').value.trim(); kaydet
 function mod(oyna) { document.body.classList.toggle('haritada', !oyna); $('#haritaBtn').textContent = oyna ? 'Harita' : 'Oyuna dön'; if (oyna && !ben.oda) { o.takip = true; o.zum(YAKIN); } else if (!ben.oda) { o.takip = false; o.zum(900); } }
 $('#haritaBtn').onclick = () => ben.oda ? bildir('Önce dışarı çık') : mod(document.body.classList.contains('haritada')); $('#karakterBtn').onclick = () => { vitrin(); $('#karakter').showModal(); };
 $('#sifirla').onclick = () => { gorev = adimNo = 0; kaydet(); gorevYaz(); bildir('Görevler baştan başladı'); };
-Object.assign(o, { arabaCagir, binada, ben, yerler, araclar, tramlar, yayalar: yayaSistemi.yayalar, eylem, dolu, gir, cik, gorevDurum: () => [gorev, adimNo], isinla(ad) { const y = yerler.get(ad); ben.x = y.kapi[0]; ben.y = y.kapi[1]; o.takip = true; } });
+Object.assign(o, { arabaOk, arabaCagir, binada, ben, yerler, araclar, tramlar, yayalar: yayaSistemi.yayalar, eylem, dolu, gir, cik, gorevDurum: () => [gorev, adimNo], isinla(ad) { const y = yerler.get(ad); ben.x = y.kapi[0]; ben.y = y.kapi[1]; o.takip = true; } });
 esya = esyaKur({ o, bildir, yakinYol, bos: p => !dolu(...p) }); o.esyalar = esya.esyalar;
