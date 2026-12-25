@@ -9,20 +9,23 @@
    "id": "manufaktura",
    "ad": "Manufaktura",
    "kutu": [
-    -2401.1,
+    -2570.6,
     984.3,
     -1614.9,
-    1872.9
+    1953.7
    ],
-   "bina": 393,
+   "bina": 482,
    "sokaklar": [
     "Drewnowska",
     "Ogrodowa",
+    "Jana Karskiego",
     "Zachodnia",
-    "Romualda Mielczarskiego",
     "Legionów",
+    "Romualda Mielczarskiego",
     "Gdańska",
     "Piwna",
+    "Jeneralska",
+    "Lutomierska",
     "Żytnia",
     "Pasaż Michała Szewczyka",
     "Pasaż Barbary Połomskiej"
@@ -91,7 +94,7 @@
     377.7,
     1808.8
    ],
-   "bina": 987,
+   "bina": 988,
    "sokaklar": [
     "Uniwersytecka",
     "Pomorska",
@@ -120,32 +123,38 @@
    "id": "plac-wolnosci",
    "ad": "Plac Wolności",
    "kutu": [
-    -1778.0,
+    -2625.9,
     638.0,
     -887.0,
     1820.4
    ],
-   "bina": 812,
+   "bina": 1185,
    "sokaklar": [
     "Zachodnia",
     "Północna",
+    "Doktora Adama Próchnika",
     "Wschodnia",
+    "Legionów",
+    "Aleja 1 Maja",
     "Nowomiejska",
     "Rewolucji 1905 r.",
     "Stefana Jaracza",
     "Piotrkowska",
     "Pomorska",
-    "Doktora Adama Próchnika",
     "Ogrodowa",
     "Podrzeczna",
     "Wolborska",
+    "Cmentarna",
+    "Stefana Żeromskiego",
+    "Gdańska",
     "Włókiennicza",
     "Jana Kilińskiego",
     "Solna",
+    "Świętego Jerzego",
     "Jakuba",
     "Wólczańska",
     "Dawna ul. Wschodnia",
-    "Legionów",
+    "Kapitana Stefana Pogonowskiego",
     "Eliasza Chaima Majzela",
     "Drewnowska",
     "Zgierska",
@@ -153,8 +162,8 @@
     "Plac Wolności",
     "Bojowników Getta Warszawskiego",
     "Dawna ul. Wolborska",
+    "Lipowa",
     "Pasaż Hilarego Majewskiego",
-    "Aleja 1 Maja",
     "Dawna ul. Jerozolimska",
     "Smugowa"
    ]
@@ -556,6 +565,17 @@
    ],
    "bina": "w174638513",
    "h": 7.2
+  },
+  {
+   "ad": "Żabka Nano",
+   "tur": "market",
+   "bolge": "rewolucji",
+   "p": [
+    -625,
+    891
+   ],
+   "bina": "nano1",
+   "h": 3.4
   },
   {
    "ad": "XIV. Yurt Wieża Babel",

@@ -8,14 +8,14 @@ ORIGIN = (51.76625, 19.4752)
 MX = 111320 * math.cos(math.radians(ORIGIN[0])); MY = 111250
 ANA = (51.7500, 19.4495, 51.7825, 19.5010)   # istenen alan + kenar payı
 EK = (51.7475, 19.4405, 51.7560, 19.4495)    # Basecamp 2 için batı eki
-MAN = (51.7755, 19.4405, 51.7830, 19.4500)    # Manufaktura eki
+MAN = (51.7725, 19.4378, 51.7838, 19.4500)    # Manufaktura eki
 # sıra önemli: ilk uyan bölge alır (güney, batı, kuzey, doğu)
 BOLGELER = [
- ('manufaktura', 'Manufaktura', (51.7755, 19.4400, 51.7830, 19.4515)),
+ ('manufaktura', 'Manufaktura', (51.7755, 19.4370, 51.7840, 19.4515)),
  ('yurtlar', 'Lumumbowo: Yurtlar', (51.7775, 19.4885, 51.7830, 19.5020)),
  ('kampus', 'Üniversite Kampüsü', (51.7725, 19.4805, 51.7830, 19.5020)),
  ('rewolucji', 'Rewolucji: Basecamp 1', (51.7725, 19.4620, 51.7830, 19.4805)),
- ('plac-wolnosci', 'Plac Wolności', (51.7725, 19.4490, 51.7830, 19.4620)),
+ ('plac-wolnosci', 'Plac Wolności', (51.7725, 19.4370, 51.7830, 19.4620)),
  ('piotrkowska', 'Piotrkowska: Gece Hayatı', (51.7635, 19.4490, 51.7725, 19.4640)),
  ('fabryczna', 'Fabryczna', (51.7635, 19.4640, 51.7725, 19.4805)),
  ('dogu', 'Doğu Mahallesi', (51.7635, 19.4805, 51.7725, 19.5020)),
@@ -71,9 +71,20 @@ def halkalar(uyeler):
         if r[0] == r[-1] and len(r) > 3: cik.append(r)
     return cik
 ham = {}
-for f in ('genis-bina', 'genis-diger', 'genis-ek', 'genis-manufaktura', 'genis-mural'):
+for f in ('genis-tram', 'genis-bina', 'genis-diger', 'genis-ek', 'genis-manufaktura', 'genis-mural'):
     for e in json.loads((KOK/f'veri/{f}.json').read_text('utf-8'))['elements']:
         ham.setdefault(e['type'][0]+str(e['id']), e)
+# Tramvay: hatlar makaslarda bölünür (oyunda parçalar uçlarından bağlanıyor), harita kenarına kadar 3 m'lik adımlarla sıklaştırılır
+from collections import Counter
+RAY = {k: [(g['lat'], g['lon']) for g in e['geometry'] if g] for k, e in ham.items() if k[0] == 'w' and e.get('tags', {}).get('railway') == 'tram'}
+ORTAK = Counter(p for G in RAY.values() for p in dict.fromkeys(G))
+def ray_parcala(G):
+    par = [G[0]]
+    for a, b in zip(G, G[1:]):
+        n = max(1, math.ceil(math.dist(xy(*a), xy(*b)) / 3))
+        par += [(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n) for i in range(1, n)] + [b]
+        if ORTAK[b] > 1: yield par; par = [b]
+    if len(par) > 1: yield par
 cikti = {k: dict(binalar=[], yollar=[], yesil=[], su=[], otopark=[], tramvay=[], agaclar=[], mekanlar=[]) for k, _, _ in BOLGELER}
 VARSAYILAN = dict(apartments=5, residential=4, dormitory=8, university=4, office=5, commercial=3, retail=1, supermarket=1,
     garage=1, garages=1, shed=1, roof=1, detached=2, semidetached_house=2, house=2, terrace=2, church=5, hotel=6, industrial=2)
@@ -108,7 +119,7 @@ def ekle_poly(e, dis, delik, k):
         if D: o['delik'] = D
         st = stil(tur, kat or yuk/3.2, t); st != 'kamienica' and o.update(stil=st)
         if renk(t): o['renk'] = renk(t); say['renkli'] += 1
-        if b == 'manufaktura' and a > 150 and k != 'w174638513' and 51.7772 < la < 51.7815 and lo < 19.4503: o.update(renk='#9a4632', stil='fabrika')   # Poznański fabrikası: sıvasız kırmızı tuğla
+        if b == 'manufaktura' and a > 150 and k != 'w174638513' and 51.7772 < la < 51.7815 and 19.4408 < lo < 19.4503: o.update(renk='#9a4632', stil='fabrika')   # Poznański fabrikası: sıvasız kırmızı tuğla
         o.update({a: v for a, v in GORUNUM.get(k, {}).items() if a in ('renk', 'cati', 'stil')})
         if tahmin: o['tahmin'] = 1
         if t.get('name'): o['ad'] = t['name']
@@ -133,6 +144,7 @@ for k, e in ham.items():
             if hw == 'footway' and t.get('footway') in ('crossing', 'sidewalk'): continue
             if hw == 'service' and t.get('service') in ('parking_aisle', 'driveway'): continue
             if t.get('tunnel') == 'yes': continue
+            if rw and rw != 'tram': say['atlanan_ray'] = say.get('atlanan_ray', 0) + 1; continue
             # bölge sınırında böl ki her parça kendi bölgesiyle yüklensin
             par, son = [], None
             def bitir():
@@ -143,7 +155,9 @@ for k, e in ham.items():
                         o = dict(p=P, tur=hw)
                         if t.get('name'): o['ad'] = t['name']
                         cikti[son]['yollar'].append(o); say['yol'] += 1
-            for p in G:
+            for G in (ray_parcala(G) if rw else [G]):
+              par, son = [], None
+              for p in G:
                 b = bolge(*p) if alan_ici(*p) else None
                 if b != son and par:
                     if b and son: par.append(p)
@@ -151,7 +165,7 @@ for k, e in ham.items():
                     if par and par[-1] == p: par = []
                 son = b
                 if b: par.append(p)
-            bitir()
+              bitir()
         elif len(G) > 3 and G[0] == G[-1]: ekle_poly(e, G, [], k)
     elif 'lat' in e and alan_ici(e['lat'], e['lon']) and (b := bolge(e['lat'], e['lon'])):
         q = xy(e['lat'], e['lon'])
@@ -167,6 +181,9 @@ def bina_bul(q):
             d = min(math.dist(q, v) for v in o['p'])
             if en is None or d < en[1]: en = (o, d)
     return en
+# Żabka Nano: gerçek yeri bilinmiyor (OSM'de ve web'de Łódź kaydı bulunamadı); Basecamp 1'in yanına tahminî küçük kulübe
+NANO = (-625, 891)
+cikti['rewolucji']['binalar'].append(dict(id='nano1', p=[(NANO[0]+a, NANO[1]+b) for a, b in ((-3.5, -2.5), (3.5, -2.5), (3.5, 2.5), (-3.5, 2.5))], h=3.4, tur='kiosk', stil='cam', ad='Żabka Nano', tahmin=1))
 ozel = []
 def ozel_ekle(ad, k, tur):
     e = ham.get(k)
@@ -177,6 +194,7 @@ def ozel_ekle(ad, k, tur):
     ozel.append(dict(ad=ad, tur=tur, bolge=b, p=q, bina=o['id'], h=o['h']))
     print(f'{ad:42} {b:18} bina {o["id"]:12} uzaklik {d:.0f} m')
 for x in OZEL: ozel_ekle(*x)
+ozel.append(dict(ad='Żabka Nano', tur='market', bolge='rewolucji', p=NANO, bina='nano1', h=3.4))
 for k, e in ham.items():
     ad = e.get('tags', {}).get('name', '')
     if e.get('tags', {}).get('building') == 'dormitory' and 'Dom Studenta' in ad and k in bul:
