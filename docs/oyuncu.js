@@ -179,7 +179,17 @@ function odaKur(y) {
         kutu(g, 2.4, .06, .06, bx - .3, 1.5, bz + 1.15, 0xd4ad74);
         kutu(g, .06, 1.5, .06, bx, 5.2, bz, 0x262830); kutu(g, 2.4, .4, .75, bx, 4.35, bz, 0x1e6b3a); kutu(g, 2.1, .08, .55, bx, 4.14, bz, parlak(0xfff1c4));
       };
-      bilardo(.2, 1.0); bilardo(6.4, 1.0);
+      bilardo(.2, 1.0); bilardo(6.4, 1.0); bilardo(7.6, 5.7);
+      // Eski usul pub: ahşap lambri, neon tabela, posterler, ampul dizisi, localar ve pizza
+      kutu(g, W, 1.9, .12, 0, .95, -D / 2 + .24, 0x4d2e1d); kutu(g, .12, 1.9, D, -W / 2 + .24, .95, 0, 0x4d2e1d);
+      kutu(g, W, .14, .26, 0, 1.95, -D / 2 + .28, 0x2f1b10); kutu(g, .26, .14, D, -W / 2 + .28, 1.95, 0, 0x2f1b10);
+      const yazi = (metin, en, renk, x, yy, z, aci) => { const c = document.createElement('canvas'); c.width = 512; c.height = 128; const q = c.getContext('2d'); q.font = '900 92px "Arial Black",Arial,sans-serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.shadowColor = renk; q.shadowBlur = 24; q.fillStyle = renk; for (let i = 0; i < 2; i++) q.fillText(metin, 256, 68, 470); const m = new THREE.Mesh(new THREE.PlaneGeometry(en, en / 4), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true })); m.position.set(x, yy, z); m.rotation.y = aci; g.add(m); };
+      yazi('INDEKS', 6, '#ffb52e', -5.6, 4.2, -D / 2 + .32, 0); yazi('PIZZA', 3.2, '#ff5a4a', -W / 2 + .34, 4.6, 5.2, Math.PI / 2);
+      [[3.6, 0xc8412f], [5.2, 0xe0b040], [6.8, 0x3b7f8c]].forEach(([z, c]) => { kutu(g, .06, 1.35, 1.05, -W / 2 + .3, 3.1, z, 0x21160f); kutu(g, .06, 1.15, .85, -W / 2 + .34, 3.1, z, c); kutu(g, .05, .3, .5, -W / 2 + .38, 3.2, z, 0xf2e8d2); });
+      for (let i = 0; i < 22; i++) { const m = parlak(0xffd27a), arka = i < 13, t = arka ? i / 12 : (i - 13) / 8; kutu(g, .17, .22, .17, arka ? -W / 2 + .8 + t * (W - 1.6) : -W / 2 + .5, 5.55 - Math.sin(t * Math.PI * 3) ** 2 * .35, arka ? -D / 2 + .5 : -D / 2 + 1 + t * (D - 2), m, kure); odaIsik.push({ m, mod: 'mum', i }); }
+      es(.7, 1.9, 4.2, -10.2, 5.2, 0x6b2a22); es(1.5, 1.1, 2.6, -8.6, 5.2, 0x5c3b28); kutu(g, .8, .9, 3.6, -9.6, .45, 5.2, 0x7d342a);
+      const pizza = (x, yy, z) => { const d = (r, h2, c, dy) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h2, 18), lam(c)); m.position.set(x, yy + dy, z); g.add(m); }; d(.56, .05, 0xd9d4c8, 0); d(.48, .07, 0xc98a3c, .05); d(.41, .08, 0xf0c04a, .06); for (let k = 0; k < 6; k++) kutu(g, .13, .05, .13, x + Math.cos(k * 1.05) * .24, yy + .12, z + Math.sin(k * 1.05) * .24, 0xb5281e, kure); };
+      pizza(-8.6, 1.13, 5.7); pizza(-8.4, 2.23, 1.2); for (const [x, yy, z] of [[-8.3, 1.4, 4.6], [-8.9, 1.4, 4.9], [-8.2, 2.5, -.6], [-8.2, 2.5, -3.2]]) { kutu(g, .24, .5, .24, x, yy, z, 0xe8a22c); kutu(g, .26, .13, .26, x, yy + .29, z, 0xfff6e0); }
       // Indeks'in karaokecisi: büyük kırmızı yuvarlak gözlük ve sağ elinde mikrofon
       const kg = karakterYap({ ten: SEC.ten[0], sac: SEC.sac[0], ust: '#30343f', alt: SEC.alt[0], bas: 'Yok', cins: 'Erkek', boy: 'Kısa' });
       const gozMat = new THREE.MeshLambertMaterial({ color: 0xe21c24, emissive: 0x3b0608 });
