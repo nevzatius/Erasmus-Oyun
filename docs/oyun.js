@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { lambaSistemiKur } from './lambalar.js';
 import { simgelerKur } from './simgeler.js';
+import { kiliseKur } from './kilise.js';
 const $ = s => document.querySelector(s), al = async f => (await fetch('harita/' + f)).json();
 const TUR = { yurt: ['Yurtlar', 0x4f86e0], gece: ['Gece hayatı', 0xd9428f], market: ['Marketler', 0x3fa66b], okul: ['Üniversite', 0xe0a03a] };
 const DUVAR = [0xd8c3a5, 0xc98d6b, 0xb8705a, 0xe0d5c0, 0xa9b0ba, 0xcdb48a, 0x9c6a58, 0xbfc7c4].map(c => new THREE.Color(c));
@@ -179,6 +180,7 @@ function bolgeKur(z) {
   veri.push(z);
   const g = new THREE.Group(), D = yeni(), C = yeni();
   for (const b of z.binalar) {
+    if (b.stil === 'ozel') continue;   // kendi dosyasında çizilir (kilise.js)
     const o = ozelId.get(b.id), t = kar(b.id);
     if (o) { const r = new THREE.Color(TUR[o[0].tur][1]), d = yeni(), c = yeni(); binaYaz(b, d, c, DUVAR[t % DUVAR.length].clone().lerp(r, .28), r.clone().lerp(new THREE.Color(0x6d7484), .5)); const m = binaMesh(d, c, g); for (const x of m) { x.userData.yerler = o; secilebilir.push(x); } o.forEach(q => q.mesh = m); }
     else binaYaz(b, D, C, DUVAR[t % DUVAR.length], CATI[(t >>> 4) % CATI.length]);
@@ -280,5 +282,5 @@ for (const t in TUR) { $('#yerler').append(Object.assign(document.createElement(
 bolgeyeGit(dizin.bolgeler[0]); hedef.copy(git); olcek = gitOlcek; let n = 0;
 await Promise.all(dizin.bolgeler.map(async b => { bolgeKur({ id: b.id, ...await al(b.id + '.json') }); sokaklar.sort((a, b) => b.L - a.L); $('#durum').textContent = ++n < dizin.bolgeler.length ? `Yükleniyor ${n}/${dizin.bolgeler.length}` : `${dizin.bolgeler.reduce((t, b) => t + b.bina, 0).toLocaleString('tr')} gerçek bina`; }));
 oyun.dizin = dizin;
-simgelerKur(oyun);
+simgelerKur(oyun); kiliseKur(oyun);
 await import('./oyuncu.js'); import('./hava.js'); import('./ses.js');
