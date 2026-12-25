@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { lambaSistemiKur } from './lambalar.js';
 const $ = s => document.querySelector(s), al = async f => (await fetch('harita/' + f)).json();
 const TUR = { yurt: ['Yurtlar', 0x4f86e0], gece: ['Gece hayatı', 0xd9428f], market: ['Marketler', 0x3fa66b], okul: ['Üniversite', 0xe0a03a] };
 const DUVAR = [0xd8c3a5, 0xc98d6b, 0xb8705a, 0xe0d5c0, 0xa9b0ba, 0xcdb48a, 0x9c6a58, 0xbfc7c4].map(c => new THREE.Color(c));
@@ -10,6 +11,7 @@ renderer.setPixelRatio(Math.min(devicePixelRatio, matchMedia('(pointer:coarse)')
 document.body.prepend(renderer.domElement); const tuval = renderer.domElement;
 const sahne = new THREE.Scene(), kam = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 9000);
 const YON = new THREE.Vector3(1, 1.05, 1).normalize();
+const lambalar = lambaSistemiKur(YOL, YON);
 const hedef = new THREE.Vector3(), git = new THREE.Vector3(); let olcek = 260, gitOlcek = 260, kirli = true;
 const gok = new THREE.HemisphereLight(), gunes = new THREE.DirectionalLight(); gunes.castShadow = true;
 gunes.shadow.mapSize.setScalar(matchMedia('(pointer:coarse)').matches ? 1024 : 2048); gunes.shadow.bias = -.0006; gunes.shadow.normalBias = .6; sahne.add(gok, gunes, gunes.target);
@@ -62,6 +64,34 @@ function geo(pos, ek = {}) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   for (const k in ek) g.setAttribute(k, new THREE.Float32BufferAttribute(ek[k], 3)); g.computeVertexNormals(); return g;
 }
+function egimliCati(p, h, D, C, renk, catiRenk) {
+  for (let i = 0; i < 4; i++) {
+    const a = p[i], b = p[(i + 1) % 4], c = p[(i + 2) % 4];
+    if ((b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]) <= 1e-3) return false;
+  }
+  const L = [0, 1, 2, 3].map(i => Math.hypot(p[(i + 1) % 4][0] - p[i][0], p[(i + 1) % 4][1] - p[i][1]));
+  const a0 = (L[0] + L[2]) / 2, a1 = (L[1] + L[3]) / 2, en = Math.min(a0, a1);
+  if (en < 1.5) return false;
+  const [A, B, K, E] = a0 <= a1 ? p : [p[1], p[2], p[3], p[0]];
+  const rh = Math.min(h < 4.5 ? 2.0 : 3.4, Math.max(.9, en * .27));
+  const m1x = (A[0] + B[0]) / 2, m1y = (A[1] + B[1]) / 2, m2x = (K[0] + E[0]) / 2, m2y = (K[1] + E[1]) / 2;
+  const catiUc = (ax, ay, az, bx, by, bz, cx, cy, cz) => {
+    C.pos.push(ax, ay, az, bx, by, bz, cx, cy, cz);
+    for (let k = 0; k < 3; k++) C.color.push(catiRenk.r, catiRenk.g, catiRenk.b);
+  };
+  const duvarUc = (ax, ay, az, bx, by, bz, cx, cy, cz) => {
+    D.pos.push(ax, ay, az, bx, by, bz, cx, cy, cz);
+    D.pen.push(0, 0, -1, 0, 0, -1, 0, 0, -1);
+    for (let k = 0; k < 3; k++) D.color.push(renk.r, renk.g, renk.b);
+  };
+  catiUc(B[0], h, -B[1], K[0], h, -K[1], m2x, h + rh, -m2y);
+  catiUc(B[0], h, -B[1], m2x, h + rh, -m2y, m1x, h + rh, -m1y);
+  catiUc(E[0], h, -E[1], A[0], h, -A[1], m1x, h + rh, -m1y);
+  catiUc(E[0], h, -E[1], m1x, h + rh, -m1y, m2x, h + rh, -m2y);
+  duvarUc(A[0], h, -A[1], B[0], h, -B[1], m1x, h + rh, -m1y);
+  duvarUc(K[0], h, -K[1], E[0], h, -E[1], m2x, h + rh, -m2y);
+  return true;
+}
 function binaYaz(b, D, C, renk, catiRenk) {
   if (b.renk) renk = new THREE.Color(b.renk); if (b.cati) catiRenk = new THREE.Color(b.cati);
   const tohum = kar(b.id) % 997 / 997, h = b.h, cik = b.tur === 'roof', basit = cik || h < 5 && /garage|shed/.test(b.tur);
@@ -73,8 +103,12 @@ function binaYaz(b, D, C, renk, catiRenk) {
     D.pen.push(o, 0, s, o + u, 0, s, o + u, v, s, o, 0, s, o + u, v, s, o, v, s);
     for (let k = 0; k < 6; k++) D.color.push(renk.r, renk.g, renk.b);
   }
-  const V = halka.map(p => p.map(q => new THREE.Vector2(...q))), hepsi = V.flat();
-  for (const t of THREE.ShapeUtils.triangulateShape(V[0], V.slice(1))) for (const i of t) { C.pos.push(hepsi[i].x, h, -hepsi[i].y); C.color.push(catiRenk.r, catiRenk.g, catiRenk.b); }
+  const kiremit = catiRenk.r / Math.max(catiRenk.b, .01) >= 1.25;
+  const egimli = !cik && !b.delik?.length && b.stil !== 'cam' && b.stil !== 'blok' && kiremit && halka[0].length === 4 && Math.abs(alan(halka[0])) < 250 && egimliCati(halka[0], h, D, C, renk, catiRenk);
+  if (!egimli) {
+    const V = halka.map(p => p.map(q => new THREE.Vector2(...q))), hepsi = V.flat();
+    for (const t of THREE.ShapeUtils.triangulateShape(V[0], V.slice(1))) for (const i of t) { C.pos.push(hepsi[i].x, h, -hepsi[i].y); C.color.push(catiRenk.r, catiRenk.g, catiRenk.b); }
+  }
 }
 const yeni = () => ({ pos: [], pen: [], color: [] });
 function binaMesh(D, C, grup) {
@@ -115,13 +149,13 @@ function bolgeKur(z) {
   ekle(yaya, M.yaya, g); ekle(yol, M.yol, g); ekle(cizgi, M.cizgi, g); ekle(tram, M.tram, g);
   const n = z.agaclar.length, T = new THREE.InstancedMesh(tac, M.agac, n), G = new THREE.InstancedMesh(govde, M.govde, n), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), r = new THREE.Color();
   z.agaclar.forEach(([x, y], i) => { const s = .8 + (i * 7919 % 100) / 160; m4.compose(new THREE.Vector3(x, 0, -y), q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), i), new THREE.Vector3(s, s, s)); T.setMatrixAt(i, m4); G.setMatrixAt(i, m4); T.setColorAt(i, r.setHSL(.26 + (i % 9) / 90, .34, .32 + (i % 5) / 40)); });
-  T.castShadow = true; T.frustumCulled = G.frustumCulled = false; g.add(T, G); sahne.add(g); golgeZorla = kirli = true;
+  T.castShadow = true; T.frustumCulled = G.frustumCulled = false; g.add(T, G); lambalar.bolgeEkle(z, g); sahne.add(g); golgeZorla = kirli = true;
 }
 let geceMi = true, golgeZorla = true;
 const ortam = { bulut: 0, kar: 0, icerde: false };   // hava.js ve oyuncu.js değiştirir, sonra isik() çağırır
 const ZEMIN0 = M.zemin.color.clone(), YESIL0 = M.yesil.color.clone(), BEYAZ = new THREE.Color(0xe4e9f1);
 function isik() {
-  const n = geceMi && !ortam.icerde, b = ortam.icerde ? 0 : ortam.bulut; gece.value = +n; karU.value = ortam.kar;
+  const n = geceMi && !ortam.icerde, b = ortam.icerde ? 0 : ortam.bulut; gece.value = +n; karU.value = ortam.kar; lambalar.geceAyarla(n);
   M.zemin.color.copy(ZEMIN0).lerp(BEYAZ, ortam.kar * .8); M.yesil.color.copy(YESIL0).lerp(BEYAZ, ortam.kar * .7);
   sahne.background = new THREE.Color(ortam.icerde ? 0x1b2036 : n ? 0x141a2e : 0xbcd3e0).lerp(new THREE.Color(n ? 0x1d2230 : 0x9aa5ae), b);
   gok.color.set(n ? 0xa9b2d0 : 0xe6f0ff); gok.groundColor.set(n ? 0x2a2f4a : 0x9a9078); gok.intensity = n ? 1.15 : 1.7 + b * .2;
