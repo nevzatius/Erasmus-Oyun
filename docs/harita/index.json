@@ -94,7 +94,7 @@
     377.7,
     1808.8
    ],
-   "bina": 987,
+   "bina": 988,
    "sokaklar": [
     "Uniwersytecka",
     "Pomorska",
@@ -565,6 +565,17 @@
    ],
    "bina": "w174638513",
    "h": 7.2
+  },
+  {
+   "ad": "Żabka Nano",
+   "tur": "market",
+   "bolge": "rewolucji",
+   "p": [
+    -625,
+    891
+   ],
+   "bina": "nano1",
+   "h": 3.4
   },
   {
    "ad": "XIV. Yurt Wieża Babel",

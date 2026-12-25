@@ -181,6 +181,9 @@ def bina_bul(q):
             d = min(math.dist(q, v) for v in o['p'])
             if en is None or d < en[1]: en = (o, d)
     return en
+# Żabka Nano: gerçek yeri bilinmiyor (OSM'de ve web'de Łódź kaydı bulunamadı); Basecamp 1'in yanına tahminî küçük kulübe
+NANO = (-625, 891)
+cikti['rewolucji']['binalar'].append(dict(id='nano1', p=[(NANO[0]+a, NANO[1]+b) for a, b in ((-3.5, -2.5), (3.5, -2.5), (3.5, 2.5), (-3.5, 2.5))], h=3.4, tur='kiosk', stil='cam', ad='Żabka Nano', tahmin=1))
 ozel = []
 def ozel_ekle(ad, k, tur):
     e = ham.get(k)
@@ -191,6 +194,7 @@ def ozel_ekle(ad, k, tur):
     ozel.append(dict(ad=ad, tur=tur, bolge=b, p=q, bina=o['id'], h=o['h']))
     print(f'{ad:42} {b:18} bina {o["id"]:12} uzaklik {d:.0f} m')
 for x in OZEL: ozel_ekle(*x)
+ozel.append(dict(ad='Żabka Nano', tur='market', bolge='rewolucji', p=NANO, bina='nano1', h=3.4))
 for k, e in ham.items():
     ad = e.get('tags', {}).get('name', '')
     if e.get('tags', {}).get('building') == 'dormitory' and 'Dom Studenta' in ad and k in bul:
