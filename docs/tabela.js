@@ -13,8 +13,11 @@ const MARKA = {
   nano: () => tuval(512, 128, (g, w, h) => neon(g, 'żabka nano', w, h, '#7dff3a', '#06451f')),
   biedronka: () => tuval(640, 128, (g, w, h) => { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.fillStyle = '#e2231a'; g.fillRect(0, h - 14, w, 14); bocek(g, 72, 68, 36); yaz(g, 'Biedronka', w / 2 + 62, h / 2 - 2, w - 170, 84, '#e2231a'); }),
   lidl: () => tuval(256, 256, (g, w) => { g.fillStyle = '#0a4ea2'; g.fillRect(0, 0, w, w); g.fillStyle = '#e2231a'; g.beginPath(); g.arc(128, 128, 112, 0, 7); g.fill(); g.fillStyle = '#ffe500'; g.beginPath(); g.arc(128, 128, 100, 0, 7); g.fill(); yaz(g, 'LiDL', 128, 134, 160, 80, '#0a4ea2'); }),
+  manekin: () => tuval(512, 128, (g, w, h) => { g.fillStyle = '#f5ead6'; g.fillRect(0, 0, w, h); g.strokeStyle = '#5a2420'; g.lineWidth = 8; g.strokeRect(8, 8, w - 16, h - 16); g.strokeStyle = '#c49648'; g.lineWidth = 2; g.strokeRect(16, 16, w - 32, h - 32); g.font = 'bold 68px Georgia,serif'; g.fillStyle = '#2d1810'; g.fillText('MANEKIN', w / 2, h / 2 + 2, w - 80); }),
+  brick: () => tuval(512, 128, (g, w, h) => { g.fillStyle = '#15161a'; g.fillRect(0, 0, w, h); for (const bx of [14, w - 66]) for (let r = 0; r < 4; r++) { g.fillStyle = r % 2 ? '#a93e2b' : '#8c3123'; g.fillRect(bx + (r & 1) * 10, 14 + r * 26, 40, 18); } yaz(g, 'THE BRICK', w / 2, 50, w - 160, 56, '#fff'); yaz(g, 'COFFEE FACTORY', w / 2, 96, w - 170, 26, '#e2d8c8'); }),
+  czupito: () => tuval(512, 128, (g, w, h) => { neon(g, 'CZUPITO', w, h, '#ff3ca6', '#160924'); g.strokeStyle = '#00f0ff'; g.lineWidth = 3; g.strokeRect(20, 20, w - 40, h - 40); }),
 };
-const marka = s => /żabka nano/i.test(s) ? 'nano' : /żabka|zabka/i.test(s) ? 'zabka' : /biedronka/i.test(s) ? 'biedronka' : /lidl/i.test(s) ? 'lidl' : null;
+const marka = s => /żabka nano/i.test(s) ? 'nano' : /żabka|zabka/i.test(s) ? 'zabka' : /biedronka/i.test(s) ? 'biedronka' : /lidl/i.test(s) ? 'lidl' : /manekin/i.test(s) ? 'manekin' : /brick coffee/i.test(s) ? 'brick' : /czupito/i.test(s) ? 'czupito' : null;
 // Kameranın gördüğü duvarlardan (dış normali güneye ya da doğuya bakan) p'ye en yakın olanı
 export function duvar(b, p, enAz = 4) {
   let en = null, A = 0; const P = b.p; for (let i = 0; i < P.length; i++) { const q = P[(i + 1) % P.length]; A += P[i][0] * q[1] - q[0] * P[i][1]; }

@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { tabelaKur, duvar } from './tabela.js';
 import { yayaKur } from './yayalar.js';
 import { esyaKur } from './esya.js';
+import { kafeKur } from './kafeler.js';
 const o = window.oyun, $ = s => document.querySelector(s), V3 = THREE.Vector3, dokunmatik = matchMedia('(pointer:coarse)').matches;
 const lam = c => new THREE.MeshLambertMaterial({ color: c });
 const matHavuz = new Map(), paylasMat = new Set();
@@ -149,6 +150,7 @@ function odaKur(y) {
   const kisi = (x, z, aci, i, yy = 0) => { const k = karakterYap({ ten: SEC.ten[i % 4], sac: SEC.sac[i % 5], ust: SEC.ust[(i * 2 + 1) % 6], alt: SEC.alt[i % 3], bas: SEC.bas[i % 3], cins: SEC.cins[i % 2], boy: i % 2 ? 'Kısa' : SEC.boy[1 + (i >> 1) % 2] }); k.position.set(x, yy, z); k.rotation.y = aci; g.add(k); return k; };
   const parlak = c => new THREE.MeshBasicMaterial({ color: c });
   const dans = []; let karaokeci = null;
+  const ozelOda = kafeKur(y, { kutu, es, nk, kisi, parlak, lam, kure, engel, odaIsik, donen, dans, W, D, g });
   if (y.tur === 'yurt') { es(3, .9, 6, -4.6, -1.8, 0x8a5f3c); es(2.8, .4, 5.8, -4.6, -1.8, 0x5a86c8, false).position.y = 1.1; es(2, .4, 1.1, -4.6, -4.1, 0xffffff, false).position.y = 1.45; es(4.5, 1.8, 1.8, 2, -4.3, 0xa87c4f); es(1.4, 1, .15, 2, -4.4, 0x20242e, false).position.y = 2.4; es(1.2, 1, 1.2, 2, -2.4, 0x3a4458); es(2.4, 4.4, 1.5, 5, -4.4, 0x9a6d45); kutu(g, 3.4, 2.6, .1, 2, 3.7, -D / 2 + .25, parlak(0x9cc4ea)); es(1.4, 1.6, .9, -1.9, 1, 0xc8372d); nk('yatak', -2, -1.2, 'Yatağın yanına yerleş'); nk('masa', 3.6, -2.4, 'Masaya otur'); }
   if (y.tur === 'market' && /Nano/.test(y.ad)) {   // kasiyersiz: turnike, tavanda kameralar, duvar boyu dolaplar
     es(17, 3, 1.6, 0, -7, 0x12351f); for (let k = 0; k < 48; k++) { const r = kutu(g, .55, .6, .4, -7.8 + (k % 16) * 1.04, .7 + Math.floor(k / 16) * .95, -6.1, [0xd9382c, 0xf2b52c, 0x3a9a55, 0x2f62b8, 0xe9e4d8][(k * 7) % 5]); r.scale.z = .5; }
@@ -157,7 +159,7 @@ function odaKur(y) {
     kisi(-1, 2.6, 2, 1); nk('raf', -1, -4.2, 'Raftan al'); nk('kasa', 6.7, 5.6, 'Al ve çık: kasa yok');
   } else if (y.tur === 'market') { for (let i = 0; i < 3; i++) { es(1.6, 3, 8, -6 + i * 4.6, -2.6, 0xc9ced4); for (let k = 0; k < 30; k++) { const r = kutu(g, .5, .5, .5, -6 + i * 4.6 + .85, .6 + (k % 3) * .95, -6 + Math.floor(k / 3) * .8, [0xd9382c, 0xf2b52c, 0x3a9a55, 0x2f62b8, 0xe9e4d8][(k * 7 + i) % 5]); r.scale.z = .6; } } es(4, 1.7, 1.6, 5.5, 4.6, /abka/.test(y.ad) ? 0x1f8a3f : /Lidl/.test(y.ad) ? 0x1f4fa8 : 0xc8202a); kisi(5.5, 2.9, 0, 3); kisi(-1.2, 3, 2, 1); nk('raf', 1.2, -1, 'Raftan al'); nk('kasa', 5.5, 6.6, 'Kasada öde'); }
   if (y.tur === 'okul') { for (let i = 0; i < 6; i++) { es(3.4, 1.7, 1.6, -5 + (i % 3) * 5.4, -1.6 + Math.floor(i / 3) * 4.6, 0xb08a5c); } es(8, 3, .2, 0, -D / 2 + .4, 0x2f5a48, false).position.y = 3.2; for (let i = 0; i < 3; i++) es(1.3, 4, 3.4, -W / 2 + 1, -5 + i * 4.4, 0x7a5638); kisi(-5, .4, Math.PI, 0); kisi(5.8, 5, Math.PI, 4); kisi(1.8, -6.2, 0, 2); nk('masa', .4, .6, 'Masaya otur'); }
-  if (y.tur === 'gece') {
+  if (!ozelOda && y.tur === 'gece') {
     const siseler = (x, z0, n, renkler) => { for (let i = 0; i < n; i++) kutu(g, .28, .78, .28, x, 2.5 + (i % 2) * 1.25, z0 + Math.floor(i / 2) * 1.15, parlak(renkler[i % renkler.length])); };
     if (y.ad === 'Indeks') {
       // Öğrenci kulübü: karaoke sahnesi + iki yeşil çuhalı bilardo masası
@@ -356,7 +358,7 @@ function gir(y) {
   const oda = odaKur(y); odaG = oda.g; o.sahne.add(odaG); Object.assign(ben, { oda, disari: [...y.kapi], x: 0, y: -(oda.D / 2 - 2.4), aci: Math.PI });
   o.ortam.icerde = true; o.isik(); o.zum(oda.W * .62); o.git.copy(ODA); o.hedef.copy(ODA); $('#bolgeAd').textContent = y.ad; ilerlet('gir', y.ad); bildir(y.ad);
 }
-function cik() { const d = ben.disari; o.sahne.remove(odaG); odaG.traverse(m => { if (m.isMesh) { if (m.geometry !== kutuG && m.geometry !== kure && m.geometry !== kapsul && m.geometry !== golgeGeo) m.geometry.dispose(); if (!paylasMat.has(m.material)) m.material.dispose(); } }); odaG = null; Object.assign(ben, { oda: null, x: d[0], y: d[1] }); o.ortam.icerde = false; o.isik(); o.zum(YAKIN); o.takip = true; o.hedef.set(d[0], 0, -d[1]); }
+function cik() { const d = ben.disari; o.sahne.remove(odaG); odaG.traverse(m => { if (m.isMesh) { if (m.geometry !== kutuG && m.geometry !== kure && m.geometry !== kapsul && m.geometry !== golgeGeo) m.geometry.dispose(); if (!paylasMat.has(m.material)) { m.material.map?.dispose(); m.material.dispose(); } if (m.isInstancedMesh) m.dispose(); } }); odaG = null; Object.assign(ben, { oda: null, x: d[0], y: d[1] }); o.ortam.icerde = false; o.isik(); o.zum(YAKIN); o.takip = true; o.hedef.set(d[0], 0, -d[1]); }
 
 /* ---------- Görevler ---------- */
 const gorevler = await (await fetch('gorevler.json')).json();
@@ -381,7 +383,7 @@ function hedefYer() {
 let bz; function bildir(m, sure = 2600) { const b = $('#bildirim'); b.textContent = m; b.hidden = false; clearTimeout(bz); bz = setTimeout(() => b.hidden = true, sure); }
 const in_ = () => { const a = ben.arac; if (!a) return; a.x = ben.x; a.y = ben.y; ben.arac = null; const q = bos(ben.x, ben.y, 2.4); ben.x = q[0]; ben.y = q[1]; };
 function eylem() {   // o an yapılabilecek tek eylem: [yazı, işlev]
-  if (ben.oda) { const e = ben.oda.E.map(e => [Math.hypot(e.x - ben.x, e.z + ben.y), e]).sort((a, b) => a[0] - b[0])[0]; return e[0] < 2.4 ? [e[1].metin, () => { if (e[1].tur === 'cikis') return cik(); const t = e[1].tur; if (t === 'pist' || t === 'sahne' || t === 'dj') ben.dans = 4; if (t === 'kasa') o.ses?.kasaBip(); if (t === 'sahne' && ben.oda.y.ad === 'Indeks') { o.ses?.sahneBasla(18); if (ben.oda.karaokeci) ben.oda.karaokeci.eslik = 16; } bildir({ yatak: 'Yerleştin', raf: 'Sepete kondu', kasa: 'Ödendi, dziękuję!', masa: 'Oturdun, ders başlıyor', bar: 'Na zdrowie!', pist: 'Pist senin', sahne: 'Bütün mekân sana eşlik ediyor', bilardo: 'Güzel atış! 8 topu cebe gidiyor', kitap: 'Raftan eski bir Łódź romanı aldın', koltuk: 'Loş ışıkta biraz soluklandın', dj: "80'ler hitleri çalıyor!", vip: 'VIP locada gece devam ediyor' }[t] || 'Tamam'); ilerlet('kullan', t); }] : null; }
+  if (ben.oda) { const e = ben.oda.E.map(e => [Math.hypot(e.x - ben.x, e.z + ben.y), e]).sort((a, b) => a[0] - b[0])[0]; return e[0] < 2.4 ? [e[1].metin, () => { if (e[1].tur === 'cikis') return cik(); const t = e[1].tur; if (t === 'pist' || t === 'sahne' || t === 'dj') ben.dans = 4; if (t === 'kasa') o.ses?.kasaBip(); if (t === 'sahne' && ben.oda.y.ad === 'Indeks') { o.ses?.sahneBasla(18); if (ben.oda.karaokeci) ben.oda.karaokeci.eslik = 16; } bildir({ yatak: 'Yerleştin', raf: 'Sepete kondu', kasa: 'Ödendi, dziękuję!', masa: ben.oda.y.tur === 'kafe' ? 'Masaya oturdun, keyifli bir mola' : 'Oturdun, ders başlıyor', bar: 'Na zdrowie!', pist: 'Pist senin', sahne: 'Bütün mekân sana eşlik ediyor', bilardo: 'Güzel atış! 8 topu cebe gidiyor', kitap: 'Raftan eski bir Łódź romanı aldın', koltuk: 'Loş ışıkta biraz soluklandın', dj: "80'ler hitleri çalıyor!", vip: 'VIP locada gece devam ediyor', krep: 'Sıcak krep geliyor, smacznego!', kahve: 'Taze kavrulmuş kahven hazır', cam: 'Cam kenarında kahveni yudumluyorsun', shot: 'Renkli shot geldi, na zdrowie!' }[t] || 'Tamam'); ilerlet('kullan', t); }] : null; }
   if (ben.tram) return ben.tram.bekle > 0 ? ['Tramvaydan in', () => { const q = bos(ben.tram.x, ben.tram.y, 5); ben.tram = null; ben.x = q[0]; ben.y = q[1]; }] : ['Durakta inebilirsin', () => bildir('Tramvay hareket hâlinde, durağı bekle')];
   let y = null, yd = 1e9; for (const q of yerler.values()) { const d = Math.min(kenar(ben.x, ben.y, q.b.p) - 5, Math.hypot(q.kapi[0] - ben.x, q.kapi[1] - ben.y)); if (d < 5 && d < yd) { yd = d; y = q; } }
   const istenen = suAnki()?.yer === y?.ad;
@@ -425,6 +427,7 @@ o.kare = dt => {
       if (mod === 'sicak') m.color.setHSL(.02 + ((i * .037 + Math.floor(sayac * 2) * .045) % .14), .88, .52);
       else if (mod === 'karaoke') m.color.setHSL(.52 + ((i * .08 + Math.floor(sayac * 3) * .09) % .38), .85, .58);
       else if (mod === 'mum') m.color.setHSL(.10, .92, .68 + Math.sin(sayac * 6 + i) * .05);
+      else if (mod === 'alev') m.color.setHSL(.05 + Math.sin(sayac * 13 + i) * .04, .98, .56 + Math.sin(sayac * 21 + i * 2) * .16);
       else if (mod === 'buyuk') m.color.setHSL((.56 + ((i % 8) * .04 + Math.floor(i / 8) * .06 + sayac * .16) % .42) % 1, .82, .52);
       else m.color.setHSL([.90, .52, .15, .78][(i + Math.floor(sayac * 2.6)) % 4], .9, .54);
     });
