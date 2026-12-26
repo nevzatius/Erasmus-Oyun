@@ -3,6 +3,8 @@ import * as THREE from 'three';
 import { tabelaKur, duvar } from './tabela.js';
 import { yayaKur } from './yayalar.js';
 import { esyaKur } from './esya.js';
+import { istasyonKur } from './istasyon.js';
+import { introKur } from './intro.js';
 const o = window.oyun, $ = s => document.querySelector(s), V3 = THREE.Vector3, dokunmatik = matchMedia('(pointer:coarse)').matches;
 const lam = c => new THREE.MeshLambertMaterial({ color: c });
 const matHavuz = new Map(), paylasMat = new Set();
@@ -471,7 +473,16 @@ let vaci = .35, vson = 0; const don = t => { if ($('#karakter').open) { vaci += 
 const AD = { cins: 'Cinsiyet', boy: 'Saç', ten: 'Ten', sac: 'Saç rengi', bas: 'Şapka', ust: 'Üst', alt: 'Alt' };
 for (const k of ['cins', 'boy', 'sac', 'ten', 'bas', 'ust', 'alt']) { const f = document.createElement('fieldset'); f.append(Object.assign(document.createElement('legend'), { textContent: AD[k] })); SEC[k].forEach((v, i) => { const b = document.createElement('button'); b.type = 'button'; if (v[0] !== '#') b.textContent = v; else { b.className = 'renk'; b.style.background = v; b.setAttribute('aria-label', `${AD[k]} ${i + 1}`); } b.setAttribute('aria-pressed', gorunum[k] === v); b.onclick = () => { gorunum[k] = v; f.querySelectorAll('button').forEach(q => q.setAttribute('aria-pressed', q === b)); vitrin(); }; f.append(b); }); $('#secenek').append(f); }
 $('#ad').value = gorunum.ad; vitrin(); $('#karakter').showModal(); $('#karakter').oncancel = e => { if (!oyunda) e.preventDefault(); };
-$('#karakterForm').onsubmit = () => { gorunum.ad = $('#ad').value.trim(); kaydet(); giydir(); if (!oyunda) { const k = yerler.get('X. Yurt Olimp').kapi, q = bos(...k, 1); ben.x = q[0]; ben.y = q[1]; } oyunda = true; document.body.classList.add('oyunda'); mod(true); gorevYaz(); bildir(`Hoş geldin${gorunum.ad ? ', ' + gorunum.ad : ''}. ${dokunmatik ? 'Soldaki kolla yürü.' : 'WASD ya da oklarla yürü, Shift koş, E ile etkileş.'}`, 6000); };
+const istasyonOnu = () => bos(-442, 425, 1);
+const oyunaBasla = q => { if (!oyunda) { ben.x = q[0]; ben.y = q[1]; o.hedef.set(ben.x, 0, -ben.y); o.git.copy(o.hedef); } oyunda = true; document.body.classList.add('oyunda'); mod(true); gorevYaz(); bildir(`Hoş geldin${gorunum.ad ? ', ' + gorunum.ad : ''}. ${dokunmatik ? 'Soldaki kolla yürü.' : 'WASD ya da oklarla yürü, Shift koş, E ile etkileş.'}`, 6000); };
+const intro = introKur({
+  o, karakterYap, adim, SEC, getGorunum: () => gorunum, baslangicNokta: istasyonOnu, yakinOlcek: YAKIN,
+  hazirlaOyuncu: q => { if (ben.oda) cik(); if (ben.arac) in_(); ben.tram = null; ben.x = q[0]; ben.y = q[1]; ben.aci = Math.PI * .25; giydir(); kr.position.set(ben.x, 0, -ben.y); kr.rotation.y = ben.aci; isaret.visible = arabaOk.visible = false; },
+  bitirOyuncu: q => { ben.x = q[0]; ben.y = q[1]; ben.aci = Math.PI * .25; oyunaBasla(q); },
+});
+istasyonKur(o);
+$('#karakterForm').onsubmit = () => { gorunum.ad = $('#ad').value.trim(); kaydet(); giydir(); if (!oyunda && intro.oynatIlkMi()) { intro.baslat(); return; } oyunaBasla(istasyonOnu()); };
+$('#introBtn').onclick = () => { gorunum.ad = $('#ad').value.trim(); kaydet(); giydir(); intro.baslat(); };
 function mod(oyna) { document.body.classList.toggle('haritada', !oyna); $('#haritaBtn').textContent = oyna ? 'Harita' : 'Oyuna dön'; if (oyna && !ben.oda) { o.takip = true; o.zum(YAKIN); } else if (!ben.oda) { o.takip = false; o.zum(900); } }
 $('#isinBtn').textContent = dokunmatik ? 'Işınlan' : 'T: Işınlan'; // Işınlan ile açılan listede yerin adına dokunmak yeter; Yerler ile açılanda ad haritada gösterir
 function isinListe() { const L = $('#yerler'), ac = L.hidden || !L.classList.contains('isinMod'); L.hidden = !ac; L.classList.toggle('isinMod', ac); $('#yerBtn').setAttribute('aria-expanded', ac); }
