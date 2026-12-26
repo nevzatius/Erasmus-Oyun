@@ -21,6 +21,7 @@ Yerelde çalıştırmak için `baslat.bat` (Python gerekir). Harita verisi `arac
 **26 Aralık 2026**
 
 Yeni
+- **Basecamp 1:** V ayaklar, gri cam bant, kare ızgara pencereler, avlu ve gece ışıklarıyla gerçek görünüşüne göre yeniden çizildi.
 - **Gerçek duvar resimleri:** Kobra'nın Rubinstein'ı, Aryz, M-City, Kenor, Nunca, Wiedźmin ve diğerleri, 17 duvarda.
 - **Göz hizası kamerası:** sokakta, mekânların içinde, arabada ve bisiklette kendi gözünden gezme.
 - **Tramvayın içi:** camdan şehri izleme, bilet alma ve okutma. Biletsiz yolcuyu kontrolör indiriyor.
