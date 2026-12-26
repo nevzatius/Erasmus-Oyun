@@ -1,3 +1,7 @@
+import { carpismaKur } from './carpisma.js';
+import { yapilar } from './tarihi.js';
+import { odaBagla } from './oda.js';
+import { emoteKur } from './emote.js';
 // Oynanış: karakter, çarpışma, araçlar, tramvay, iç mekânlar, görevler, dokunmatik kontrol
 import * as THREE from 'three';
 import { tabelaKur, duvar } from './tabela.js';
@@ -41,23 +45,7 @@ function karakterYap(a, sil) {
 const adim = (g, f, k = .75) => { const s = Math.sin(f) * k; g.uz[0].rotation.x = s; g.uz[1].rotation.x = -s; g.uz[2].rotation.x = -s; g.uz[3].rotation.x = s; g.ic.position.y = Math.abs(Math.cos(f)) * .08 * (k > 0); };
 
 /* ---------- Şehir verisi: çarpışma ızgarası ---------- */
-const H = 40, binaI = new Map(), yolI = new Map(), binalar = new Map(), an = (x, y) => Math.floor(x / H) + ',' + Math.floor(y / H);
-function izgara(I, x0, y0, x1, y1, n) { for (let x = Math.floor(x0 / H); x <= Math.floor(x1 / H); x++) for (let y = Math.floor(y0 / H); y <= Math.floor(y1 / H); y++) { const k = x + ',' + y; I.get(k)?.push(n) ?? I.set(k, [n]); } }
-for (const z of o.veri) {
-  for (const b of z.binalar) { binalar.set(b.id, b); if (b.tur === 'roof') continue; const X = b.p.map(p => p[0]), Y = b.p.map(p => p[1]); izgara(binaI, Math.min(...X), Math.min(...Y), Math.max(...X), Math.max(...Y), b); }
-  for (const y of z.yollar) for (let i = 1; i < y.p.length; i++) { const a = y.p[i - 1], b = y.p[i]; izgara(yolI, Math.min(a[0], b[0]) - 3, Math.min(a[1], b[1]) - 3, Math.max(a[0], b[0]) + 3, Math.max(a[1], b[1]) + 3, [a, b]); }
-}
-const ic = (x, y, p) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > y) !== (p[j][1] > y) && x < (p[j][0] - p[i][0]) * (y - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) c = !c; return c; };
-const parca = (x, y, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1))); return [Math.hypot(a[0] + t * dx - x, a[1] + t * dy - y), a[0] + t * dx, a[1] + t * dy]; };
-const binada = (x, y) => (binaI.get(an(x, y)) || []).find(b => ic(x, y, b.p) && !b.delik?.some(d => ic(x, y, d)));
-// Yol çizgisi binanın içinden geçiyorsa orası kapı geçididir (kamienica avluları)
-const dolu = (x, y) => binada(x, y) && !(yolI.get(an(x, y)) || []).some(s => parca(x, y, s[0], s[1])[0] < 2.6);
-const kenar = (x, y, p) => Math.min(...p.map((a, i) => parca(x, y, a, p[(i + 1) % p.length])[0]));
-function yakinYol(x, y) {
-  let en = null; const cx = Math.floor(x / H), cy = Math.floor(y / H);
-  for (let r = 0; r < 6 && !en; r++) for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j++) for (const s of yolI.get(cx + i + ',' + (cy + j)) || []) { const d = parca(x, y, ...s); if ((!en || d[0] < en[0]) && !binada(d[1], d[2])) en = d; }
-  return en ? [en[1], en[2]] : [x, y];
-}
+const { binalar, binada, dolu, kenar, yakinYol, adimAt, kurtar, inis, acik } = carpismaKur(o.veri);
 const yerler = new Map(o.dizin.ozel.map(y => [y.ad, y]));
 for (const y of yerler.values()) { y.b = binalar.get(y.bina); const w = duvar(y.b, y.p); y.kapi = w ? yakinYol(w.a[0] + w.dx * w.t + w.nx * 6, w.a[1] + w.dy * w.t + w.ny * 6) : yakinYol(...y.p); }   // kapı, kameranın gördüğü cephede
 tabelaKur(o, binalar, (x, y) => dolu(x, y));
@@ -88,7 +76,7 @@ function cagirilabilir() { return !ben.oda && !ben.arac && !ben.tram && !araclar
 function arabaCagir() {
   if (!cagirilabilir()) return; const u = yakinYol(ben.x, ben.y); let bas = u, son = u;
   if (Math.hypot(u[0] - ben.x, u[1] - ben.y) > 60) return bildir('Buraya yol yok, bir sokağa yaklaş');
-  const acik = (p, q) => { for (let i = 0; i <= 12; i++) if (dolu(p[0] + (q[0] - p[0]) * i / 12, p[1] + (q[1] - p[1]) * i / 12)) return false; return true; };
+  if (dolu(...u)) return bildir("Bir sokağa yaklaş");
   let puan = 0; for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, p = yakinYol(u[0] + Math.cos(a) * 48, u[1] + Math.sin(a) * 48), d = Math.hypot(p[0] - u[0], p[1] - u[1]); if (d > puan && d < 75 && acik(p, u)) { puan = d; bas = p; } }
   if (puan > 8) { const k = 3.2 / puan; son = [u[0] + (bas[0] - u[0]) * k, u[1] + (bas[1] - u[1]) * k]; }   // oyuncunun üstünde değil, az önünde durur
   const a = araclar.filter(v => v.tur === 'araba').sort((p, q) => Math.hypot(p.x - ben.x, p.y - ben.y) - Math.hypot(q.x - ben.x, q.y - ben.y))[0];
@@ -370,7 +358,7 @@ function cik() { const d = ben.disari; o.sahne.remove(odaG); odaG.traverse(m => 
 const gorevler = await (await fetch('gorevler.json')).json();
 const suAnki = () => gorevler[gorev]?.adimlar[adimNo];
 function ilerlet(tur, deger) {
-  const a = suAnki(); if (!a || a.tur !== tur || ![a.yer, a.arac, a.esya, ...(a.bolge || [])].includes(deger)) return;
+  const a = suAnki(); if (!a || a.tur !== tur || a.icinde && ben.oda?.y.ad !== a.icinde || ![a.yer, a.arac, a.esya, a.ifade, ...(a.bolge || [])].includes(deger)) return;
   if (++adimNo >= gorevler[gorev].adimlar.length) { const g = gorevler[gorev]; bildir(`Görev tamam: ${g.ad}` + (g.ani ? `. ${g.ani}` : ''), 5000); gorev++; adimNo = 0; } else bildir('Tamam. Sıradaki: ' + suAnki().metin); kaydet(); gorevYaz();
 }
 function gorevYaz() { const g = gorevler[gorev]; $('#gorevAd').textContent = g ? `${gorev + 1}/${gorevler.length} ${g.ad}` : 'Bütün görevler bitti'; $('#gorevMetin').textContent = g ? suAnki().metin : 'Şehir senin, istediğin gibi gez.'; }
@@ -387,7 +375,7 @@ function hedefYer() {
 
 /* ---------- Eylem ---------- */
 let bz; function bildir(m, sure = 2600) { const b = $('#bildirim'); b.textContent = m; b.hidden = false; clearTimeout(bz); bz = setTimeout(() => b.hidden = true, sure); }
-const in_ = () => { const a = ben.arac; if (!a) return; a.x = ben.x; a.y = ben.y; ben.arac = null; const q = bos(ben.x, ben.y, 2.4); ben.x = q[0]; ben.y = q[1]; };
+const in_ = () => { const a = ben.arac; if (!a) return; a.x = ben.x; a.y = ben.y; ben.arac = null; const q = inisYeri(ben.x, ben.y, 2.4); ben.x = q[0]; ben.y = q[1]; };
 function eylem() {   // o an yapılabilecek tek eylem: [yazı, işlev]
   if (ben.oda) { const e = ben.oda.E.map(e => [Math.hypot(e.x - ben.x, e.z + ben.y), e]).sort((a, b) => a[0] - b[0])[0]; return e[0] < 2.4 ? [e[1].metin, () => { if (e[1].tur === 'cikis') return cik(); const t = e[1].tur; if (t === 'pist' || t === 'sahne' || t === 'dj') ben.dans = 4; if (t === 'kasa') o.ses?.kasaBip(); if (t === 'sahne' && ben.oda.y.ad === 'Indeks') { o.ses?.sahneBasla(18); if (ben.oda.karaokeci) ben.oda.karaokeci.eslik = 16; } bildir({ yatak: 'Yerleştin', raf: 'Sepete kondu', kasa: 'Ödendi, dziękuję!', masa: ben.oda.y.tur === 'kafe' ? 'Masaya oturdun, keyifli bir mola' : 'Oturdun, ders başlıyor', bar: 'Na zdrowie!', pist: 'Pist senin', sahne: 'Bütün mekân sana eşlik ediyor', bilardo: 'Güzel atış! 8 topu cebe gidiyor', kitap: 'Raftan eski bir Łódź romanı aldın', koltuk: 'Loş ışıkta biraz soluklandın', dj: "80'ler hitleri çalıyor!", vip: 'VIP locada gece devam ediyor', krep: 'Sıcak krep geliyor, smacznego!', kahve: 'Taze kavrulmuş kahven hazır', cam: 'Cam kenarında kahveni yudumluyorsun', shot: 'Renkli shot geldi, na zdrowie!' }[t] || 'Tamam'); ilerlet('kullan', t); }] : null; }
   if (ben.tram) return ben.tram.bekle > 0 ? ['Tramvaydan in', () => tramici.in()] : ['Durakta inebilirsin', () => bildir('Tramvay hareket hâlinde, durağı bekle')];
@@ -410,11 +398,13 @@ kolD.onpointerdown = e => { kolD.setPointerCapture(e.pointerId); kolAyar(e); }; 
 $('#cagir').textContent = dokunmatik ? 'Araba çağır' : 'C: Araba çağır'; $('#cagir').onclick = () => { arabaCagir(); $('#cagir').blur(); };
 $('#eylem').onclick = () => { eylem()?.[1](); $('#eylem').blur(); };
 
-const goz = gozKur(o), tramici = tramIciKur({ o, ben, tramlar, duraklar, bos, bildir, ilerlet, lam, kutu, karakterYap });
+const goz = gozKur(o), tramici = tramIciKur({ o, ben, tramlar, duraklar, bos: inisYeri, bildir, ilerlet, lam, kutu, karakterYap });
+
+const emote = emoteKur({ ben, dokunmatik, oyunda: () => oyunda && !document.body.classList.contains('haritada'), yapildi: ad => ilerlet('emote', ad) });
 
 /* ---------- Her kare ---------- */
 const YAKIN = dokunmatik ? 34 : 30, c45 = Math.SQRT1_2; let sonBolge = null, sayac = 0;
-const yakinDuvar = (x, y) => dolu(x + .9, y) || dolu(x - .9, y) || dolu(x, y + .9) || dolu(x, y - .9);   // göz kamerası duvarın içine girmesin
+function inisYeri(x, y, r) { return inis(x, y, r, araclar); }
 o.kare = dt => {
   o.havaKare?.(dt); tramKare(dt); gelenKare(dt); if (!oyunda) { yayaSistemi.kare(dt, ben, true); o.ciz(); return; } sayac += dt;
   yayaSistemi.kare(dt, ben, !!ben.oda); esya?.kare(ben);
@@ -423,16 +413,18 @@ o.kare = dt => {
   if (surus) { goz.yaw -= sx * dt * 1.9; }   // göz hizasında direksiyon: A/D döndürür, yana kaymaz
   const yur = (surus ? Math.abs(sy) : l) > .1 && !ben.tram; if (yur) { ben.dans = 0; o.takip = true; }
   if (ben.tram) { ben.x = ben.tram.x; ben.y = ben.tram.y; }
+  else if (!ben.oda && kurtar(ben, dt)) { o.takip = true; }
   else if (yur) {
     // ekran yönünden dünya yönüne: kamera bakis açısıyla döner; y kuzey = -z
     const cb = Math.cos(o.bakis), sb = Math.sin(o.bakis), dx0 = (sx - sy) * c45, dy0 = (sx + sy) * c45, cy = Math.cos(goz.yaw), sy2 = Math.sin(goz.yaw), yan = surus ? 0 : sx, dx = gz ? yan * cy - sy * sy2 : dx0 * cb - dy0 * sb, dy = gz ? yan * sy2 + sy * cy : dx0 * sb + dy0 * cb, hiz = ben.oda ? 6 : HIZ[ben.arac?.tur || 'yaya'] * (tus.has('ShiftLeft') && !ben.arac ? 1.6 : 1), n = Math.max(1, Math.ceil(hiz * dt / .5));
-    const engelli = ben.oda ? (x, y) => { const { W, D, engel } = ben.oda; return Math.abs(x) > W / 2 - .8 || y > D / 2 - .8 || y < -D / 2 + .5 || engel.some(e => x > e[0] && x < e[2] && -y > e[1] && -y < e[3]); } : (x, y) => dolu(x, y) && !dolu(ben.x, ben.y) || gz && yakinDuvar(x, y) && !yakinDuvar(ben.x, ben.y);
-    for (let i = 0; i < n; i++) { const X = ben.x + dx * hiz * dt / n, Y = ben.y + dy * hiz * dt / n; if (!engelli(X, Y)) { ben.x = X; ben.y = Y; } else if (!engelli(X, ben.y)) ben.x = X; else if (!engelli(ben.x, Y)) ben.y = Y; }
+    const mesafe = hiz * dt / n;
+    for (let i = 0; i < n; i++) adimAt(ben, dx * mesafe, dy * mesafe, gz);
     const hedefAci = Math.atan2(dx, -dy); let f = hedefAci - ben.aci; f = Math.atan2(Math.sin(f), Math.cos(f)); ben.aci += f * Math.min(1, dt * (ben.arac?.tur === 'araba' ? 6 : 12)); ben.faz += dt * (hiz > 10 ? 15 : 11);
   }
   const taban = ben.oda ? ODA : null; kr.position.set(ben.x + (taban?.x || 0), ben.arac?.tur === 'bisiklet' ? .45 : 0, -ben.y); kr.rotation.y = ben.aci; kr.visible = !gz && !ben.tram && ben.arac?.tur !== 'araba';
   if (ben.arac) { ben.arac.g.position.set(ben.x, 0, -ben.y); ben.arac.g.rotation.y = ben.arac.aci = ben.aci; if (ben.arac.tur === 'bisiklet') { adim(kr, yur ? ben.faz : 1.2, .55); kr.uz[2].rotation.x = kr.uz[3].rotation.x = -1.1; } }
   else if (ben.dans > 0) { ben.dans -= dt; kr.rotation.y += Math.sin(sayac * 7) * .8; adim(kr, sayac * 12, 1); kr.uz[2].rotation.x = -2.4 + Math.sin(sayac * 12) * .5; } else adim(kr, yur ? ben.faz : 0, yur ? .75 : 0);
+  emote.kare(kr, dt, yur);
   if (ben.oda) {
     odaIsik.forEach(({ m, mod, i }) => {
       if (mod === 'sicak') m.color.setHSL(.02 + ((i * .037 + Math.floor(sayac * 2) * .045) % .14), .88, .52);
@@ -469,6 +461,7 @@ o.kare = dt => {
   }
   else if (o.takip) o.git.set(ben.x, 0, -ben.y);
   tramici.kare(dt); goz.kare(dt, sx, yur);
+  arkadasKare(dt);
   o.ses?.kare(dt);
   const h = !ben.oda && hedefYer(); isaret.visible = !!h; if (h) { isaret.position.set(h[0], 7 + Math.sin(sayac * 3), -h[1]); isaret.rotation.y = sayac; isaret.scale.setScalar(gz ? 1 : Math.max(1, o.olcek / 90)); }
   $('#cagir').hidden = !cagirilabilir();
@@ -499,6 +492,30 @@ $('#karakterForm').onsubmit = () => { gorunum.ad = $('#ad').value.trim(); kaydet
 $('#introBtn').onclick = () => { gorunum.ad = $('#ad').value.trim(); kaydet(); giydir(); introAc(); };
 function mod(oyna) { document.body.classList.toggle('haritada', !oyna); o.goz.haritaDegisti(!oyna); $('#haritaBtn').textContent = oyna ? 'Harita' : 'Oyuna dön'; if (oyna && !ben.oda) { o.takip = true; o.zum(YAKIN); } else if (!ben.oda) { o.takip = false; o.zum(900); } }
 $('#isinBtn').textContent = dokunmatik ? 'Işınlan' : 'T: Işınlan'; // Işınlan ile açılan listede yerin adına dokunmak yeter; Yerler ile açılanda ad haritada gösterir
+const yardim = document.createElement('button');
+yardim.textContent = 'Takıldım';
+$('#yerler').prepend(yardim);
+const tarihiBaslik = document.createElement('h3');
+tarihiBaslik.textContent = 'Tarihî yapılar';
+const ziyaret = [...yapilar.values()].map(({ad, p}) => {
+  const dugme = document.createElement('button');
+  dugme.textContent = ad + ' · ziyaret et';
+  dugme.onclick = () => { isinlan({ ad, kapi: yakinYol(...p) }); o.zum(65); };
+  return dugme;
+});
+yardim.after(tarihiBaslik, ...ziyaret);
+yardim.onclick = () => {
+  if (!oyunda) return;
+  $('#yerler').hidden = true;
+  $('#yerBtn').setAttribute('aria-expanded', false);
+  if (ben.tram) return bildir('Durakta tramvaydan inebilirsin');
+  if (ben.oda) { cik(); mod(true); return; }
+  const yol = yakinYol(ben.x, ben.y, 15);
+  if (!yol) return bildir('15 metre içinde yol yok. Işınlan ile bir yer seçebilirsin.');
+  [ben.x, ben.y] = yol;
+  mod(true);
+  bildir('En yakın yola döndün');
+};
 function isinListe() { const L = $('#yerler'), ac = L.hidden || !L.classList.contains('isinMod'); L.hidden = !ac; L.classList.toggle('isinMod', ac); $('#yerBtn').setAttribute('aria-expanded', ac); }
 $('#yerBtn').addEventListener('click', () => $('#yerler').classList.remove('isinMod'));
 $('#yerler').addEventListener('click', e => { const y = $('#yerler').classList.contains('isinMod') && yerler.get(e.target.closest('.yer')?.firstChild.textContent); if (y) { e.stopPropagation(); isinlan(y); } }, true);
@@ -510,3 +527,7 @@ $('#haritaBtn').onclick = () => ben.oda ? bildir('Önce dışarı çık') : mod(
 $('#sifirla').onclick = () => { gorev = adimNo = 0; kaydet(); gorevYaz(); bildir('Görevler baştan başladı'); };
 Object.assign(o, { arabaOk, arabaCagir, binada, ben, yerler, araclar, tramlar, yayalar: yayaSistemi.yayalar, eylem, dolu, gir, cik, gorevDurum: () => [gorev, adimNo], isinla(ad) { const y = yerler.get(ad); ben.x = y.kapi[0]; ben.y = y.kapi[1]; o.takip = true; } });
 esya = esyaKur({ o, bildir, yakinYol, bos: p => !dolu(...p) }); o.esyalar = esya.esyalar;
+// Üst çubuk uzun bölge adı, oda düğmesi ya da dar ekranla büyür; görev kutusu hep onun altında dursun
+const ustOlc = new ResizeObserver(() => { for (const [k, ad] of [['#ust', '--ustAlt'], ['#gorev', '--gorevAlt']]) { const b = $(k).getBoundingClientRect().bottom; if (b) document.body.style.setProperty(ad, b + 8 + 'px'); } });
+ustOlc.observe($('#ust')); ustOlc.observe($('#gorev'));
+const arkadasKare = odaBagla({o, ben, SEC, gorunum, karakterYap, aracYap, adim, ODA, bildir, tus, kol});

@@ -3,6 +3,7 @@ import { lambaSistemiKur } from './lambalar.js';
 import { kameraKur } from './kamera.js';
 import { simgelerKur } from './simgeler.js';
 import { kiliseKur } from './kilise.js';
+import { yapilar, tarihiKur } from './tarihi.js';
 import { mimariKur } from './mimari.js';
 import { basecampKur } from './basecamp.js';
 const $ = s => document.querySelector(s), al = async f => (await fetch('harita/' + f)).json();
@@ -246,6 +247,7 @@ function bolgeKur(z, kutu) {
   veri.push(z);
   const g = new THREE.Group(), D = yeni(), C = yeni();
   for (const b of z.binalar) {
+    if (yapilar.has(b.id)) { b.stil = 'ozel'; tarihiKur(b, g); continue; }
     if (b.stil === 'ozel') continue;   // kendi dosyasında çizilir (kilise.js)
     const o = ozelId.get(b.id), t = kar(b.id);
     if (o) { const r = new THREE.Color(TUR[o[0].tur][1]), d = yeni(), c = yeni(); binaYaz(b, d, c, DUVAR[t % DUVAR.length].clone().lerp(r, .28), r.clone().lerp(new THREE.Color(0x6d7484), .5)); const m = binaMesh(d, c, g); for (const x of m) { x.userData.yerler = o; secilebilir.push(x); } o.forEach(q => q.mesh = m); }

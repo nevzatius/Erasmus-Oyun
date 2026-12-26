@@ -1,0 +1,155 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "yoneticiler": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
+    },
+    "yasaklar": {
+      ".read": "auth != null && root.child('yoneticiler').child(auth.uid).val() === true",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && root.child('yoneticiler').child(auth.uid).val() === true",
+        ".validate": "newData.hasChildren(['bitis','t'])",
+        "ad": {
+          ".validate": "newData.isString() && newData.val().length <= 20"
+        },
+        "neden": {
+          ".validate": "newData.isString() && newData.val().length <= 120"
+        },
+        "bitis": {
+          ".validate": "newData.isNumber()"
+        },
+        "t": {
+          ".validate": "newData.val() === now"
+        },
+        "$diger": {
+          ".validate": false
+        }
+      }
+    },
+    "odalar": {
+      ".read": "auth != null && root.child('yoneticiler').child(auth.uid).val() === true",
+      "$oda": {
+        ".read": "auth != null && $oda.matches(/^[a-z0-9-]{4,24}$/) && (!root.child('yasaklar').child(auth.uid).exists() || root.child('yasaklar').child(auth.uid).child('bitis').val() < now)",
+        ".write": "auth != null && root.child('yoneticiler').child(auth.uid).val() === true && !newData.exists()",
+        "$uid": {
+          ".write": "auth.uid === $uid && auth != null && $oda.matches(/^[a-z0-9-]{4,24}$/) && (!root.child('yasaklar').child(auth.uid).exists() || root.child('yasaklar').child(auth.uid).child('bitis').val() < now)",
+          ".validate": "newData.hasChildren(['ad','x','y','t'])",
+          "ad": {
+            ".validate": "newData.isString() && newData.val().length <= 20"
+          },
+          "x": {
+            ".validate": "newData.isNumber() && newData.val() > -4000 && newData.val() < 4000"
+          },
+          "y": {
+            ".validate": "newData.isNumber() && newData.val() > -4000 && newData.val() < 4000"
+          },
+          "a": {
+            ".validate": "newData.isNumber()"
+          },
+          "arac": {
+            ".validate": "newData.isString() && newData.val().length <= 10"
+          },
+          "yer": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
+          },
+          "gor": {
+            ".validate": "newData.isString() && newData.val().length <= 120"
+          },
+          "t": {
+            ".validate": "newData.val() === now"
+          },
+          "ifade": {
+            ".validate": "newData.isString() && newData.val().length <= 20"
+          },
+          "olay": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
+          },
+          "$diger": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "mesajlar": {
+      ".read": "auth != null && root.child('yoneticiler').child(auth.uid).val() === true",
+      "$saat": {
+        ".write": "auth != null && !newData.exists() && (!data.exists() || data.child('son').val() <= now - 86400000 || root.child('yoneticiler').child(auth.uid).val() === true)",
+        "son": {
+          ".write": "auth != null && newData.exists() && $saat.matches(/^[0-9]{6}$/) && (!root.child('yasaklar').child(auth.uid).exists() || root.child('yasaklar').child(auth.uid).child('bitis').val() < now)",
+          ".validate": "newData.val() === now"
+        },
+        "m": {
+          "$id": {
+            ".write": "auth != null && !data.exists() && newData.exists() && $saat.matches(/^[0-9]{6}$/) && (!root.child('yasaklar').child(auth.uid).exists() || root.child('yasaklar').child(auth.uid).child('bitis').val() < now)",
+            ".validate": "newData.hasChildren(['uid','ad','oda','m','k','t']) && newData.parent().parent().child('son').val() === now",
+            "uid": {
+              ".validate": "newData.val() === auth.uid"
+            },
+            "ad": {
+              ".validate": "newData.isString() && newData.val().length <= 20"
+            },
+            "oda": {
+              ".validate": "newData.isString() && newData.val().length <= 24"
+            },
+            "m": {
+              ".validate": "newData.isString() && newData.val().length <= 120"
+            },
+            "t": {
+              ".validate": "newData.val() === now"
+            },
+            "k": {
+              ".validate": "newData.val().matches(/^(herkes|yakin|ozel)$/)"
+            },
+            "al": {
+              ".validate": "newData.isString() && newData.val().length <= 200"
+            },
+            "$diger": {
+              ".validate": false
+            }
+          }
+        },
+        "$diger": {
+          ".validate": false
+        }
+      }
+    },
+    "kutu": {
+      "$al": {
+        ".read": "auth != null && auth.uid === $al",
+        ".write": "auth != null && auth.uid === $al && !newData.exists()",
+        "$id": {
+          ".write": "auth != null && ((auth.uid === $al && !newData.exists()) || (!data.exists() && newData.exists() && (!root.child('yasaklar').child(auth.uid).exists() || root.child('yasaklar').child(auth.uid).child('bitis').val() < now)))",
+          ".validate": "newData.hasChildren(['uid','ad','oda','m','k','s','t']) && root.child('odalar').child(newData.child('oda').val()).child(auth.uid).exists() && root.child('odalar').child(newData.child('oda').val()).child($al).exists() && newData.parent().parent().parent().child('mesajlar').child(newData.child('s').val()).child('m').child($id).child('m').val() === newData.child('m').val() && newData.parent().parent().parent().child('mesajlar').child(newData.child('s').val()).child('m').child($id).child('t').val() === now",
+          "uid": {
+            ".validate": "newData.val() === auth.uid"
+          },
+          "ad": {
+            ".validate": "newData.isString() && newData.val().length <= 20"
+          },
+          "oda": {
+            ".validate": "newData.isString() && newData.val().length <= 24"
+          },
+          "m": {
+            ".validate": "newData.isString() && newData.val().length <= 120"
+          },
+          "k": {
+            ".validate": "newData.val().matches(/^(herkes|yakin|ozel)$/)"
+          },
+          "s": {
+            ".validate": "newData.val().matches(/^[0-9]{6}$/)"
+          },
+          "t": {
+            ".validate": "newData.val() === now"
+          },
+          "$diger": {
+            ".validate": false
+          }
+        }
+      }
+    }
+  }
+}

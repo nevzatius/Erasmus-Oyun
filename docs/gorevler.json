@@ -5,5 +5,9 @@
  {"ad":"Tramvayla şehre","adimlar":[{"tur":"bin","arac":"tramvay","metin":"Bir tramvaya bin"},{"tur":"bolge","bolge":["piotrkowska","fabryczna","plac-wolnosci"],"metin":"Merkeze kadar git (Piotrkowska, Fabryczna ya da Plac Wolności)"}],"ani":""},
  {"ad":"Gece turu","adimlar":[{"tur":"gir","yer":"El Cubano","metin":"El Cubano'ya gir"},{"tur":"kullan","esya":"pist","metin":"Pistte dans et"},{"tur":"gir","yer":"Pub Biblioteka","metin":"Pub Biblioteka'ya geç"},{"tur":"gir","yer":"Prywatka","metin":"Prywatka'ya uğra"},{"tur":"gir","yer":"Lordi's","metin":"Geceyi Lordi's'te bitir"}],"ani":""},
  {"ad":"Mikrofon sende","adimlar":[{"tur":"gir","yer":"Indeks","metin":"Indeks'e gir"},{"tur":"kullan","esya":"sahne","metin":"Sahnede karaoke söyle"}],"ani":""},
- {"ad":"Arkadaşa uğra","adimlar":[{"tur":"bin","arac":"araba","metin":"Bir arabaya bin"},{"tur":"gir","yer":"Basecamp 2","metin":"Basecamp 2'ye sür ve gir"}],"ani":""}
+ {"ad":"Arkadaşa uğra","adimlar":[{"tur":"bin","arac":"araba","metin":"Bir arabaya bin"},{"tur":"gir","yer":"Basecamp 2","metin":"Basecamp 2'ye sür ve gir"}],"ani":""},
+ {"ad":"Yurt sohbeti","adimlar":[{"tur":"gir","yer":"Basecamp 1","metin":"Basecamp 1'e dön"},{"tur":"emote","ifade":"otur","icinde":"Basecamp 1","metin":"Ortak alanda otur (Emote: Otur)"}],"ani":""},
+ {"ad":"Kahve molası","adimlar":[{"tur":"gir","yer":"The Brick Coffee Factory","metin":"The Brick Coffee Factory'ye gir"},{"tur":"emote","ifade":"otur","icinde":"The Brick Coffee Factory","metin":"Bir köşeye otur (Emote: Otur)"}],"ani":""},
+ {"ad":"Na zdrowie","adimlar":[{"tur":"gir","yer":"Pub Biblioteka","metin":"Pub Biblioteka'ya gir"},{"tur":"emote","ifade":"kadeh","icinde":"Pub Biblioteka","metin":"Kadeh kaldır (Emote: Kadeh kaldır)"}],"ani":""},
+ {"ad":"Son dans","adimlar":[{"tur":"gir","yer":"Lordi's","metin":"Lordi's'e gir"},{"tur":"emote","ifade":"dans","icinde":"Lordi's","metin":"Gecenin son dansını et (Emote: Dans et)"}],"ani":""}
 ]

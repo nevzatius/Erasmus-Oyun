@@ -12,7 +12,11 @@
 | Işınlan | T | Işınlan düğmesi |
 | Kamerayı döndür | Q / R ya da sağ tıkla sürükle | ⟲ ⟳ düğmeleri |
 | Göz hizası | V (bakmak için tıkla ya da sürükle) | Göz düğmesi (sağ tarafı sürükle) |
+| Emote | G ya da 1-8 | Emote düğmesi |
+| Sohbet (odadayken) | Enter | Sohbet düğmesi |
 | Yakınlaş | Tekerlek | İki parmak |
+
+**Arkadaşlarla:** Arkadaşlar düğmesinden biri oda kurar, öbürleri 8 haneli kodla katılır (en fazla 8 kişi). Üyelik gerekmez. Sohbet üç kanallı: Herkes, Yakındakiler ve Özel; `/me` ile rol yapılır. Yönetici, özel olanlar dahil mesajları görebilir; mesajlar 24 saat saklanır. Ayrıntı: [Gizlilik ve kurallar](https://nevzatius.github.io/Erasmus-Oyun/gizlilik.html).
 
 Yerelde çalıştırmak için `baslat.bat` (Python gerekir). Harita verisi `araclar/harita_uret.py` ile üretilir.
 
@@ -21,6 +25,13 @@ Yerelde çalıştırmak için `baslat.bat` (Python gerekir). Harita verisi `arac
 **26 Aralık 2026**
 
 Yeni
+- **Arkadaşlarla oyna:** internetten, oda koduyla 8 kişiye kadar birlikte gezme; herkese, yakındakilere ya da tek kişiye sohbet.
+- **Emote'lar:** selam, dans, oturma, alkış, gülme, kadeh, kalp, üzülme.
+- **Birlikte etkinlikler:** Indeks'te parti, kahve molası, yurt sohbeti, Na zdrowie, toplu fotoğraf, bisiklet turu.
+- Dört yeni görev.
+- **Yönetim paneli** (`yonetim.html`): odalar, son 24 saatin mesajları, odadan çıkarma ve yasaklama. Yetkiyi `veritabani-kurallari.json` denetler; `node araclar/kural_testi.mjs` kuralları sınar.
+- **Dört tarihî kilise:** Aleksander Newski, Święta Olga, Zesłania Ducha Świętego ve Podwyższenia Krzyża; Işınlan listesinden ziyaret edilebilir.
+- **Takıldım** düğmesi: en yakın yola döndürür.
 - **Basecamp 1:** V ayaklar, gri cam bant, kare ızgara pencereler, avlu ve gece ışıklarıyla gerçek görünüşüne göre yeniden çizildi.
 - **Gerçek duvar resimleri:** Kobra'nın Rubinstein'ı, Aryz, M-City, Kenor, Nunca, Wiedźmin ve diğerleri, 17 duvarda.
 - **Göz hizası kamerası:** sokakta, mekânların içinde, arabada ve bisiklette kendi gözünden gezme.
@@ -37,11 +48,13 @@ Yeni
 - Yurt yolunda birinin düşürdüğü siyah bir eldiven.
 
 Düzeltilen
+- Karakter duvara takılmıyor: duvar boyunca kayıyor, bina içinde kalırsa kendiliğinden çıkıyor. Araçtan ve tramvaydan iniş de iyileşti.
+- Görev kutusu üst çubuğun altında kalmıyor.
 - Fotoğraflı duvar resimleri artık haritadaki noktaya en yakın, önü açık duvarda duruyor.
 - Bina içinde fareyle tıklayınca kamera odadan fırlıyordu.
 - Arabayla ya da bisikletle binaya girince karakter takılıyordu.
 
-Sırada: öbür kiliseler, seçilen yere otomatik yolculuk, çevrimiçi mod.
+Sırada: seçilen yere otomatik yolculuk.
 
 Mekânların içleri ve birçok cephe ayrıntısı tahminidir; gerçeğinin birebir kopyası değildir.
 
@@ -49,6 +62,7 @@ Mekânların içleri ve birçok cephe ayrıntısı tahminidir; gerçeğinin bire
 - Harita: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. `docs/harita/` bu veriden türetildi ve aynı lisansla paylaşılır.
 - Hava: [Open-Meteo](https://open-meteo.com/), CC BY 4.0
 - Duvar resmi fotoğrafları: [Wikimedia Commons](https://nevzatius.github.io/Erasmus-Oyun/murallar/kaynaklar.html), CC BY-SA / CC BY / CC0. Fotoğrafçılar, sanatçılar ve lisanslar o sayfada. Resimlerin hakları sanatçılarına aittir.
+- Çevrimiçi odalar: [Firebase](https://firebase.google.com/) Realtime Database
 - 3B: [three.js](https://threejs.org/), MIT
 
 ## Lisans

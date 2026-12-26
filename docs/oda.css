@@ -1,0 +1,28 @@
+#odaBtn{display:none}
+.oyunda #odaBtn{display:block}
+.oyunda #odaBtn.bagli{background:#d7f3df;color:#17663a}
+#odaPanel{width:min(390px,94vw);padding:20px}
+#odaPanel header,#odaPanel form{display:flex;gap:8px;align-items:center;justify-content:space-between}
+#odaPanel h1{margin:0}
+#odaPanel p{line-height:1.5;overflow-wrap:anywhere}
+#odaPanel button{background:#e9eef9}
+#odaPanel form{margin:12px 0}
+#odaPanel form button,#odaKur{background:#f5c542}
+#odaPanel input{flex:1;min-width:0;padding:9px;font:inherit;border:1px solid #c4cede;border-radius:8px}
+#odaKod{text-transform:uppercase}
+#odaPanel #odaAyril{color:#992f32;background:#fce9e8}
+#odaBilgi{color:#9a4324;margin-bottom:0}
+#paylasKod{font-size:19px;letter-spacing:2px;user-select:all}
+.intro .arkadasAd{display:none}
+@media (max-width:620px){#ust #odaBtn{position:absolute;right:7px;top:7px;background:#e9eef9}#ust #odaBtn.bagli{background:#d7f3df}}
+#odaPanel .odaUyari{font-size:12.5px;color:#55627a;background:#fff8e1;border-radius:8px;padding:8px 10px;margin:10px 0}
+#etkinlikSatir{display:flex;gap:8px;margin:12px 0}#etkinlikSec{flex:1;min-width:0;font:inherit;padding:8px;border:1px solid #c4cede;border-radius:8px}
+.arkadasAd{position:fixed;left:0;top:0;pointer-events:none;display:flex;flex-direction:column-reverse;align-items:center;gap:4px;font-size:12px}.arkadasAd[hidden],.arkadasAd [hidden]{display:none}
+.arkadasAd b{font-weight:600;background:#152640e8;color:#fff;border:1px solid #8ee5b2;padding:3px 8px;border-radius:10px;white-space:nowrap}.arkadasAd span{background:#fff;color:#1c2338;padding:5px 9px;border-radius:10px;width:max-content;max-width:190px;overflow-wrap:anywhere}
+#sohbetKutu{position:fixed;left:14px;top:var(--gorevAlt,170px);width:min(290px,calc(100% - 28px));z-index:2;font-size:13px}.haritada #sohbetKutu,.intro #sohbetKutu,.haritada #emoteBtn,.haritada #emoteMenu,.intro #emoteBtn{display:none!important}
+#etkinlik{background:#f5c542;color:#1c2338;border-radius:9px;padding:7px 10px;margin-bottom:6px}#sohbetBas{font-size:12.5px;padding:5px 10px}
+#sohbetIc{background:#152640d9;color:#fff;border-radius:9px;padding:8px;margin-top:5px}#sohbet{height:min(20vh,130px);overflow:auto;overflow-wrap:anywhere}#sohbet:empty::before{content:"Enter ile yaz, Esc ile çık.";color:#b9c4da}#sohbet div{margin:3px 0}#sohbet .yakin{color:#a9e8c4}#sohbet .ozel{color:#f3b6ef}#sohbet .rol{font-style:italic}
+#odaYaz{display:flex;gap:5px;margin-top:6px}#odaYaz input,#odaYaz select{font:inherit;border:0;border-radius:6px;padding:6px;min-width:0}#odaYaz select{width:88px}#odaYaz input{flex:1}#odaYaz button{padding:5px 9px;background:#f5c542}#sohbetNot{color:#ffe7a3}
+#emoteBtn{display:none;position:fixed;left:18px;bottom:calc(34px + env(safe-area-inset-bottom));z-index:3}.oyunda #emoteBtn{display:block}.tramda #emoteBtn,.tramda #emoteMenu{display:none}
+#emoteMenu{position:fixed;left:18px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:5;background:#fff;border-radius:10px;padding:8px;display:grid;grid-template-columns:1fr 1fr;gap:6px;box-shadow:0 4px 18px #0005}#emoteMenu[hidden]{display:none}#emoteMenu button{background:#eef1f7;text-align:left;font-size:13px;padding:8px 10px}
+@media (pointer:coarse){#emoteBtn{bottom:calc(168px + env(safe-area-inset-bottom))}#emoteMenu{bottom:calc(212px + env(safe-area-inset-bottom))}#odaYaz input,#odaYaz select{font-size:16px}#sohbet{height:84px}#sohbet:empty::before{content:"Henüz mesaj yok."}}

@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Yönetim · Erasmus-Oyun</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}body{font:15px/1.45 system-ui,sans-serif;margin:0;color:#1c2338;background:#eef1f7}
+header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;background:#1c2338;color:#fff;padding:10px 16px}header h1{font-size:17px;margin:0}#ozet{margin-right:auto;opacity:.85}
+button,select,input{font:inherit;border:1px solid #c4cede;border-radius:8px;padding:6px 10px;background:#fff;color:inherit}button{cursor:pointer;color:#1c2338}button.kir{color:#992f32;background:#fce9e8;border-color:#efc6c4}
+main{display:grid;grid-template-columns:minmax(260px,1fr) minmax(320px,2fr);gap:14px;padding:14px;max-width:1300px;margin:0 auto}section{background:#fff;border-radius:10px;padding:14px;min-width:0}h2{font-size:15px;margin:0 0 10px}
+.oda{border:1px solid #dde3ee;border-radius:8px;padding:10px;margin-bottom:10px}.oda>div:first-child{display:flex;justify-content:space-between;align-items:center;gap:8px}.kisi,.yasak{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 0;border-top:1px solid #edf0f6;margin-top:6px}.kisi span,.yasak span{flex:1;min-width:120px;overflow-wrap:anywhere}small{color:#5f6b82}
+.suz{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.suz input{flex:1;min-width:140px}#mesajlar{max-height:65vh;overflow:auto}.m{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;align-items:center;padding:7px 4px;border-bottom:1px solid #edf0f6}.m p{margin:0;overflow-wrap:anywhere}
+.m button,.kisi button,.yasak button{padding:3px 8px;font-size:13px}.bos{color:#5f6b82}#giris{max-width:520px;margin:40px auto;background:#fff;border-radius:10px;padding:20px}code{background:#eef1f7;padding:3px 6px;border-radius:5px;user-select:all;overflow-wrap:anywhere}
+dialog{border:0;border-radius:12px;padding:20px;width:min(380px,92vw)}dialog label{display:block;margin:10px 0}dialog select,dialog input{width:100%}dialog menu{display:flex;gap:8px;justify-content:flex-end;padding:0;margin:14px 0 0}
+@media(max-width:800px){main{grid-template-columns:1fr}}
+</style></head><body>
+<header><h1>Yönetim</h1><span id="ozet"></span><button id="cikis" hidden>Çıkış yap</button></header>
+<div id="giris"><p id="girisMetin">Yükleniyor…</p><button id="girisBtn" hidden>Google ile gir</button></div>
+<main id="panel" hidden>
+<div><section><h2>Açık odalar</h2><div id="odalar"></div></section><section style="margin-top:14px"><h2>Yasaklılar</h2><div id="yasaklar"></div></section></div>
+<section><h2>Son 24 saatin mesajları</h2><div class="suz"><select id="odaSuz" aria-label="Oda"></select><input id="ara" type="search" placeholder="Mesaj ya da ad ara" aria-label="Ara"></div><div id="mesajlar" role="log"></div></section>
+</main>
+<dialog id="yasakla"><form method="dialog"><b id="yasakAd"></b><label>Süre<select id="yasakSure"><option value="1">1 gün</option><option value="7" selected>7 gün</option><option value="30">30 gün</option><option value="0">Süresiz</option></select></label><label>Neden (oyuncu görür)<input id="yasakNeden" maxlength="120" value="Küfür ya da hakaret"></label><menu><button value="">Vazgeç</button><button class="kir" value="evet">Yasakla</button></menu></form></dialog>
+<script type="module">import { baslat } from './yonetim.js'; baslat();</script>
+</body></html>
