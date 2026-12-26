@@ -37,10 +37,11 @@ Yeni
 - Yurt yolunda birinin düşürdüğü siyah bir eldiven.
 
 Düzeltilen
+- Fotoğraflı duvar resimleri artık haritadaki noktaya en yakın, önü açık duvarda duruyor.
 - Bina içinde fareyle tıklayınca kamera odadan fırlıyordu.
 - Arabayla ya da bisikletle binaya girince karakter takılıyordu.
 
-Sırada: öbür kiliseler, Basecamp 1'in cephesi, seçilen yere otomatik yolculuk, çevrimiçi mod.
+Sırada: öbür kiliseler, seçilen yere otomatik yolculuk, çevrimiçi mod.
 
 Mekânların içleri ve birçok cephe ayrıntısı tahminidir; gerçeğinin birebir kopyası değildir.
 
