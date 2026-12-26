@@ -1,8 +1,8 @@
 // Yayındaki Firebase kurallarını gerçek bağlantıyla sınar: node araclar/kural_testi.mjs
-// İki geçici anonim hesap açar, sonunda siler. Yazdığı bir test mesajı 24 saat sonra silinir.
+// İki geçici anonim hesap açar, sonunda siler. Anahtar yalnız oyunun adreslerinden çalıştığı için Referer gönderir. Yazdığı bir test mesajı 24 saat sonra silinir.
 import { AYAR } from '../docs/baglanti.js';
 const DB = AYAR.databaseURL, KIM = 'https://identitytoolkit.googleapis.com/v1/accounts:', ts = { '.sv': 'timestamp' };
-const ist = (u, m, b) => fetch(u, { method: m, body: b === undefined ? undefined : JSON.stringify(b), signal: AbortSignal.timeout(15000) }).then(async r => [r.status, await r.json()]);
+const ist = (u, m, b) => fetch(u, { method: m, headers: { Referer: 'https://nevzatius.github.io/' }, body: b === undefined ? undefined : JSON.stringify(b), signal: AbortSignal.timeout(15000) }).then(async r => [r.status, await r.json()]);
 const ac = async () => (await ist(KIM + 'signUp?key=' + AYAR.apiKey, 'POST', { returnSecureToken: true }))[1];
 const [a, b, c] = await Promise.all([ac(), ac(), ac()]);
 const oda = 'test' + Date.now().toString(36), saat = String(Math.floor(Date.now() / 3600000));
