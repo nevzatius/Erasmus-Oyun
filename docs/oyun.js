@@ -3,6 +3,7 @@ import { lambaSistemiKur } from './lambalar.js';
 import { kameraKur } from './kamera.js';
 import { simgelerKur } from './simgeler.js';
 import { kiliseKur } from './kilise.js';
+import { mimariKur } from './mimari.js';
 const $ = s => document.querySelector(s), al = async f => (await fetch('harita/' + f)).json();
 const TUR = { yurt: ['Yurtlar', 0x4f86e0], gece: ['Gece hayatı', 0xd9428f], market: ['Marketler', 0x3fa66b], okul: ['Üniversite', 0xe0a03a], kafe: ['Kafe ve yemek', 0xb5653a] };
 const DUVAR = [0xd8c3a5, 0xc98d6b, 0xb8705a, 0xe0d5c0, 0xa9b0ba, 0xcdb48a, 0x9c6a58, 0xbfc7c4].map(c => new THREE.Color(c));
@@ -288,5 +289,5 @@ for (const t in TUR) { $('#yerler').append(Object.assign(document.createElement(
 bolgeyeGit(dizin.bolgeler[0]); hedef.copy(git); olcek = gitOlcek; let n = 0;
 await Promise.all(dizin.bolgeler.map(async b => { bolgeKur({ id: b.id, ...await al(b.id + '.json') }); sokaklar.sort((a, b) => b.L - a.L); $('#durum').textContent = ++n < dizin.bolgeler.length ? `Yükleniyor ${n}/${dizin.bolgeler.length}` : `${dizin.bolgeler.reduce((t, b) => t + b.bina, 0).toLocaleString('tr')} gerçek bina`; }));
 oyun.dizin = dizin;
-simgelerKur(oyun); kiliseKur(oyun);
+simgelerKur(oyun); kiliseKur(oyun); mimariKur(oyun);
 await import('./oyuncu.js'); import('./hava.js'); import('./ses.js');
