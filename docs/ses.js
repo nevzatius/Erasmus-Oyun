@@ -698,10 +698,52 @@ addEventListener('keydown', e => {
   }
 });
 
+/* ---------- Intro tekil sesleri (döngü ya da sürekli uğultu yok, ses anahtarına uyar) ---------- */
+function introHazir() {
+  if (!acik || gizli) return false;
+  if (dokundu && !ctx) { hazirla(); durumGuncelle(); }
+  return aktifMi();
+}
+function introDur() {
+  if (aktifKanal) { kanalSondur(aktifKanal, 0.15); aktifKanal = null; }
+  arabaKapat(0.12);
+  yagmurAyarla(false, 0.12);
+}
+function introRay(siddet = 0.7) { if (introHazir()) rayTikirtisi(siddet); }
+function introAdim() { if (introHazir()) adimSesi(true, false); }
+function introFren() {
+  if (!introHazir()) return;
+  const t = ctx.currentTime;
+  const src = ctx.createBufferSource(); src.buffer = gurultu;
+  const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 3.2;
+  f.frequency.setValueAtTime(1650, t); f.frequency.exponentialRampToValueAtTime(520, t + 0.85);
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0008, t); g.gain.linearRampToValueAtTime(0.11, t + 0.12); g.gain.exponentialRampToValueAtTime(0.0008, t + 0.88);
+  src.connect(f).connect(g).connect(ana);
+  src.start(t, Math.random() * 0.4, 0.92);
+}
+function introSinyal() {
+  if (!introHazir()) return;
+  const t = ctx.currentTime;
+  for (const [hz, gec] of [[587.33, 0], [880, 0.18]]) {
+    const osc = ctx.createOscillator(), g = ctx.createGain();
+    osc.type = 'sine'; osc.frequency.setValueAtTime(hz, t + gec);
+    g.gain.setValueAtTime(0.0008, t + gec); g.gain.linearRampToValueAtTime(0.16, t + gec + 0.014); g.gain.exponentialRampToValueAtTime(0.0008, t + gec + 0.46);
+    osc.connect(g).connect(ana);
+    osc.start(t + gec); osc.stop(t + gec + 0.5);
+  }
+}
+function introAkor() {
+  if (!introHazir()) return;
+  const t = ctx.currentTime;
+  akorCal(ana, t, [60, 67, 74, 76], 1.75, 0.13, 1900, 'triangle');
+}
+
 o.ses = {
   kare,
   kasaBip,
   bisikletZili,
+  introDur, introRay, introFren, introSinyal, introAdim, introAkor,
   sahneBasla(sure = 18) { if (ctx) sahneBitis = ctx.currentTime + sure; },
   get acik() { return acik; },
   ayarla(v) {

@@ -35,6 +35,7 @@ fieldset{border:0;padding:0;margin:0 0 7px;display:flex;flex-wrap:wrap;gap:6px}l
 .donKutu{position:fixed;right:18px;bottom:calc(134px + env(safe-area-inset-bottom));display:flex;gap:8px;z-index:2}
 .donBtn{width:38px;height:38px;padding:0;border-radius:50%;font-size:19px;line-height:1;display:grid;place-items:center}
 @media (pointer:coarse){.donKutu{bottom:calc(242px + env(safe-area-inset-bottom))}}
+.intro .donKutu,.intro #ust,.intro #yerler,.intro #alt,.intro #gorev,.intro #eylem,.intro #cagir,.intro #isinBtn,.intro #kol,.intro #bildirim,.intro #kaynak,.intro .et,.intro .sokak{display:none!important}#sifirla,#introBtn{margin-top:6px;font-size:12.5px;padding:6px 10px;background:#e8ecf5}#introBtn{margin-left:6px}
 </style>
 <script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script></head>
 <body><div id="ust"><div id="baslik"><b id="bolgeAd">Łódź</b><span id="durum">Yükleniyor…</span><br><span id="hava"></span></div><button id="haritaBtn">Harita</button><button id="karakterBtn">Karakter</button><button id="isik">Gündüz yap</button><button id="yerBtn" aria-expanded="false">Yerler</button><button id="sesBtn" aria-pressed="true">Ses</button></div>
@@ -42,5 +43,5 @@ fieldset{border:0;padding:0;margin:0 0 7px;display:flex;flex-wrap:wrap;gap:6px}l
 <div id="kaynak">Harita: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · Hava: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></div>
 <div id="gorev"><b id="gorevAd"></b><span id="gorevMetin"></span><div id="pusula"><span id="ok"></span><span id="mesafe"></span></div></div>
 <div id="bildirim" role="status" hidden></div><button id="eylem" hidden></button><button id="cagir" hidden>Araba çağır</button><button id="isinBtn">Işınlan</button><div id="kol" aria-hidden="true"><i></i></div>
-<dialog id="karakter" aria-labelledby="kb"><h1 id="kb">Łódź'a hoş geldin</h1><form method="dialog" id="karakterForm"><canvas id="vitrin"></canvas><div><label for="ad">Adın</label><input id="ad" maxlength="20" autocomplete="off"><div id="secenek"></div><button type="button" id="sifirla">Görevleri sıfırla</button></div><button id="basla">Şehre çık</button></form></dialog>
+<dialog id="karakter" aria-labelledby="kb"><h1 id="kb">Łódź'a hoş geldin</h1><form method="dialog" id="karakterForm"><canvas id="vitrin"></canvas><div><label for="ad">Adın</label><input id="ad" maxlength="20" autocomplete="off"><div id="secenek"></div><button type="button" id="sifirla">Görevleri sıfırla</button><button type="button" id="introBtn">Introyu izle</button></div><button id="basla">Şehre çık</button></form></dialog>
 <script type="module" src="oyun.js"></script></body></html>
