@@ -3,7 +3,7 @@ import { lambaSistemiKur } from './lambalar.js';
 import { simgelerKur } from './simgeler.js';
 import { kiliseKur } from './kilise.js';
 const $ = s => document.querySelector(s), al = async f => (await fetch('harita/' + f)).json();
-const TUR = { yurt: ['Yurtlar', 0x4f86e0], gece: ['Gece hayatı', 0xd9428f], market: ['Marketler', 0x3fa66b], okul: ['Üniversite', 0xe0a03a] };
+const TUR = { yurt: ['Yurtlar', 0x4f86e0], gece: ['Gece hayatı', 0xd9428f], market: ['Marketler', 0x3fa66b], okul: ['Üniversite', 0xe0a03a], kafe: ['Kafe ve yemek', 0xb5653a] };
 const DUVAR = [0xd8c3a5, 0xc98d6b, 0xb8705a, 0xe0d5c0, 0xa9b0ba, 0xcdb48a, 0x9c6a58, 0xbfc7c4].map(c => new THREE.Color(c));
 const CATI = [0x8c5a4c, 0x6d7484, 0x7a6a66, 0x59637a].map(c => new THREE.Color(c));
 const YOL = { primary: 15, secondary: 13, tertiary: 10, residential: 7.5, living_street: 6, unclassified: 7, pedestrian: 8, service: 4, footway: 2, path: 1.6, cycleway: 2.2, steps: 2, track: 3 };

@@ -141,7 +141,7 @@ function odaKur(y) {
   const g = new THREE.Group(), buyuk = y.ad === "Lordi's";
   const W = y.tur === 'yurt' ? 13 : buyuk ? 28 : 22, D = y.tur === 'yurt' ? 11 : buyuk ? 22 : 17, E = [], engel = [], donen = [];
   g.position.copy(ODA); odaIsik = [];
-  const T = y.tur === 'gece' ? (GECE_TEMA[y.ad] || [0x2c2438, 0x3b2a4d, 0x4a2b4a]) : { yurt: [0xb98a5a, 0xe8dfcf, 0xcfdcea], market: [0xdadde0, 0xf4f4f0, 0xe6ebe4], okul: [0xa88b68, 0xeceae2, 0xd9e2e4] }[y.tur];
+  const T = y.tur === 'gece' ? (GECE_TEMA[y.ad] || [0x2c2438, 0x3b2a4d, 0x4a2b4a]) : { yurt: [0xb98a5a, 0xe8dfcf, 0xcfdcea], market: [0xdadde0, 0xf4f4f0, 0xe6ebe4], okul: [0xa88b68, 0xeceae2, 0xd9e2e4], kafe: [0x9a6b42, 0xc98a5e, 0xe9dcc6] }[y.tur];
   kutu(g, W, .4, D, 0, -.2, 0, T[0]); for (let i = 0; i < W; i += 2) kutu(g, .05, .02, D, i - W / 2, .01, 0, new THREE.Color(T[0]).multiplyScalar(.82).getHex());
   kutu(g, W, 6, .4, 0, 3, -D / 2, T[1]); kutu(g, .4, 6, D, -W / 2, 3, 0, T[2]);
   const es = (w, h, d, x, z, c, k = true) => { const m = kutu(g, w, h, d, x, h / 2, z, c); if (k) engel.push([x - w / 2 - .5, z - d / 2 - .5, x + w / 2 + .5, z + d / 2 + .5]); return m; };

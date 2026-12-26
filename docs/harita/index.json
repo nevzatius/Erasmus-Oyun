@@ -567,6 +567,39 @@
    "h": 7.2
   },
   {
+   "ad": "Manekin",
+   "tur": "kafe",
+   "bolge": "piotrkowska",
+   "p": [
+    -1327.8,
+    263.0
+   ],
+   "bina": "w104239272",
+   "h": 10.4
+  },
+  {
+   "ad": "The Brick Coffee Factory",
+   "tur": "kafe",
+   "bolge": "piotrkowska",
+   "p": [
+    -1312.1,
+    282.8
+   ],
+   "bina": "w104233386",
+   "h": 10.4
+  },
+  {
+   "ad": "Czupito",
+   "tur": "gece",
+   "bolge": "piotrkowska",
+   "p": [
+    -1237.4,
+    -234.8
+   ],
+   "bina": "w106904630",
+   "h": 13.6
+  },
+  {
    "ad": "Żabka Nano",
    "tur": "market",
    "bolge": "rewolucji",
