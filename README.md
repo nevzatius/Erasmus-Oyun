@@ -50,4 +50,11 @@ Mekânların içleri ve birçok cephe ayrıntısı tahminidir; gerçeğinin bire
 - Duvar resmi fotoğrafları: [Wikimedia Commons](https://nevzatius.github.io/Erasmus-Oyun/murallar/kaynaklar.html), CC BY-SA / CC BY / CC0. Fotoğrafçılar, sanatçılar ve lisanslar o sayfada. Resimlerin hakları sanatçılarına aittir.
 - 3B: [three.js](https://threejs.org/), MIT
 
+## Lisans
+Bu projenin kodu [MIT lisansıyla](LICENSE) paylaşılır. MIT şunları **kapsamaz**, bunlar kendi koşullarında kalır:
+- `docs/harita/`: OpenStreetMap verisi, ODbL.
+- `docs/murallar/` içindeki fotoğraflar: her birinin kendi Creative Commons lisansı; resimlerin hakları sanatçılarına aittir.
+- `docs/lib/`: three.js, kendi MIT lisansı ve telif bildirimi.
+- Marka ve mekân adları ile bunları temsil eden tabelalar: hakları sahiplerine aittir.
+
 Ticari olmayan bir hatıra projesidir. Adı geçen marka ve mekânlarla bağlantısı yoktur; tabelalar elle çizilmiş temsillerdir. 35 duvar resminin yerleri gerçektir; 17'si gerçek fotoğrafıyla, kalanları özgün çizimle gösterilir.
