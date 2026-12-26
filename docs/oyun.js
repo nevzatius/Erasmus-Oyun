@@ -226,10 +226,12 @@ const kisit = () => { git.x = THREE.MathUtils.clamp(git.x, -2800, 1800); git.z =
 function yakin(k) { gitOlcek = THREE.MathUtils.clamp(gitOlcek * k, 20, 1500); }
 tuval.onpointerdown = e => { tuval.setPointerCapture(e.pointerId); par.set(e.pointerId, [e.clientX, e.clientY]); kaydi = 0; };
 const oyun = window.oyun = { renderer, sahne, kam, hedef, git, veri, ortam, isik, yereGit, bolgeyeGit, kare: null, takip: false, ciz() { kirli = true; }, zum(k) { gitOlcek = k; }, geceYap(g) { geceMi = g; isik(); }, get olcek() { return olcek; } };
+tuval.oncontextmenu = e => e.preventDefault();
 tuval.onpointermove = e => {
   const o = par.get(e.pointerId);
   if (!o) { const v = isinla(e.clientX, e.clientY).intersectObjects(secilebilir, false)[0]; const y = v?.object.userData.yerler[0] || null; if (y !== ustunde) { ustunde = y; vurgula(y); } tuval.classList.toggle('sec', !!y); return; }
   if (par.size === 2) { const [a, b] = [...par.values()], once = Math.hypot(a[0] - b[0], a[1] - b[1]); par.set(e.pointerId, [e.clientX, e.clientY]); const [c, d] = [...par.values()]; yakin(once / (Math.hypot(c[0] - d[0], c[1] - d[1]) || 1)); kaydi = 9; return; }
+  if (ortam.icerde) return;   // oda haritanın çok dışında: kaydırma kamerayı şehre fırlatır
   const a = yer(...o), b = yer(e.clientX, e.clientY); git.add(a.sub(b)); kisit(); hedef.copy(git); oyun.takip = false; kaydi += Math.hypot(e.clientX - o[0], e.clientY - o[1]); par.set(e.pointerId, [e.clientX, e.clientY]); tuval.classList.add('tut'); kirli = true;
 };
 tuval.onpointerup = tuval.onpointercancel = e => { par.delete(e.pointerId); tuval.classList.remove('tut'); if (kaydi < 5 && e.type === 'pointerup' && !ortam.icerde) { const v = isinla(e.clientX, e.clientY).intersectObjects(secilebilir, false)[0]; if (v) { oyun.takip = false; yereGit(v.object.userData.yerler[0]); } } };
@@ -241,8 +243,8 @@ function vurgula(y) {
   kirli = true;
 }
 let dizin, bolgeId = null;
-function yereGit(y) { git.set(y.p[0], 0, -y.p[1]); gitOlcek = 110; ustunde = y; vurgula(y); }
-function bolgeyeGit(b) { const k = b.kutu; git.set((k[0] + k[2]) / 2, 0, -(k[1] + k[3]) / 2); gitOlcek = Math.min((k[2] - k[0]) / 2.6, (k[3] - k[1]) / 1.7); }
+function yereGit(y) { if (ortam.icerde) return; git.set(y.p[0], 0, -y.p[1]); gitOlcek = 110; ustunde = y; vurgula(y); }
+function bolgeyeGit(b) { if (ortam.icerde) return; const k = b.kutu; git.set((k[0] + k[2]) / 2, 0, -(k[1] + k[3]) / 2); gitOlcek = Math.min((k[2] - k[0]) / 2.6, (k[3] - k[1]) / 1.7); }
 const baslikKutu = () => { const k = $('#baslik').getBoundingClientRect(); return [k.left, k.top, k.right, k.bottom]; };
 const sokakEt = Array.from({ length: 16 }, () => { const e = Object.assign(document.createElement('div'), { className: 'sokak' }); document.body.append(e); return e; });
 function sokakAdlari(dolu, v) {
