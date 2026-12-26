@@ -21,6 +21,7 @@ Yerelde çalıştırmak için `baslat.bat` (Python gerekir). Harita verisi `arac
 **26 Aralık 2026**
 
 Yeni
+- **Gerçek duvar resimleri:** Kobra'nın Rubinstein'ı, Aryz, M-City, Kenor, Nunca, Wiedźmin ve diğerleri, 17 duvarda.
 - **Göz hizası kamerası:** sokakta, mekânların içinde, arabada ve bisiklette kendi gözünden gezme.
 - **Tramvayın içi:** camdan şehri izleme, bilet alma ve okutma. Biletsiz yolcuyu kontrolör indiriyor.
 - Binalara yakından bakınca kapı, vitrin, perde ve taş kaide.
@@ -45,6 +46,7 @@ Mekânların içleri ve birçok cephe ayrıntısı tahminidir; gerçeğinin bire
 ## Kaynaklar
 - Harita: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. `docs/harita/` bu veriden türetildi ve aynı lisansla paylaşılır.
 - Hava: [Open-Meteo](https://open-meteo.com/), CC BY 4.0
+- Duvar resmi fotoğrafları: [Wikimedia Commons](https://nevzatius.github.io/Erasmus-Oyun/murallar/kaynaklar.html), CC BY-SA / CC BY / CC0. Fotoğrafçılar, sanatçılar ve lisanslar o sayfada. Resimlerin hakları sanatçılarına aittir.
 - 3B: [three.js](https://threejs.org/), MIT
 
-Ticari olmayan bir hatıra projesidir. Adı geçen marka ve mekânlarla bağlantısı yoktur; tabelalar elle çizilmiş temsillerdir. Duvar resimlerinin yerleri gerçek, çizimleri özgündür.
+Ticari olmayan bir hatıra projesidir. Adı geçen marka ve mekânlarla bağlantısı yoktur; tabelalar elle çizilmiş temsillerdir. 35 duvar resminin yerleri gerçektir; 17'si gerçek fotoğrafıyla, kalanları özgün çizimle gösterilir.

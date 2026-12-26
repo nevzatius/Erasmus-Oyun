@@ -60,7 +60,7 @@ function yakinYol(x, y) {
 }
 const yerler = new Map(o.dizin.ozel.map(y => [y.ad, y]));
 for (const y of yerler.values()) { y.b = binalar.get(y.bina); const w = duvar(y.b, y.p); y.kapi = w ? yakinYol(w.a[0] + w.dx * w.t + w.nx * 6, w.a[1] + w.dy * w.t + w.ny * 6) : yakinYol(...y.p); }   // kapı, kameranın gördüğü cephede
-tabelaKur(o, binalar);
+tabelaKur(o, binalar, (x, y) => dolu(x, y));
 
 /* ---------- Oyuncu ve durum ---------- */
 let kayit = {}; try { kayit = JSON.parse(localStorage.erasmusOyun || '{}'); } catch { }

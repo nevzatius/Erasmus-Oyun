@@ -1,4 +1,4 @@
-// Marka tabelaları, mekân neonları ve duvar resimleri. Hepsi kodla çizilir; dışarıdan logo ya da fotoğraf kullanılmaz.
+// Marka tabelaları, mekân neonları ve duvar resimleri. Hepsi kodla çizilir; dışarıdan logo kullanılmaz. Fotoğraflı duvar resimleri: murallar/kaynaklar.html
 import * as THREE from 'three';
 const YAZI = '"Arial Black","Segoe UI Black",Arial,sans-serif';
 function tuval(w, h, ciz) { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.textAlign = 'center'; g.textBaseline = 'middle'; ciz(g, w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return new THREE.MeshBasicMaterial({ map: t }); }
@@ -27,6 +27,17 @@ export function duvar(b, p, enAz = 4, yon = 1, uzun = .5) {
   }
   return en;
 }
+// Fotoğraflı duvar resminin gerçek duvarı: yöne bakmadan p'ye en yakın, önü açık olan
+function gercekDuvar(b, p, dolu) {
+  let en = null, A = 0; const P = b.p; for (let i = 0; i < P.length; i++) { const q = P[(i + 1) % P.length]; A += P[i][0] * q[1] - q[0] * P[i][1]; }
+  for (let i = 0; i < P.length; i++) {
+    const a = P[i], q = P[(i + 1) % P.length], dx = q[0] - a[0], dy = q[1] - a[1], L = Math.hypot(dx, dy), s = A > 0 ? 1 : -1, nx = s * dy / L, ny = -s * dx / L; if (L < 5) continue;
+    const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (L * L))), x = a[0] + t * dx, y = a[1] + t * dy; let acik = 0; const c = Math.max(.15, Math.min(.85, t));
+    while (acik < 12 && !dolu(a[0] + c * dx + nx * (acik + 1), a[1] + c * dy + ny * (acik + 1))) acik++;
+    const d = Math.hypot(x - p[0], y - p[1]) + (12 - acik) * 2; if (!en || d < en.d) en = { d, a, dx, dy, L, nx, ny, t };
+  }
+  return en;
+}
 function as(o, w, m, en, boy, y) {
   const pay = Math.min(.5, en / 2 / w.L), t = Math.max(pay, Math.min(1 - pay, w.t)), k = new THREE.Mesh(new THREE.PlaneGeometry(en, boy), m);
   k.position.set(w.a[0] + w.dx * t + w.nx * .3, y, -(w.a[1] + w.dy * t + w.ny * .3)); k.rotation.y = Math.atan2(w.nx, -w.ny); o.sahne.add(k); return k;
@@ -48,7 +59,7 @@ function resim(tohum) {   // özgün duvar resimleri: sekiz farklı kompozisyon
     }
   });
 }
-export async function tabelaKur(o, binalar) {
+export async function tabelaKur(o, binalar, dolu) {
   const M = {}, al = k => M[k] ??= MARKA[k](), kap = new Set(), ekle = (ad, p, b, tur, uzun = .5) => {
     if (!b) return; const m = marka(ad), duvarlar = [duvar(b, p, 4, 1, uzun) || duvar(b, p, 1.5), duvar(b, p, 4, -1, uzun) || duvar(b, p, 1.5, -1)].filter(Boolean); if (!duvarlar.length) return; const k = b.id + (m || ad); if (kap.has(k)) return; kap.add(k);
     const mat = m ? al(m) : tuval(512, 112, (g, W, H) => tur === 'gece' ? neon(g, ad, W, H, '#ff5ac0', '#1c0f2a') : (g.fillStyle = tur === 'yurt' ? '#1d4a94' : '#6f4208', g.fillRect(0, 0, W, H), yaz(g, ad, W / 2, H / 2 + 3, W - 36, 70, '#fff'))), oran = m === 'lidl' ? 1 : m === 'biedronka' ? 5 : m ? 4 : 4.57;
@@ -59,7 +70,8 @@ export async function tabelaKur(o, binalar) {
   }, serit = new THREE.MeshBasicMaterial({ color: 0x6cff2e });
   for (const y of o.dizin.ozel) ekle(y.ad, y.ad === 'Czupito' ? [-1234, -227] : y.p /* kaydı köşede; tabela Piotrkowska cephesine */, binalar.get(y.bina), y.tur, y.tur === 'kafe' || y.ad === 'Czupito' ? 0 : .5);
   const L = [...binalar.values()]; for (const z of o.veri) for (const m of z.mekanlar) if (marka(m.ad) && !o.dizin.ozel.some(y => marka(y.ad) === marka(m.ad) && Math.hypot(y.p[0] - m.p[0], y.p[1] - m.p[1]) < 30)) { let en = null; for (const b of L) { const d = Math.abs(b.p[0][0] - m.p[0]) + Math.abs(b.p[0][1] - m.p[1]); if (d > 220) continue; const w = duvar(b, m.p); if (w && (!en || w.d < en.d)) en = { d: w.d, b }; } if (en) ekle(m.ad, m.p, en.b); }
-  const mur = await (await fetch('harita/muraller.json')).json(); let n = 0;
-  mur.forEach((m, i) => { const b = binalar.get(m.bina), w = b && b.h > 5 && (duvar(b, m.p, 5) || duvar(b, m.p, 3)); if (!w) return; const boy = Math.min(b.h - 1.2, w.L * .92 / .75, 24), k = as(o, w, resim(i), boy * .75, boy, b.h - boy / 2 - .5); k.userData.mural = m; n++; });
+  const [mur, foto] = await Promise.all(['muraller', 'mural-foto'].map(async a => (await fetch(`harita/${a}.json`)).json())); let n = 0; const yukle = new THREE.TextureLoader();
+  mur.forEach((m, i) => { const b = binalar.get(m.bina), f = foto[m.bina], w = b && b.h > 5 && (f && gercekDuvar(b, m.p, dolu) || duvar(b, m.p, 5) || duvar(b, m.p, 3)); if (!w) return; const oran = f ? f[1] : .75, boy = Math.min(b.h - 1.2, w.L * .92 / oran, f ? 60 : 24), k = as(o, w, f ? new THREE.MeshLambertMaterial({ color: 0x8d8a84 }) : resim(i), boy * oran, boy, b.h - boy / 2 - .5); k.userData.mural = m; n++;
+    if (f) yukle.load(`murallar/${f[0]}.jpg`, t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; k.material.map = t; k.material.color.set(0xffffff); k.material.needsUpdate = true; o.ciz(); }); });
   o.muralSayisi = n; o.muraller = mur; o.ciz();
 }
