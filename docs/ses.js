@@ -70,7 +70,7 @@ let sahneBitis = 0;
 // Kalıcı sürekli kaynaklar (yalnız araba sürerken ya da yağmur yağarken çalışır)
 let arabaSes = null, yagmurSes = null, yagmurAcik = false;
 let sonAdimSay = null, sonAracTur = null, sonOdaAd = null, sonX = null, sonY = null, arabaHiz = 0;
-let marketSayac = 0, raySayac = 0;
+let marketSayac = 0, kafeSayac = 0, raySayac = 0;
 const tramBekleDurum = new WeakMap();
 
 const sesBtn = document.querySelector('#sesBtn');
@@ -400,6 +400,44 @@ function biletBip() {
   }
 }
 
+// Kafe ortamı: seyrek fincan tabağı ya da kaşık tıkırtısı (uğultu ve müzik yok)
+function kafeSesi() {
+  if (!aktifMi()) return;
+  const t = ctx.currentTime, kasik = Math.random() < 0.55;
+  const kay = 0.93 + Math.random() * 0.14;
+  if (kasik) {
+    const vurus = Math.random() < 0.45 ? [0, 0.14] : [0];
+    for (const gec of vurus) {
+      for (const [f, oran] of [[2620 * kay, 1], [4210 * kay, 0.42], [6080 * kay, 0.16]]) {
+        const osc = ctx.createOscillator(), g = ctx.createGain();
+        osc.type = 'sine'; osc.frequency.setValueAtTime(f, t + gec);
+        g.gain.setValueAtTime(0.0005, t + gec);
+        g.gain.linearRampToValueAtTime(0.036 * oran, t + gec + 0.003);
+        g.gain.exponentialRampToValueAtTime(0.0005, t + gec + 0.17);
+        osc.connect(g).connect(ana);
+        osc.start(t + gec); osc.stop(t + gec + 0.19);
+      }
+    }
+  } else {
+    for (const [f, oran] of [[1460 * kay, 1], [2890 * kay, 0.35]]) {
+      const osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.type = 'sine'; osc.frequency.setValueAtTime(f, t);
+      g.gain.setValueAtTime(0.0005, t);
+      g.gain.linearRampToValueAtTime(0.042 * oran, t + 0.004);
+      g.gain.exponentialRampToValueAtTime(0.0005, t + 0.10);
+      osc.connect(g).connect(ana);
+      osc.start(t); osc.stop(t + 0.12);
+    }
+    const src = ctx.createBufferSource(); src.buffer = gurultu;
+    const fl = ctx.createBiquadFilter(); fl.type = 'bandpass'; fl.frequency.setValueAtTime(1850 * kay, t); fl.Q.value = 2.2;
+    const ng = ctx.createGain();
+    ng.gain.setValueAtTime(0.032, t);
+    ng.gain.exponentialRampToValueAtTime(0.0005, t + 0.028);
+    src.connect(fl).connect(ng).connect(ana);
+    src.start(t, Math.random() * 0.8, 0.04);
+  }
+}
+
 function tramvayCan(yakinlik) {
   if (!aktifMi() || yakinlik <= 0.02) return;
   const t = ctx.currentTime;
@@ -546,11 +584,13 @@ function kare(dt) {
   const oda = ben.oda;
   const odaAd = oda?.y.ad || null;
 
-  // Mekân giriş olayı (market kapı zili)
+  // Mekân giriş olayı (market kapı zili, kafe başlangıç sayacı)
   if (odaAd !== sonOdaAd) {
     if (oda?.y.tur === 'market') {
       marketKapiZili();
       marketSayac = 2.8 + Math.random() * 3.5;
+    } else if (oda?.y.tur === 'kafe') {
+      kafeSayac = 1.6 + Math.random() * 2.4;
     }
     if (odaAd !== 'Indeks') sahneBitis = 0;
     sonOdaAd = odaAd;
@@ -590,12 +630,18 @@ function kare(dt) {
   }
   muzikPlanla();
 
-  // 3. Market: seyrek kasa bip'i
+  // 3. Market: seyrek kasa bip'i; kafe: seyrek fincan/kaşık tıkırtısı
   if (oda?.y.tur === 'market') {
     marketSayac -= dt;
     if (marketSayac <= 0) {
       kasaBip();
       marketSayac = 4.2 + Math.random() * 4.8;
+    }
+  } else if (oda?.y.tur === 'kafe') {
+    kafeSayac -= dt;
+    if (kafeSayac <= 0) {
+      kafeSesi();
+      kafeSayac = 3.6 + Math.random() * 5.2;
     }
   }
 
@@ -666,11 +712,53 @@ addEventListener('keydown', e => {
   }
 });
 
+/* ---------- Intro tekil sesleri (döngü ya da sürekli uğultu yok, ses anahtarına uyar) ---------- */
+function introHazir() {
+  if (!acik || gizli) return false;
+  if (dokundu && !ctx) { hazirla(); durumGuncelle(); }
+  return aktifMi();
+}
+function introDur() {
+  if (aktifKanal) { kanalSondur(aktifKanal, 0.15); aktifKanal = null; }
+  arabaKapat(0.12);
+  yagmurAyarla(false, 0.12);
+}
+function introRay(siddet = 0.7) { if (introHazir()) rayTikirtisi(siddet); }
+function introAdim() { if (introHazir()) adimSesi(true, false); }
+function introFren() {
+  if (!introHazir()) return;
+  const t = ctx.currentTime;
+  const src = ctx.createBufferSource(); src.buffer = gurultu;
+  const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 3.2;
+  f.frequency.setValueAtTime(1650, t); f.frequency.exponentialRampToValueAtTime(520, t + 0.85);
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0008, t); g.gain.linearRampToValueAtTime(0.11, t + 0.12); g.gain.exponentialRampToValueAtTime(0.0008, t + 0.88);
+  src.connect(f).connect(g).connect(ana);
+  src.start(t, Math.random() * 0.4, 0.92);
+}
+function introSinyal() {
+  if (!introHazir()) return;
+  const t = ctx.currentTime;
+  for (const [hz, gec] of [[587.33, 0], [880, 0.18]]) {
+    const osc = ctx.createOscillator(), g = ctx.createGain();
+    osc.type = 'sine'; osc.frequency.setValueAtTime(hz, t + gec);
+    g.gain.setValueAtTime(0.0008, t + gec); g.gain.linearRampToValueAtTime(0.16, t + gec + 0.014); g.gain.exponentialRampToValueAtTime(0.0008, t + gec + 0.46);
+    osc.connect(g).connect(ana);
+    osc.start(t + gec); osc.stop(t + gec + 0.5);
+  }
+}
+function introAkor() {
+  if (!introHazir()) return;
+  const t = ctx.currentTime;
+  akorCal(ana, t, [60, 67, 74, 76], 1.75, 0.13, 1900, 'triangle');
+}
+
 o.ses = {
   kare,
   kasaBip,
   biletBip,
   bisikletZili,
+  introDur, introRay, introFren, introSinyal, introAdim, introAkor,
   sahneBasla(sure = 18) { if (ctx) sahneBitis = ctx.currentTime + sure; },
   get acik() { return acik; },
   ayarla(v) {

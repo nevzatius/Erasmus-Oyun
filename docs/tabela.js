@@ -13,14 +13,17 @@ const MARKA = {
   nano: () => tuval(512, 128, (g, w, h) => neon(g, 'żabka nano', w, h, '#7dff3a', '#06451f')),
   biedronka: () => tuval(640, 128, (g, w, h) => { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.fillStyle = '#e2231a'; g.fillRect(0, h - 14, w, 14); bocek(g, 72, 68, 36); yaz(g, 'Biedronka', w / 2 + 62, h / 2 - 2, w - 170, 84, '#e2231a'); }),
   lidl: () => tuval(256, 256, (g, w) => { g.fillStyle = '#0a4ea2'; g.fillRect(0, 0, w, w); g.fillStyle = '#e2231a'; g.beginPath(); g.arc(128, 128, 112, 0, 7); g.fill(); g.fillStyle = '#ffe500'; g.beginPath(); g.arc(128, 128, 100, 0, 7); g.fill(); yaz(g, 'LiDL', 128, 134, 160, 80, '#0a4ea2'); }),
+  manekin: () => tuval(512, 128, (g, w, h) => { g.fillStyle = '#f5ead6'; g.fillRect(0, 0, w, h); g.strokeStyle = '#5a2420'; g.lineWidth = 8; g.strokeRect(8, 8, w - 16, h - 16); g.strokeStyle = '#c49648'; g.lineWidth = 2; g.strokeRect(16, 16, w - 32, h - 32); g.font = 'bold 68px Georgia,serif'; g.fillStyle = '#2d1810'; g.fillText('MANEKIN', w / 2, h / 2 + 2, w - 80); }),
+  brick: () => tuval(512, 128, (g, w, h) => { g.fillStyle = '#15161a'; g.fillRect(0, 0, w, h); for (const bx of [14, w - 66]) for (let r = 0; r < 4; r++) { g.fillStyle = r % 2 ? '#a93e2b' : '#8c3123'; g.fillRect(bx + (r & 1) * 10, 14 + r * 26, 40, 18); } yaz(g, 'THE BRICK', w / 2, 50, w - 160, 56, '#fff'); yaz(g, 'COFFEE FACTORY', w / 2, 96, w - 170, 26, '#e2d8c8'); }),
+  czupito: () => tuval(512, 128, (g, w, h) => { neon(g, 'CZUPITO', w, h, '#ff3ca6', '#160924'); g.strokeStyle = '#00f0ff'; g.lineWidth = 3; g.strokeRect(20, 20, w - 40, h - 40); }),
 };
-const marka = s => /żabka nano/i.test(s) ? 'nano' : /żabka|zabka/i.test(s) ? 'zabka' : /biedronka/i.test(s) ? 'biedronka' : /lidl/i.test(s) ? 'lidl' : null;
-// Kameranın gördüğü duvarlardan (dış normali güneye ya da doğuya bakan) p'ye en yakın olanı
-export function duvar(b, p, enAz = 4) {
+const marka = s => /żabka nano/i.test(s) ? 'nano' : /żabka|zabka/i.test(s) ? 'zabka' : /biedronka/i.test(s) ? 'biedronka' : /lidl/i.test(s) ? 'lidl' : /manekin/i.test(s) ? 'manekin' : /brick coffee/i.test(s) ? 'brick' : /czupito/i.test(s) ? 'czupito' : null;
+// Kameranın gördüğü duvarlardan (yon=1 güney/doğu, yon=-1 kuzey/batı) p'ye en yakın olanı
+export function duvar(b, p, enAz = 4, yon = 1, uzun = .5) {
   let en = null, A = 0; const P = b.p; for (let i = 0; i < P.length; i++) { const q = P[(i + 1) % P.length]; A += P[i][0] * q[1] - q[0] * P[i][1]; }
   for (let i = 0; i < P.length; i++) {
-    const a = P[i], q = P[(i + 1) % P.length], dx = q[0] - a[0], dy = q[1] - a[1], L = Math.hypot(dx, dy), s = A > 0 ? 1 : -1, nx = s * dy / L, ny = -s * dx / L; if (L < enAz || nx - ny < .35) continue;
-    const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (L * L))), d = Math.hypot(a[0] + t * dx - p[0], a[1] + t * dy - p[1]) - Math.min(L, 25) * .5; if (!en || d < en.d) en = { d, a, dx, dy, L, nx, ny, t };
+    const a = P[i], q = P[(i + 1) % P.length], dx = q[0] - a[0], dy = q[1] - a[1], L = Math.hypot(dx, dy), s = A > 0 ? 1 : -1, nx = s * dy / L, ny = -s * dx / L; if (L < enAz || (nx - ny) * yon < .35) continue;
+    const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (L * L))), d = Math.hypot(a[0] + t * dx - p[0], a[1] + t * dy - p[1]) - Math.min(L, 25) * uzun; if (!en || d < en.d) en = { d, a, dx, dy, L, nx, ny, t };
   }
   return en;
 }
@@ -46,14 +49,16 @@ function resim(tohum) {   // özgün duvar resimleri: sekiz farklı kompozisyon
   });
 }
 export async function tabelaKur(o, binalar) {
-  const M = {}, al = k => M[k] ??= MARKA[k](), kap = new Set(), ekle = (ad, p, b, tur) => {
-    if (!b) return; const m = marka(ad), w = duvar(b, p) || duvar(b, p, 1.5); if (!w) return; const k = b.id + (m || ad); if (kap.has(k)) return; kap.add(k);
+  const M = {}, al = k => M[k] ??= MARKA[k](), kap = new Set(), ekle = (ad, p, b, tur, uzun = .5) => {
+    if (!b) return; const m = marka(ad), duvarlar = [duvar(b, p, 4, 1, uzun) || duvar(b, p, 1.5), duvar(b, p, 4, -1, uzun) || duvar(b, p, 1.5, -1)].filter(Boolean); if (!duvarlar.length) return; const k = b.id + (m || ad); if (kap.has(k)) return; kap.add(k);
     const mat = m ? al(m) : tuval(512, 112, (g, W, H) => tur === 'gece' ? neon(g, ad, W, H, '#ff5ac0', '#1c0f2a') : (g.fillStyle = tur === 'yurt' ? '#1d4a94' : '#6f4208', g.fillRect(0, 0, W, H), yaz(g, ad, W / 2, H / 2 + 3, W - 36, 70, '#fff'))), oran = m === 'lidl' ? 1 : m === 'biedronka' ? 5 : m ? 4 : 4.57;
-    const en = Math.min(w.L * .95, m === 'lidl' ? 5 : m === 'zabka' ? 8 : 12), boy = en / oran; as(o, w, mat, en, boy, Math.max(boy / 2 + .4, Math.min(b.h - boy / 2 - .3, 4.4)));
-    if (m === 'zabka' || m === 'nano') as(o, w, serit, Math.min(w.L * .95, 11), .45, 3);
+    for (const w of duvarlar) {
+      const en = Math.min(w.L * .95, m === 'lidl' ? 5 : m === 'zabka' ? 8 : 12), boy = en / oran; as(o, w, mat, en, boy, Math.max(boy / 2 + .4, Math.min(b.h - boy / 2 - .3, 4.4)));
+      if (m === 'zabka' || m === 'nano') as(o, w, serit, Math.min(w.L * .95, 11), .45, 3);
+    }
   }, serit = new THREE.MeshBasicMaterial({ color: 0x6cff2e });
-  for (const y of o.dizin.ozel) ekle(y.ad, y.p, binalar.get(y.bina), y.tur);
-  const L = [...binalar.values()]; for (const z of o.veri) for (const m of z.mekanlar) if (marka(m.ad)) { let en = null; for (const b of L) { const d = Math.abs(b.p[0][0] - m.p[0]) + Math.abs(b.p[0][1] - m.p[1]); if (d > 220) continue; const w = duvar(b, m.p); if (w && (!en || w.d < en.d)) en = { d: w.d, b }; } if (en) ekle(m.ad, m.p, en.b); }
+  for (const y of o.dizin.ozel) ekle(y.ad, y.ad === 'Czupito' ? [-1234, -227] : y.p /* kaydı köşede; tabela Piotrkowska cephesine */, binalar.get(y.bina), y.tur, y.tur === 'kafe' || y.ad === 'Czupito' ? 0 : .5);
+  const L = [...binalar.values()]; for (const z of o.veri) for (const m of z.mekanlar) if (marka(m.ad) && !o.dizin.ozel.some(y => marka(y.ad) === marka(m.ad) && Math.hypot(y.p[0] - m.p[0], y.p[1] - m.p[1]) < 30)) { let en = null; for (const b of L) { const d = Math.abs(b.p[0][0] - m.p[0]) + Math.abs(b.p[0][1] - m.p[1]); if (d > 220) continue; const w = duvar(b, m.p); if (w && (!en || w.d < en.d)) en = { d: w.d, b }; } if (en) ekle(m.ad, m.p, en.b); }
   const mur = await (await fetch('harita/muraller.json')).json(); let n = 0;
   mur.forEach((m, i) => { const b = binalar.get(m.bina), w = b && b.h > 5 && (duvar(b, m.p, 5) || duvar(b, m.p, 3)); if (!w) return; const boy = Math.min(b.h - 1.2, w.L * .92 / .75, 24), k = as(o, w, resim(i), boy * .75, boy, b.h - boy / 2 - .5); k.userData.mural = m; n++; });
   o.muralSayisi = n; o.muraller = mur; o.ciz();

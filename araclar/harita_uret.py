@@ -33,6 +33,7 @@ OZEL = [
  ('Lidl Pomorska', 'w136107334', 'market'), ('Lidl Konstytucyjna', 'w1010287282', 'market'),
  ('Biedronka Tamka', 'w114648648', 'market'), ('Biedronka Pomorska', 'w105636090', 'market'),
  ("Manufaktura", 'w174638513', 'market'),
+ ('Manekin', 'n1360232267', 'kafe'), ('The Brick Coffee Factory', 'n7101642149', 'kafe'), ('Czupito', 'n11691200097', 'gece'),
 ]
 def icinde(la, lo, b): return b[0] <= la <= b[2] and b[1] <= lo <= b[3]
 def alan_ici(la, lo): return icinde(la, lo, ANA) or icinde(la, lo, EK) or icinde(la, lo, MAN)

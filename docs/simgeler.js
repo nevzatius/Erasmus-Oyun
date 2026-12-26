@@ -4,7 +4,7 @@ import * as THREE from 'three';
 
 const ARAC_YOL = /^(primary|secondary|tertiary|residential|living_street|unclassified|service)$/;
 
-function birlestir(geolar) {
+export function birlestir(geolar) {
   const arr = geolar.map(g => g.index ? g.toNonIndexed() : g);
   const uvVar = arr.every(g => g.attributes.uv);
   let n = 0;

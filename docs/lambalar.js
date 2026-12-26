@@ -55,9 +55,19 @@ export function lambaSistemiKur(YOL, YON) {
   ]);
   const ampulGeo = new THREE.BoxGeometry(.5, .12, .26).translate(1.25, 6.02, 0);
 
-  const qKam = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), YON);
   const havaHaleGeo = new THREE.PlaneGeometry(4.4, 4.4);
-  havaHaleGeo.applyQuaternion(qKam);
+  const tabanPos = new Float32Array(havaHaleGeo.attributes.position.array);
+  const qKam = new THREE.Quaternion(), v = new THREE.Vector3(), zEksen = new THREE.Vector3(0, 0, 1);
+  function bakisAyarla(yon) {
+    qKam.setFromUnitVectors(zEksen, yon);
+    const arr = havaHaleGeo.attributes.position.array;
+    for (let i = 0; i < arr.length; i += 3) {
+      v.set(tabanPos[i], tabanPos[i + 1], tabanPos[i + 2]).applyQuaternion(qKam);
+      arr[i] = v.x; arr[i + 1] = v.y; arr[i + 2] = v.z;
+    }
+    havaHaleGeo.attributes.position.needsUpdate = true;
+  }
+  bakisAyarla(YON);
   const yerHaleGeo = new THREE.PlaneGeometry(13.5, 13.5).rotateX(-Math.PI / 2);
 
   const direkMat = new THREE.MeshLambertMaterial({ color: 0x353c4a });
@@ -204,5 +214,5 @@ export function lambaSistemiKur(YOL, YON) {
     for (const h of havaHaleler) h.visible = sonGece && !gozModu;
   }
 
-  return { bolgeEkle, geceAyarla, gozAyarla, get sayi() { return toplam; } };
+  return { bolgeEkle, geceAyarla, gozAyarla, bakisAyarla, get sayi() { return toplam; } };
 }

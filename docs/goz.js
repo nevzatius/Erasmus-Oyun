@@ -224,7 +224,7 @@ export function gozKur(o) {
     etkin = v;
     document.body.classList.toggle('gozde', etkin);
     if (etkin) {
-      if (o.ben) yaw = o.ben.aci + Math.PI;
+      if (o.ben && !o.tramici?.etkin) yaw = o.ben.aci + Math.PI;
       pitch = 0;
       o.kam = pkam;
       o.lambalar?.gozAyarla(true);
@@ -268,6 +268,7 @@ export function gozKur(o) {
       ac(true, false);
     } else {
       zorla = false;
+      if (haritadaMi()) haritaOnceki = tramOnceki;
       ac(tramOnceki, false);
     }
   }
@@ -277,7 +278,7 @@ export function gozKur(o) {
       haritaOnceki = etkin;
       if (etkin) ac(false, false);
     } else {
-      if (haritaOnceki && !zorla) ac(true, false);
+      if (haritaOnceki) ac(true, false);
       haritaOnceki = false;
     }
   }
