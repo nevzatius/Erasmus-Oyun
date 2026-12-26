@@ -15,11 +15,11 @@ const MARKA = {
   lidl: () => tuval(256, 256, (g, w) => { g.fillStyle = '#0a4ea2'; g.fillRect(0, 0, w, w); g.fillStyle = '#e2231a'; g.beginPath(); g.arc(128, 128, 112, 0, 7); g.fill(); g.fillStyle = '#ffe500'; g.beginPath(); g.arc(128, 128, 100, 0, 7); g.fill(); yaz(g, 'LiDL', 128, 134, 160, 80, '#0a4ea2'); }),
 };
 const marka = s => /żabka nano/i.test(s) ? 'nano' : /żabka|zabka/i.test(s) ? 'zabka' : /biedronka/i.test(s) ? 'biedronka' : /lidl/i.test(s) ? 'lidl' : null;
-// Kameranın gördüğü duvarlardan (dış normali güneye ya da doğuya bakan) p'ye en yakın olanı
-export function duvar(b, p, enAz = 4) {
+// Kameranın gördüğü duvarlardan (yon=1 güney/doğu, yon=-1 kuzey/batı) p'ye en yakın olanı
+export function duvar(b, p, enAz = 4, yon = 1) {
   let en = null, A = 0; const P = b.p; for (let i = 0; i < P.length; i++) { const q = P[(i + 1) % P.length]; A += P[i][0] * q[1] - q[0] * P[i][1]; }
   for (let i = 0; i < P.length; i++) {
-    const a = P[i], q = P[(i + 1) % P.length], dx = q[0] - a[0], dy = q[1] - a[1], L = Math.hypot(dx, dy), s = A > 0 ? 1 : -1, nx = s * dy / L, ny = -s * dx / L; if (L < enAz || nx - ny < .35) continue;
+    const a = P[i], q = P[(i + 1) % P.length], dx = q[0] - a[0], dy = q[1] - a[1], L = Math.hypot(dx, dy), s = A > 0 ? 1 : -1, nx = s * dy / L, ny = -s * dx / L; if (L < enAz || (nx - ny) * yon < .35) continue;
     const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (L * L))), d = Math.hypot(a[0] + t * dx - p[0], a[1] + t * dy - p[1]) - Math.min(L, 25) * .5; if (!en || d < en.d) en = { d, a, dx, dy, L, nx, ny, t };
   }
   return en;
@@ -47,10 +47,12 @@ function resim(tohum) {   // özgün duvar resimleri: sekiz farklı kompozisyon
 }
 export async function tabelaKur(o, binalar) {
   const M = {}, al = k => M[k] ??= MARKA[k](), kap = new Set(), ekle = (ad, p, b, tur) => {
-    if (!b) return; const m = marka(ad), w = duvar(b, p) || duvar(b, p, 1.5); if (!w) return; const k = b.id + (m || ad); if (kap.has(k)) return; kap.add(k);
+    if (!b) return; const m = marka(ad), duvarlar = [duvar(b, p) || duvar(b, p, 1.5), duvar(b, p, 4, -1) || duvar(b, p, 1.5, -1)].filter(Boolean); if (!duvarlar.length) return; const k = b.id + (m || ad); if (kap.has(k)) return; kap.add(k);
     const mat = m ? al(m) : tuval(512, 112, (g, W, H) => tur === 'gece' ? neon(g, ad, W, H, '#ff5ac0', '#1c0f2a') : (g.fillStyle = tur === 'yurt' ? '#1d4a94' : '#6f4208', g.fillRect(0, 0, W, H), yaz(g, ad, W / 2, H / 2 + 3, W - 36, 70, '#fff'))), oran = m === 'lidl' ? 1 : m === 'biedronka' ? 5 : m ? 4 : 4.57;
-    const en = Math.min(w.L * .95, m === 'lidl' ? 5 : m === 'zabka' ? 8 : 12), boy = en / oran; as(o, w, mat, en, boy, Math.max(boy / 2 + .4, Math.min(b.h - boy / 2 - .3, 4.4)));
-    if (m === 'zabka' || m === 'nano') as(o, w, serit, Math.min(w.L * .95, 11), .45, 3);
+    for (const w of duvarlar) {
+      const en = Math.min(w.L * .95, m === 'lidl' ? 5 : m === 'zabka' ? 8 : 12), boy = en / oran; as(o, w, mat, en, boy, Math.max(boy / 2 + .4, Math.min(b.h - boy / 2 - .3, 4.4)));
+      if (m === 'zabka' || m === 'nano') as(o, w, serit, Math.min(w.L * .95, 11), .45, 3);
+    }
   }, serit = new THREE.MeshBasicMaterial({ color: 0x6cff2e });
   for (const y of o.dizin.ozel) ekle(y.ad, y.p, binalar.get(y.bina), y.tur);
   const L = [...binalar.values()]; for (const z of o.veri) for (const m of z.mekanlar) if (marka(m.ad)) { let en = null; for (const b of L) { const d = Math.abs(b.p[0][0] - m.p[0]) + Math.abs(b.p[0][1] - m.p[1]); if (d > 220) continue; const w = duvar(b, m.p); if (w && (!en || w.d < en.d)) en = { d: w.d, b }; } if (en) ekle(m.ad, m.p, en.b); }

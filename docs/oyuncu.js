@@ -411,8 +411,8 @@ o.kare = dt => {
   const yur = l > .1 && !ben.tram; if (yur) { ben.dans = 0; o.takip = true; }
   if (ben.tram) { ben.x = ben.tram.x; ben.y = ben.tram.y; }
   else if (yur) {
-    // ekran yönünden dünya yönüne: kamera (1,1) köşesinden bakar; y kuzey = -z
-    const dx = (sx - sy) * c45, dy = (sx + sy) * c45, hiz = ben.oda ? 6 : HIZ[ben.arac?.tur || 'yaya'] * (tus.has('ShiftLeft') && !ben.arac ? 1.6 : 1), n = Math.max(1, Math.ceil(hiz * dt / .5));
+    // ekran yönünden dünya yönüne: kamera bakis açısıyla döner; y kuzey = -z
+    const cb = Math.cos(o.bakis), sb = Math.sin(o.bakis), dx0 = (sx - sy) * c45, dy0 = (sx + sy) * c45, dx = dx0 * cb - dy0 * sb, dy = dx0 * sb + dy0 * cb, hiz = ben.oda ? 6 : HIZ[ben.arac?.tur || 'yaya'] * (tus.has('ShiftLeft') && !ben.arac ? 1.6 : 1), n = Math.max(1, Math.ceil(hiz * dt / .5));
     const engelli = ben.oda ? (x, y) => { const { W, D, engel } = ben.oda; return Math.abs(x) > W / 2 - .8 || y > D / 2 - .8 || y < -D / 2 + .5 || engel.some(e => x > e[0] && x < e[2] && -y > e[1] && -y < e[3]); } : (x, y) => dolu(x, y) && !dolu(ben.x, ben.y);
     for (let i = 0; i < n; i++) { const X = ben.x + dx * hiz * dt / n, Y = ben.y + dy * hiz * dt / n; if (!engelli(X, Y)) { ben.x = X; ben.y = Y; } else if (!engelli(X, ben.y)) ben.x = X; else if (!engelli(ben.x, Y)) ben.y = Y; }
     const hedefAci = Math.atan2(dx, -dy); let f = hedefAci - ben.aci; f = Math.atan2(Math.sin(f), Math.cos(f)); ben.aci += f * Math.min(1, dt * (ben.arac?.tur === 'araba' ? 6 : 12)); ben.faz += dt * (hiz > 10 ? 15 : 11);
@@ -458,7 +458,7 @@ o.kare = dt => {
   const h = !ben.oda && hedefYer(); isaret.visible = !!h; if (h) { isaret.position.set(h[0], 7 + Math.sin(sayac * 3), -h[1]); isaret.rotation.y = sayac; isaret.scale.setScalar(Math.max(1, o.olcek / 90)); }
   $('#cagir').hidden = !cagirilabilir();
   const e = eylem(), d = $('#eylem'); d.hidden = !e; if (e) { const y = (dokunmatik ? '' : 'E: ') + e[0]; if (d.textContent !== y) d.textContent = y; }
-  const u = h ? Math.hypot(h[0] - ben.x, h[1] - ben.y) : 0; $('#mesafe').textContent = h ? (u > 950 ? (u / 1000).toFixed(1).replace('.', ',') + ' km' : Math.round(u / 5) * 5 + ' m') : ''; if (h) { const ax = h[0] - ben.x, ay = h[1] - ben.y; $('#ok').style.transform = `rotate(${Math.atan2(ax + ay, ay - ax)}rad)`; } $('#ok').hidden = !h;
+  const u = h ? Math.hypot(h[0] - ben.x, h[1] - ben.y) : 0; $('#mesafe').textContent = h ? (u > 950 ? (u / 1000).toFixed(1).replace('.', ',') + ' km' : Math.round(u / 5) * 5 + ' m') : ''; if (h) { const ax = h[0] - ben.x, ay = h[1] - ben.y; $('#ok').style.transform = `rotate(${Math.atan2(ax + ay, ay - ax) + o.bakis}rad)`; } $('#ok').hidden = !h;
   arabaOk.visible = !!h && ben.arac?.tur === 'araba' && u > 12; if (arabaOk.visible) { arabaOk.position.set(ben.x, 4.6 + Math.sin(sayac * 4) * .2, -ben.y); arabaOk.rotation.y = Math.atan2(h[0] - ben.x, -(h[1] - ben.y)); arabaOk.scale.setScalar(Math.max(1, o.olcek / 40)); }
   if (sayac - (sonBolge || 0) > .5) { sonBolge = sayac; if (!ben.oda) { const b = o.veri.findIndex(z => z.binalar.some(b => Math.hypot(b.p[0][0] - ben.x, b.p[0][1] - ben.y) < 60)); if (b >= 0) ilerlet('bolge', o.veri[b].id); } }
   o.ciz();

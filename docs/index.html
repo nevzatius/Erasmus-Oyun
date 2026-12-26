@@ -32,6 +32,9 @@ fieldset{border:0;padding:0;margin:0 0 7px;display:flex;flex-wrap:wrap;gap:6px}l
 @media (pointer:coarse){.oyunda #kol{display:block}#eylem{left:auto;right:calc(18px + env(safe-area-inset-right));bottom:calc(58px + env(safe-area-inset-bottom));transform:none;max-width:50vw;white-space:normal;min-height:64px}}
 @media (max-width:620px){#ust{left:10px;top:10px;right:10px;flex-wrap:wrap;gap:5px}#ust button{padding:6px 8px;font-size:12px}#baslik{flex-basis:100%;padding:6px 10px;font-size:12.5px}#baslik b{font-size:14.5px}#gorev{left:10px;top:120px;width:min(290px,calc(100% - 20px))}#yerler{right:10px;top:120px;max-height:calc(100% - 170px)}#karakterForm{grid-template-columns:1fr}#vitrin{height:130px;width:106px;justify-self:center}dialog{padding:14px}}
 @media (max-height:480px){#gorev{top:96px;width:250px}#kol{width:104px;height:104px}#kol i{inset:27px}}
+.donKutu{position:fixed;right:18px;bottom:calc(134px + env(safe-area-inset-bottom));display:flex;gap:8px;z-index:2}
+.donBtn{width:38px;height:38px;padding:0;border-radius:50%;font-size:19px;line-height:1;display:grid;place-items:center}
+@media (pointer:coarse){.donKutu{bottom:calc(242px + env(safe-area-inset-bottom))}}
 </style>
 <script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script></head>
 <body><div id="ust"><div id="baslik"><b id="bolgeAd">Łódź</b><span id="durum">Yükleniyor…</span><br><span id="hava"></span></div><button id="haritaBtn">Harita</button><button id="karakterBtn">Karakter</button><button id="isik">Gündüz yap</button><button id="yerBtn" aria-expanded="false">Yerler</button><button id="sesBtn" aria-pressed="true">Ses</button></div>

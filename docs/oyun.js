@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { lambaSistemiKur } from './lambalar.js';
+import { kameraKur } from './kamera.js';
 import { simgelerKur } from './simgeler.js';
 import { kiliseKur } from './kilise.js';
 const $ = s => document.querySelector(s), al = async f => (await fetch('harita/' + f)).json();
@@ -198,8 +199,10 @@ function bolgeKur(z) {
 }
 let geceMi = true, golgeZorla = true;
 const ortam = { bulut: 0, kar: 0, icerde: false };   // hava.js ve oyuncu.js değiştirir, sonra isik() çağırır
+const kamera = kameraKur({ YON, ortam, tuval, lambalar, ciz: () => { kirli = true; } });
 const ZEMIN0 = M.zemin.color.clone(), YESIL0 = M.yesil.color.clone(), BEYAZ = new THREE.Color(0xe4e9f1);
 function isik() {
+  kamera.icerdeAyarla(ortam.icerde);
   const n = geceMi && !ortam.icerde, b = ortam.icerde ? 0 : ortam.bulut; gece.value = +n; karU.value = ortam.kar; lambalar.geceAyarla(n);
   M.zemin.color.copy(ZEMIN0).lerp(BEYAZ, ortam.kar * .8); M.yesil.color.copy(YESIL0).lerp(BEYAZ, ortam.kar * .7);
   sahne.background = new THREE.Color(ortam.icerde ? 0x1b2036 : n ? 0x141a2e : 0xbcd3e0).lerp(new THREE.Color(n ? 0x1d2230 : 0x9aa5ae), b);
@@ -224,17 +227,18 @@ const yer = (x, y) => isinla(x, y).ray.intersectPlane(duzlem, new THREE.Vector3(
 const par = new Map(); let ustunde = null, kaydi = 0;
 const kisit = () => { git.x = THREE.MathUtils.clamp(git.x, -2800, 1800); git.z = THREE.MathUtils.clamp(git.z, -1850, 2100); };
 function yakin(k) { gitOlcek = THREE.MathUtils.clamp(gitOlcek * k, 20, 1500); }
-tuval.onpointerdown = e => { tuval.setPointerCapture(e.pointerId); par.set(e.pointerId, [e.clientX, e.clientY]); kaydi = 0; };
-const oyun = window.oyun = { renderer, sahne, kam, hedef, git, veri, ortam, isik, yereGit, bolgeyeGit, kare: null, takip: false, ciz() { kirli = true; }, zum(k) { gitOlcek = k; }, geceYap(g) { geceMi = g; isik(); }, get olcek() { return olcek; } };
+tuval.onpointerdown = e => { if (kamera.sagBas(e)) return; tuval.setPointerCapture(e.pointerId); par.set(e.pointerId, [e.clientX, e.clientY]); kaydi = 0; };
+const oyun = window.oyun = { renderer, sahne, kam, hedef, git, veri, ortam, isik, yereGit, bolgeyeGit, kare: null, takip: false, ciz() { kirli = true; }, zum(k) { gitOlcek = k; }, geceYap(g) { geceMi = g; isik(); }, don: kamera.don, get bakis() { return kamera.bakis; }, get olcek() { return olcek; } };
 tuval.oncontextmenu = e => e.preventDefault();
 tuval.onpointermove = e => {
+  if (kamera.sagSurukle(e)) return;
   const o = par.get(e.pointerId);
   if (!o) { const v = isinla(e.clientX, e.clientY).intersectObjects(secilebilir, false)[0]; const y = v?.object.userData.yerler[0] || null; if (y !== ustunde) { ustunde = y; vurgula(y); } tuval.classList.toggle('sec', !!y); return; }
   if (par.size === 2) { const [a, b] = [...par.values()], once = Math.hypot(a[0] - b[0], a[1] - b[1]); par.set(e.pointerId, [e.clientX, e.clientY]); const [c, d] = [...par.values()]; yakin(once / (Math.hypot(c[0] - d[0], c[1] - d[1]) || 1)); kaydi = 9; return; }
   if (ortam.icerde) return;   // oda haritanın çok dışında: kaydırma kamerayı şehre fırlatır
   const a = yer(...o), b = yer(e.clientX, e.clientY); git.add(a.sub(b)); kisit(); hedef.copy(git); oyun.takip = false; kaydi += Math.hypot(e.clientX - o[0], e.clientY - o[1]); par.set(e.pointerId, [e.clientX, e.clientY]); tuval.classList.add('tut'); kirli = true;
 };
-tuval.onpointerup = tuval.onpointercancel = e => { par.delete(e.pointerId); tuval.classList.remove('tut'); if (kaydi < 5 && e.type === 'pointerup' && !ortam.icerde) { const v = isinla(e.clientX, e.clientY).intersectObjects(secilebilir, false)[0]; if (v) { oyun.takip = false; yereGit(v.object.userData.yerler[0]); } } };
+tuval.onpointerup = tuval.onpointercancel = e => { if (kamera.sagBirak(e)) return; const vardi = par.delete(e.pointerId); tuval.classList.remove('tut'); if (vardi && kaydi < 5 && e.type === 'pointerup' && !ortam.icerde) { const v = isinla(e.clientX, e.clientY).intersectObjects(secilebilir, false)[0]; if (v) { oyun.takip = false; yereGit(v.object.userData.yerler[0]); } } };
 tuval.addEventListener('wheel', e => { e.preventDefault(); yakin(Math.exp(e.deltaY * .0012)); }, { passive: false });
 let kontur = null;
 function vurgula(y) {
@@ -272,7 +276,7 @@ function etiketler() {
 }
 let onceki = 0, hareketli = false;
 renderer.setAnimationLoop(an => {
-  if (!dizin) return; const k = 1 - Math.exp(-Math.min(an - onceki, 200) / 110); oyun.kare?.(Math.min(an - onceki, 60) / 1000); onceki = an; const d = hedef.distanceTo(git), f = Math.abs(gitOlcek - olcek);
+  if (!dizin) return; const dt = Math.min(an - onceki, 60) / 1000, k = 1 - Math.exp(-Math.min(an - onceki, 200) / 110); if (kamera.kare(dt)) kirli = true; oyun.kare?.(dt); onceki = an; const d = hedef.distanceTo(git), f = Math.abs(gitOlcek - olcek);
   if (d > .3 || f > .1) { hedef.lerp(git, k); olcek += (gitOlcek - olcek) * k; hareketli = kirli = true; } else if (hareketli) { hareketli = false; kirli = true; }
   if (kirli) { kirli = false; yerlestir(!hareketli); renderer.render(sahne, kam); etiketler(); }
 });
