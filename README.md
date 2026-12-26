@@ -9,9 +9,34 @@
 | Yürü / sür | WASD ya da oklar (Shift: koş) | Soldaki kol |
 | Etkileş | E | Sarı düğme |
 | Araba çağır | C | Araba çağır düğmesi |
+| Işınlan | T | Işınlan düğmesi |
+| Kamerayı döndür | Q / R ya da sağ tıkla sürükle | ⟲ ⟳ düğmeleri |
 | Yakınlaş | Tekerlek | İki parmak |
 
 Yerelde çalıştırmak için `baslat.bat` (Python gerekir). Harita verisi `araclar/harita_uret.py` ile üretilir.
+
+## Son güncellemeler
+
+**26 Aralık 2026**
+
+Yeni
+- **Giriş introsu:** trenle Łódź Fabryczna'ya geliş (kır, tünel, peron, şehir). Oyun artık istasyonun önünde başlıyor. Karakter ekranından yeniden izlenebilir.
+- **Şehir mimarisi:** Piotrkowska'ya kornişli, balkonlu, kubbeli cepheler; Manufaktura'ya kırmızı tuğla fabrika dili ve andel's otelinin kuleleri; Fabryczna'ya cam çatı.
+- **Św. Teresy i św. Jana Bosko kilisesi** gerçek görünüşüne bakılarak çizildi.
+- **Kamera** dört yöne dönüyor.
+- **Yeni mekânlar:** Manekin, The Brick Coffee Factory, Czupito, Żabka Nano. Indeks'in içi yenilendi.
+- **Işınlanma:** listeden bir yere dokununca doğrudan oraya gidiliyor.
+- **Araba çağırma** ve arabanın üstünde görevi gösteren ok.
+- Yayalar, sokak lambaları, ortam sesleri, birbirine bağlı tramvay ağı, cinsiyet ve saç seçenekleri.
+- Yurt yolunda birinin düşürdüğü siyah bir eldiven.
+
+Düzeltilen
+- Bina içinde fareyle tıklayınca kamera odadan fırlıyordu.
+- Arabayla ya da bisikletle binaya girince karakter takılıyordu.
+
+Sırada: göz hizası kamerası ve tramvay bileti, öbür kiliseler, Basecamp 1'in cephesi, seçilen yere otomatik yolculuk, çevrimiçi mod.
+
+Mekânların içleri ve birçok cephe ayrıntısı tahminidir; gerçeğinin birebir kopyası değildir.
 
 ## Kaynaklar
 - Harita: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. `docs/harita/` bu veriden türetildi ve aynı lisansla paylaşılır.

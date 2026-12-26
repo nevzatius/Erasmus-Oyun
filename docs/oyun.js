@@ -42,15 +42,15 @@ duvarMat.onBeforeCompile = s => {
     .replace('#include <color_fragment>', `#include <color_fragment>
       vec2 f=fract(vPen.xy), w=fwidth(vPen.xy)+1e-4; float stil=floor(vPen.z), tohum=fract(vPen.z), zeminKat=1.-step(1.,vPen.y);
       float fab=step(2.5,stil)*step(stil,3.5), sar=step(3.5,stil), uzak=1.-smoothstep(.35,.9,max(w.x,w.y));
-      vec4 k=stil<.5?vec4(.27,.73,.20,.82):stil<1.5?vec4(.14,.86,.30,.80):stil<2.5?vec4(.06,.94,.10,.92):stil<3.5?vec4(.16,.84,.15,.85):vec4(.27,.73,.14,.86);   // kamienica, blok, cam, fabrika, saray
+      vec4 k=stil<.5?vec4(.27,.73,.20,.82):stil<1.5?vec4(.14,.86,.30,.80):stil<2.5?vec4(.06,.94,.10,.92):stil<3.5?vec4(.24,.76,.15,.85):vec4(.27,.73,.14,.86);   // kamienica, blok, cam, fabrika, saray
       vec2 m=smoothstep(k.xz-w,k.xz+w,f)*(1.-smoothstep(k.yw-w,k.yw+w,f));
-      vec2 kem=vec2((f.x-.5)/.34,max(0.,f.y-.60)/.25); float kemR=length(kem), kemW=max(w.x/.34,w.y/.25);
+      vec2 kem=vec2((f.x-.5)/.26,max(0.,f.y-.60)/.25); float kemR=length(kem), kemW=max(w.x/.26,w.y/.25);
       float fabPenc=smoothstep(.15-w.y,.15+w.y,f.y)*(1.-smoothstep(1.-kemW,1.+kemW,kemR));
       float hamPenc=mix(m.x*m.y,fabPenc,fab);
       float ustMes=vCephe.y, koseMes=min(vCephe.x,vCephe.z-vCephe.x);
       float sarPil=sar*step(2.4,vCephe.z)*(1.-smoothstep(.60,.74,koseMes)), fabSacak=fab*(1.-smoothstep(.19,.23,ustMes));
       if(vPen.z>=0.) hamPenc*=1.-max(sarPil,fabSacak);
-      float dolu=mix((k.y-k.x)*(k.w-k.z),.42,fab)*(1.-sarPil*.5), pc=mix(dolu,hamPenc,uzak)*step(0.,vPen.z);
+      float dolu=mix((k.y-k.x)*(k.w-k.z),.32,fab)*(1.-sarPil*.5), pc=mix(dolu,hamPenc,uzak)*step(0.,vPen.z);
       float r=fract(sin(dot(floor(vPen.xy),vec2(12.99,78.23))+tohum*37.7)*43758.5); yak=mix(.3,step(stil>1.5&&stil<2.5?.62:stil>2.5?.66:.7,r),uzak)*pc*gece;
       if(vPen.z>=0.){ float bant=stil<.5?zeminKat*.22+(1.-smoothstep(.06,.06+w.y,f.y))*.16*uzak:stil<1.5?(1.-smoothstep(.10,.10+w.y,f.y))*.24*uzak+step(.5,fract(floor(vPen.x)*.5))*.05:0.; diffuseColor.rgb*=1.-bant; }
       float leke=gr(vec2(vWp.x+vWp.z,vWp.y)*.35), kirmizi=max(step(1.3,diffuseColor.r/max(diffuseColor.g,.01)),fab);
@@ -85,7 +85,7 @@ duvarMat.onBeforeCompile = s => {
         diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.72,pilKenar*sar*step(2.4,vCephe.z)*.65);
       }
       vec2 cm=smoothstep(k.xz-.05-w,k.xz-.05+w,f)*(1.-smoothstep(k.yw+.05-w,k.yw+.05+w,f)); if(vPen.z>=0.&&stil<1.5) diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.84,.79),cm.x*cm.y*uzak*.75);
-      float orta=fab>.5?(step(abs(fract((f.x-.16)/.68*3.)-.5),.085)+step(abs(fract((f.y-.15)/.70*4.)-.5),.085)):sar>.5?(step(abs(f.x-.5),.024)+step(abs(f.y-.38),.018)+step(abs(f.y-.66),.018)):(step(abs(f.x-.5),.022)+step(abs(f.y-mix(k.z,k.w,.68)),.018));
+      float orta=fab>.5?(step(abs(fract((f.x-.24)/.52*2.)-.5),.085)+step(abs(fract((f.y-.15)/.70*4.)-.5),.085)):sar>.5?(step(abs(f.x-.5),.024)+step(abs(f.y-.38),.018)+step(abs(f.y-.66),.018)):(step(abs(f.x-.5),.022)+step(abs(f.y-mix(k.z,k.w,.68)),.018));
       float cubukSil=1.-smoothstep(.02,.08,max(w.x,w.y));
       if(vPen.z>=0.&&fab>.5) diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.20,.21,.23),hamPenc*uzak*min(orta,1.)*cubukSil*.92);
       pc*=1.-(fab>.5?.82:.85)*min(orta,1.)*uzak*cubukSil;
