@@ -46,7 +46,7 @@ for (const d of duraklar) inisDene(d.p, 5);
 console.log(dizin.ozel.length, 'mekân,', duraklar.length, 'durak başarılı');
 
 const alan = carpismaKur([{ binalar: [{ p: [[0, 0], [20, 20], [0, 20]] }],
-  yollar: [{ p: [[-10, 10], [30, 10]] }] }]);
+  yollar: [{ tur: 'residential', p: [[-10, 10], [30, 10]] }] }]);
 const ben = { x: 3.01, y: 3 };
 alan.adimAt(ben, 0, .4, false);
 assert.ok(ben.x > 3.1 && ben.y > 3.1 && !alan.dolu(ben.x, ben.y));
@@ -80,3 +80,16 @@ for (const seyrek of [true, false]) {
   console.log(L.length, 'park arabası,', deneme, 'çarpma denemesi, sıkışan', takilan); assert.ok(takilan <= deneme * .005);
 }
 function inisDene2(c, b) { const q = c.inis(b.x, b.y, 2.4, []); assert.ok(!c.dolu(...q) && (!c.arabada(...q, .3) || (q[0] === b.x && q[1] === b.y))); }
+
+// Sürüş: hız sınırı, geri vites, direksiyon yönü; dururken araç dönmez.
+const { gozSur, kusSur, ARAC } = await import('../docs/surus.js');
+for (const tur of ['araba', 'bisiklet']) {
+  const d = { hiz: 0, dir: 0 }; let aci = 0;
+  for (let i = 0; i < 30; i++) aci = gozSur(d, aci, 0, 1, 1 / 30, tur); assert.equal(aci, 0);
+  d.dir = 0; for (let i = 0; i < 300; i++) aci = gozSur(d, aci, 1, 0, 1 / 30, tur); assert.ok(d.hiz > ARAC[tur].gozMax * .8 && d.hiz <= ARAC[tur].gozMax && Math.abs(aci) < 1e-9);
+  const a0 = aci; for (let i = 0; i < 10; i++) aci = gozSur(d, aci, 1, 1, 1 / 30, tur); assert.ok(aci < a0, 'D sağa döndürür');
+  for (let i = 0; i < 200; i++) aci = gozSur(d, aci, -1, 0, 1 / 30, tur); assert.ok(d.hiz < 0 && d.hiz >= -ARAC[tur].geri);
+  const k = { hiz: 0, dir: 0 }; let b = 0; for (let i = 0; i < 90; i++) b = kusSur(k, b, 2, 1, 1 / 30, tur); assert.ok(Math.abs(b - 2) < .01 && k.hiz <= ARAC[tur].max);
+  for (let i = 0; i < 90; i++) b = kusSur(k, b, null, 0, 1 / 30, tur); assert.equal(k.hiz, 0);
+}
+console.log('Sürüş başarılı');

@@ -1,3 +1,4 @@
+import { yolGen, YAYA } from './yollar.js';
 // Arabanın yerdeki kutusu: merkez, ileri yön, yarım boy, yarım en
 export const arabaKutu = (x, y, aci, [b, e]) => ({ x, y, c: Math.sin(aci), s: -Math.cos(aci), b, e });
 // Hareket edenin biçimi: ileri yön boyunca daireler [kayma, yarıçap]
@@ -8,7 +9,7 @@ export function carpismaKur(veri) {
   function izgara(I, x0, y0, x1, y1, n) { for (let x = Math.floor(x0 / H); x <= Math.floor(x1 / H); x++) for (let y = Math.floor(y0 / H); y <= Math.floor(y1 / H); y++) { const k = x + ',' + y; I.get(k)?.push(n) ?? I.set(k, [n]); } }
   for (const z of veri) {
     for (const b of z.binalar) { binalar.set(b.id, b); if (b.tur === 'roof') continue; const X = b.p.map(p => p[0]), Y = b.p.map(p => p[1]); izgara(binaI, Math.min(...X), Math.min(...Y), Math.max(...X), Math.max(...Y), b); }
-    for (const y of z.yollar) for (let i = 1; i < y.p.length; i++) { const a = y.p[i - 1], b = y.p[i]; izgara(yolI, Math.min(a[0], b[0]) - 3, Math.min(a[1], b[1]) - 3, Math.max(a[0], b[0]) + 3, Math.max(a[1], b[1]) + 3, [a, b, /footway|path|cycleway|steps/.test(y.tur)]); }
+    for (const y of z.yollar) for (let i = 1; i < y.p.length; i++) { const a = y.p[i - 1], b = y.p[i]; izgara(yolI, Math.min(a[0], b[0]) - 3, Math.min(a[1], b[1]) - 3, Math.max(a[0], b[0]) + 3, Math.max(a[1], b[1]) + 3, [a, b, /footway|path|cycleway|steps/.test(y.tur), yolGen(y) / 2, YAYA.test(y.tur) ? .15 : .2 + Math.min(yolGen(y), 15) / 200]); }
   }
   const ic = (x, y, p) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > y) !== (p[j][1] > y) && x < (p[j][0] - p[i][0]) * (y - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) c = !c; return c; };
   const parca = (x, y, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1))); return [Math.hypot(a[0] + t * dx - x, a[1] + t * dy - y), a[0] + t * dx, a[1] + t * dy]; };
@@ -88,6 +89,11 @@ export function carpismaKur(veri) {
     return [d, nu * k.c - nv * k.s, nu * k.s + nv * k.c];
   }
   const yakinArabalar = (x, y) => { const L = gezenler().filter(k => Math.abs(k.x - x) < AH && Math.abs(k.y - y) < AH), a = Math.floor(x / AH), b = Math.floor(y / AH); for (let i = a - 1; i <= a + 1; i++) for (let j = b - 1; j <= b + 1; j++) { const h = arabaI.get(ai(i, j)); if (h) L.push(...h); } return L; };
+  const arabaSil = k => { const L = arabaI.get(ai(Math.floor(k.x / AH), Math.floor(k.y / AH))), i = L ? L.indexOf(k) : -1; if (i >= 0) L.splice(i, 1); };
+  // En yakın araba: [uzaklık, kutu]
+  const yakinAraba = (x, y, sinir) => { let en = null; for (const k of yakinArabalar(x, y)) { const d = kutuya(x, y, k)[0]; if (d < sinir && (!en || d < en[0])) en = [d, k]; } return en; };
+  // Yerin yüksekliği: yol ve kaldırım çimenden biraz yüksektir
+  const zeminY = (x, y) => { let h = .06; for (const s of yolI.get(an(x, y)) || []) { const m = parca(x, y, s[0], s[1])[0]; if (m < s[3]) h = Math.max(h, s[4]); else if (!s[2] && m < s[3] + 2.4) h = Math.max(h, .13); } return h; };
   const arabada = (x, y, r = .35) => yakinArabalar(x, y).some(k => kutuya(x, y, k)[0] < r);
   function enDerin(x, y, aci, sekil, L) {
     let en = [0, 0, 0]; const c = Math.sin(aci), s = -Math.cos(aci);
@@ -147,5 +153,5 @@ export function carpismaKur(veri) {
     if (dx && dene(x + dx, y)) return;
     if (dy) dene(x, y + dy);
   }
-  return { binalar, binada, dolu, kenar, yakinYol, adimAt, kurtar, inis, acik, arabaKoy, arabada, arabaDerin, arabaIt, yolAcik };
+  return { binalar, binada, dolu, kenar, yakinYol, adimAt, kurtar, inis, acik, arabaKoy, arabaSil, yakinAraba, zeminY, arabada, arabaDerin, arabaIt, yolAcik };
 }

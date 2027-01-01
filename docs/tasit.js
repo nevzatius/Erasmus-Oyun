@@ -7,17 +7,18 @@ import { arabaKutu } from './carpisma.js';
 const V3 = THREE.Vector3; export const OLCEK = 1.25;
 
 /* ---------- tek malzeme: yuz = (pürüz, metal, ışık türü, boya). Boya rengi her arabada ayrı ---------- */
-function tasitMat(isik) {
+const kesZ = { value: new THREE.Vector2(9, 9) };   // içeriden bakarken ön camın gerisi çizilmez, gerçek kaput kalır
+function tasitMat(isik, kes) {
   const m = mat({ vertexColors: true, side: THREE.DoubleSide }), eski = m.onBeforeCompile;
   m.onBeforeCompile = s => {
-    eski(s); s.uniforms.gece = U.gece;
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 yuz; varying vec3 vYuz;').replace('#include <color_vertex>', '#include <color_vertex>\nvColor.rgb=color;\n#ifdef USE_INSTANCING_COLOR\nvColor.rgb*=mix(vec3(1.),instanceColor.rgb,yuz.w);\n#endif\nvYuz=yuz.xyz;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float gece; varying vec3 vYuz;').replace('#include <roughnessmap_fragment>', 'float roughnessFactor=vYuz.x;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=vYuz.y;')
+    eski(s); s.uniforms.gece = U.gece; s.uniforms.kesZ = kesZ;
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 yuz; varying vec3 vYuz; varying vec2 vOnZ;').replace('#include <color_vertex>', '#include <color_vertex>\nvOnZ=position.zy;\nvColor.rgb=color;\n#ifdef USE_INSTANCING_COLOR\nvColor.rgb*=mix(vec3(1.),instanceColor.rgb,yuz.w);\n#endif\nvYuz=yuz.xyz;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float gece; uniform vec2 kesZ; varying vec3 vYuz; varying vec2 vOnZ;').replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>' + (kes ? '\nif(vOnZ.x<kesZ.x||vOnZ.y>kesZ.y) discard;' : '')).replace('#include <roughnessmap_fragment>', 'float roughnessFactor=vYuz.x;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=vYuz.y;')
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n{ float t=floor(vYuz.z*4.+.5); totalEmissiveRadiance+=t<.5?vec3(0.):t<1.5?vec3(1.,.9,.72)*(.4+4.5*gece)*${isik}.:t<2.5?vec3(1.,.05,.02)*(.1+1.5*gece)*${isik}.:t<3.5?vec3(1.,.74,.44)*.13*gece:vec3(1.,.55,.08)*1.1; }`);
   };
-  m.customProgramCacheKey = () => 'tasit' + isik; return m;
+  m.customProgramCacheKey = () => 'tasit' + isik + (kes ? 'k' : ''); return m;
 }
-const parkM = tasitMat(0), surusM = tasitMat(1);
+const parkM = tasitMat(0), surusM = tasitMat(1), icM = tasitMat(1, true);
 // Bir grubun bütün parçalarını tek geometriye indirir; plakalar resimli olduğu için ayrı kalır
 function topla(G) {
   const L = [], pl = []; G.updateMatrixWorld(true); G.traverse(m => { if (!m.isMesh) return; const g = (m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone()).applyMatrix4(m.matrixWorld); (m.material.map ? pl : L).push([g, m.material]); });
@@ -56,9 +57,10 @@ function uzakYap(o) {
   for (const s of [-1, 1]) { const z1 = Math.max(...o.govde.map(p => p[0])), z0 = Math.min(...o.govde.map(p => p[0])); for (const [z, m, y] of [[z1, FAR, .62], [z0, STOP, .72]]) { const f = new THREE.Mesh(new THREE.BoxGeometry(.24, .13, .06), m); f.position.set(s * (o.W - .22), y + (o.esik > .4 ? .2 : 0), z); G.add(f); } } return topla(G).g;
 }
 const YENI_RENK = [0x8f9396, 0x1b1e22, 0xd8d8d4, 0x1d2f4c, 0x6a1518, 0x3b4045, 0x40503f, 0xb9bbbd], TUR = ['maluch', 'fiat125', 'polonez', 'zuk', 'yeni', 'suv'], kalip = {};
+export const govdeOlcu = t => t === 'yeni' ? YENI : t === 'suv' ? YUKSEK_ARABA : MODEL[t];
 const yarim = o => [Math.max(...o.govde.map(p => Math.abs(p[0]))) * OLCEK, o.W * OLCEK];
 // Çarpışma için yarım boy ve yarım en
-export const arabaBoy = t => yarim(t === 'yeni' ? YENI : t === 'suv' ? YUKSEK_ARABA : MODEL[t]);
+export const arabaBoy = t => yarim(govdeOlcu(t));
 export const ADLAR = { maluch: 'Fiat 126p "Maluch"', fiat125: 'Polski Fiat 125p', polonez: 'FSO Polonez', zuk: 'FSC Żuk' };
 const model = t => kalip[t] ??= { ...topla(t === 'yeni' ? yeniAraba(0xffffff) : t === 'suv' ? yeniAraba(0xffffff, 1) : polonyaArabasi(t, 0xffffff)) }, uzak = {}, uzakG = t => uzak[t] ??= uzakYap(t === 'yeni' ? YENI : t === 'suv' ? YUKSEK_ARABA : MODEL[t]);
 const renkler = t => RENKLER[t] || YENI_RENK;
@@ -68,7 +70,9 @@ const surulen = [], bir = new THREE.Matrix4();
 export function arabaYap(tur, renk) {
   const g = new THREE.Group(), tek = (geo, m) => { const k = new THREE.InstancedMesh(geo, m, 1); k.setMatrixAt(0, bir); k.setColorAt(0, new THREE.Color(renk)); k.castShadow = k.receiveShadow = true; k.computeBoundingSphere(); g.add(k); return k; };
   const u = tek(uzakG(tur), parkM); let y = null; g.scale.setScalar(OLCEK);
-  const a = { g, yakin(v) { if (v && !y) { const k = model(tur); y = [tek(k.g, parkM)]; if (k.plaka) { const p = new THREE.Mesh(...k.plaka); g.add(p); y.push(p); } } if (y) for (const k of y) k.visible = v; u.visible = !v; }, sur(v) { if (y) y[0].material = v ? surusM : parkM; } }; surulen.push(a); g.userData.tasit = a; return g;
+  let surer = false; const a = { g, yakin(v) { if (v && !y) { const k = model(tur); y = [tek(k.g, parkM)]; if (k.plaka) { const p = new THREE.Mesh(...k.plaka); g.add(p); y.push(p); } } if (y) for (const k of y) k.visible = v; u.visible = !v; }, sur(v) { surer = v; if (y) y[0].material = v ? surusM : parkM; },
+    icten(kes) { if (!y) return; const v = kes !== null; if (v) kesZ.value.set(...kes); y[0].material = v ? icM : surer ? surusM : parkM; if (y[1]) y[1].visible = !v; },
+    sok() { surulen.splice(surulen.indexOf(a), 1); g.parent?.remove(g); u.dispose(); y?.[0].dispose(); } }; surulen.push(a); g.userData.tasit = a; return g;
 }
 export const KLASIK = [['maluch', 0], ['fiat125', 0], ['polonez', 0], ['maluch', 1], ['zuk', 0], ['fiat125', 1], ['maluch', 2], ['polonez', 2]].map(([t, i]) => [t, RENKLER[t][i]]);
 
@@ -95,7 +99,7 @@ export function parkYerleri(veri, { dolu, yolAcik, bosYer = [], seyrek = HAFIF }
   const boyunca = (p, adim, f) => { for (let i = 1; i < p.length; i++) { const a = p[i - 1], b = p[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (!L) continue; for (let s = 0; s < L; s += adim) f(a[0] + (b[0] - a[0]) * s / L, a[1] + (b[1] - a[1]) * s / L, (b[0] - a[0]) / L, (b[1] - a[1]) / L); } };
   const yollar = [], gordu = new Set(); for (const z of veri) { for (const y of z.yollar) { const k = y.p[0].join() + y.p.at(-1).join(); if (gordu.has(k) || /footway|path|cycleway|steps/.test(y.tur)) continue; gordu.add(k); yollar.push(y); } for (const t of z.tramvay) boyunca(t, 3, (x, y) => koy(x, y, 3.3)); for (const g of z.gecit || []) koy((g[0] + g[2]) / 2, (g[1] + g[3]) / 2, 8.5); }
   const ad = new Map(); yollar.forEach((y, i) => { y.kim = y.ad ? ad.get(y.ad) ?? (ad.set(y.ad, i), i) : i + .5; const w = yolGen(y) / 2; boyunca(y.p, 2.5, (x, q) => koy(x, q, w + 2.2, y.kim)); });
-  const L = [], ekle = (x, y, aci, sokak) => { const r = rnd(), t = r < .15 ? 0 : r < .24 ? 1 : r < .33 ? 2 : r < .37 ? 3 : r < .75 ? 4 : 5, ri = rnd() * 64 | 0, kutu = arabaKutu(x, y, aci, arabaBoy(TUR[t])); if (!yolAcik(kutu) || bosYer.some(b => (b[0] - x) ** 2 + (b[1] - y) ** 2 < b[2] ** 2)) return; L.push(Object.assign([x, y, aci, t, ri, sokak ? .24 : .1], { kutu })); koy(x, y, sokak ? 5.4 : 2.4); }, kosede = (x, y, tx, ty) => dolu(x + tx * 2, y + ty * 2) || dolu(x - tx * 2, y - ty * 2) || dolu(x, y);
+  const L = [], ekle = (x, y, aci, sokak) => { const r = rnd(), t = r < .15 ? 0 : r < .24 ? 1 : r < .33 ? 2 : r < .37 ? 3 : r < .75 ? 4 : 5, ri = rnd() * 64 | 0, kutu = arabaKutu(x, y, aci, arabaBoy(TUR[t])); if (!yolAcik(kutu) || bosYer.some(b => (b[0] - x) ** 2 + (b[1] - y) ** 2 < b[2] ** 2)) return; L.push(Object.assign([x, y, aci, t, ri, sokak ? .24 : .1], { kutu })); kutu.yer = L.at(-1); koy(x, y, sokak ? 5.4 : 2.4); }, kosede = (x, y, tx, ty) => dolu(x + tx * 2, y + ty * 2) || dolu(x - tx * 2, y - ty * 2) || dolu(x, y);
   for (const y of yollar) { const k = yolTur(y), w = yolGen(y); if (!/residential|tertiary|unclassified|living_street/.test(k) || w < 5.4) continue; const uc = y.p[0], son = y.p.at(-1), tek = Math.floor(y.kim) & 1; boyunca(y.p, 6.4, (x, q, tx, ty) => { if (rnd() < (seyrek ? .6 : .34) || Math.hypot(x - uc[0], q - uc[1]) < 11 || Math.hypot(x - son[0], q - son[1]) < 11) return; const yan = (w < 7.5 ? tek : rnd() < .5) ? 1 : -1, d = Math.max(w / 2 - .95, 2.55), px = x - ty * d * yan, py = q + tx * d * yan; if (engelli(px, py, y.kim) || kosede(px, py, tx, ty)) return; ekle(px, py, Math.atan2(tx, -ty) + (yan > 0 ? Math.PI : 0), 1); }); }
   const ic = (x, y, p) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > y) !== (p[j][1] > y) && x < (p[j][0] - p[i][0]) * (y - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) c = !c; return c; };
   const lot = new Set(); for (const z of veri) for (const p of z.otopark) {   // en uzun kenara paralel sıralar
@@ -114,6 +118,12 @@ export function parkKur(veri, sahne, kural) {
   const R = HAFIF ? 0 : 34, N = 26, yk = []; let px = 1e9, py = 1e9, acik = [];
   return {
     say: L.length, yerler: L,
+    tip: a => TUR[a[3]],
+    // Oyuncu park hâlindeki bir arabaya binince o araba buradan alınır
+    al(a) {
+      const i = L.indexOf(a); if (i < 0) return null; L.splice(i, 1); acik = acik.filter(q => q !== a); a[6].setMatrixAt(a[7], mtr(a, o0)); a[6].instanceMatrix.needsUpdate = true; px = 1e9;
+      return { tip: TUR[a[3]], renk: renk(a).getHex(), x: a[0], y: a[1], aci: a[2] };
+    },
     guncelle(x, y) {
       if ((x - px) ** 2 + (y - py) ** 2 < 36) return false; px = x; py = y;
       for (const a of surulen) { const p = a.g.position; a.yakin((p.x - x) ** 2 + (p.z + y) ** 2 < (HAFIF ? 14 : 45) ** 2); }

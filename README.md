@@ -28,11 +28,15 @@ Yeni
 - **Daha gerçekçi çevre:** gökyüzü ve bulutlar, yumuşak gölgeler, yapraklı ağaçlar, arnavut kaldırımı, çatlak asfalt, derinliği olan pencereler, kornişler ve bacalar. Gece lambaları yeri aydınlatır, yağmurda ıslak zemin parlar.
 - **Polonya arabaları:** Fiat 126p "Maluch", Polski Fiat 125p, FSO Polonez ve FSC Żuk. Binilebilir; sokak kenarlarında ve otoparklarda da durur.
 - Park hâlindeki arabalar gerçek engeldir: yandan değince boyunca kayılır, karşıdan gelince durulur. Dar sokaklarda tek tarafa park edilir, yol açık kalır.
+- **Park etmiş bütün arabalara binilebilir:** yanına gelip arabaya bak, E'ye bas. Araç hızlanır, fren yapar ve burnunun gösterdiği yöne gider; göz hizasında W gaz, S fren ve geri, A/D direksiyon, fare serbest bakış.
+- **Göz hizası yenilendi:** göz 1,70 m'de, insanlar gerçek boyunda, yürüyüş gerçek hızda. Her arabanın kendi ölçüsünde içi, kaputu, direksiyonu ve çalışan hız göstergesi var.
 - Tramvayın dışı yenilendi; Piotrkowska'ya kafe masaları ve banklar geldi.
 - **Görüntü ayarı:** Karakter ekranında Hafif (telefon), Normal ve Yüksek. Telefonda Hafif kendiliğinden seçilir.
 
 Düzeltilen
 - Bozuk yollar ve eksik tramvay hatları.
+- Göz hizasında uzaklaşınca yayalar kayboluyordu.
+- Bir mekânın önünde arabadan inilemiyordu.
 
 **26 Aralık 2026**
 

@@ -1,7 +1,8 @@
-// Göz hizası kamera (70° PerspectiveCamera), gök kubbe, sis, pointer lock / dokunmatik bakış, bisiklet ve araba kokpiti
+// Göz hizası kamera, gök kubbe, sis, pointer lock / dokunmatik bakış, bisiklet gidonu ve arabanın içi
 import * as THREE from 'three';
 import { mat as malz } from './malzeme.js';
 import { gokKubbeYap } from './gok.js';
+import { arabaIci } from './kokpit.js';
 
 const KAYIT = 'erasmusGoz';
 const DIKEY_SINIR = 80 * Math.PI / 180;
@@ -22,13 +23,13 @@ function kokpitlerKur() {
   // Bisiklet kokpiti: gidon, elcikler, fren kolları, zil ve gidon boğazı
   const bisiklet = new THREE.Group();
   const gidon = new THREE.Group();
-  gidon.position.set(0, 1.94, -.68);
+  gidon.position.set(0, 1.20, -.70);
   const metal = lam(0x252a36), elcik = lam(0x14171f), gumus = lam(0xc8ced8);
   const cubukG = new THREE.CylinderGeometry(.022, .022, .72, 10).rotateZ(Math.PI / 2);
   const bogazG = new THREE.CylinderGeometry(.028, .032, .52, 8);
   const elcikG = new THREE.CylinderGeometry(.030, .030, .15, 10).rotateZ(Math.PI / 2);
-  const zilG = new THREE.SphereGeometry(.042, 10, 6, 0, Math.PI * 2, 0, Math.PI * .6);
-  const tekerG = new THREE.TorusGeometry(.42, .055, 8, 18).rotateY(Math.PI / 2);
+  const zilG = new THREE.SphereGeometry(.026, 12, 8, 0, Math.PI * 2, 0, Math.PI * .6);
+  const tekerG = new THREE.TorusGeometry(.35, .03, 8, 28).rotateY(Math.PI / 2);
 
   ekle(gidon, 1, 1, 1, 0, 0, 0, metal, cubukG);
   const bogaz = ekle(gidon, 1, 1, 1, 0, -.24, -.04, metal, bogazG);
@@ -40,52 +41,16 @@ function kokpitlerKur() {
     const masa = ekle(gidon, .032, .62, .038, s * .07, -.62, -.15, metal);
     masa.rotation.x = .22;
   }
-  ekle(gidon, 1, 1, 1, .14, .032, .01, gumus, zilG);
-  ekle(gidon, 1, 1, 1, 0, -.98, -.26, elcik, tekerG);
+  ekle(gidon, 1, 1, 1, .15, .022, .01, gumus, zilG);
+  ekle(gidon, 1, 1, 1, 0, -.80, -.30, elcik, tekerG);
   bisiklet.add(gidon);
   bisiklet.visible = false;
 
-  // Araba kokpiti: kaput, ön cam çerçevesi (A sütunları + üst/alt çıta), dikiz aynası, torpido ve direksiyon
-  const araba = new THREE.Group();
-  const icKoyu = lam(0x1c202b), cerceve = lam(0x232836), kaputMat = lam(0xb8322a), krom = lam(0x9ca4b4);
-  const direkSimitG = new THREE.TorusGeometry(.19, .022, 8, 22);
-  const aynaCam = new THREE.MeshBasicMaterial({ color: 0x607088 });
-
-  // Kaput (ön camın altından görünen kısım)
-  ekle(araba, 1.56, .12, 1.48, 0, 1.44, -1.62, kaputMat);
-  // Torpido
-  ekle(araba, 1.62, .32, .56, 0, 1.38, -.82, icKoyu);
-  ekle(araba, .42, .10, .06, -.10, 1.54, -.74, 0x10141c);
-  // Gösterge ışığı şeridi
-  ekle(araba, .32, .045, .02, -.10, 1.54, -.70, new THREE.MeshBasicMaterial({ color: 0x4fd2ff }));
-  // Ön cam çerçevesi: sol & sağ A sütunları, üst kiriş, alt çıta
-  for (const s of [-1, 1]) {
-    const sutun = ekle(araba, .078, .92, .085, s * .74, 1.92, -.82, cerceve);
-    sutun.rotation.x = .34;
-    sutun.rotation.z = s * .07;
-  }
-  ekle(araba, 1.56, .10, .14, 0, 2.31, -.70, cerceve);
-  ekle(araba, 1.58, .06, .12, 0, 1.52, -.92, cerceve);
-  // Dikiz aynası
-  ekle(araba, .022, .08, .022, 0, 2.23, -.69, icKoyu);
-  ekle(araba, .22, .06, .028, 0, 2.17, -.69, icKoyu);
-  ekle(araba, .19, .046, .01, 0, 2.17, -.67, aynaCam);
-  // Direksiyon
-  const direksiyon = new THREE.Group();
-  direksiyon.position.set(-.10, 1.55, -.64);
-  direksiyon.rotation.x = -.30;
-  ekle(direksiyon, 1, 1, 1, 0, 0, 0, elcik, direkSimitG);
-  ekle(direksiyon, .10, .10, .04, 0, 0, 0, icKoyu, new THREE.CylinderGeometry(.05, .05, .04, 12).rotateX(Math.PI / 2));
-  ekle(direksiyon, .34, .032, .02, 0, -.01, 0, krom);
-  ekle(direksiyon, .034, .16, .02, 0, -.09, 0, krom);
-  araba.add(direksiyon);
-  araba.visible = false;
-
-  return { bisiklet, gidon, araba, direksiyon, kaputMat };
+  return { bisiklet, gidon };
 }
 
 export function gozKur(o) {
-  const pkam = new THREE.PerspectiveCamera(70, innerWidth / Math.max(1, innerHeight), dokunmatik ? .2 : .25, 1500);
+  const pkam = new THREE.PerspectiveCamera(60, innerWidth / Math.max(1, innerHeight), dokunmatik ? .2 : .25, 1500);
   pkam.rotation.order = 'YXZ';
 
   const gokKubbe = gokKubbeYap();
@@ -93,7 +58,7 @@ export function gozKur(o) {
 
   const sis = new THREE.Fog(0x212c4a, 500, 1300);
   const kokpit = kokpitlerKur();
-  o.sahne.add(kokpit.bisiklet, kokpit.araba);
+  o.sahne.add(kokpit.bisiklet);
 
   let kayitli = false;
   try { kayitli = localStorage.getItem(KAYIT) === '1'; } catch { }
@@ -106,7 +71,18 @@ export function gozKur(o) {
   let pitch = 0;
   let oyunda = false;
   let sonBolgeX = 1e9, sonBolgeY = 1e9;
-  let gidonAci = 0;
+  // Ölçüler (m): göz yerden 1,70; odaların içi ve eşyası iri olduğundan orada göz de yüksek
+  const GOZ = 1.70, ODA_GOZ = 2.92, BISIKLET_GOZ = 1.68, SURUS_EGIM = -.09;
+  let ic = null, sonArac = null, sonAci = 0, sonBakis = 0, gecis = null, salin = 0, sonHiz = 0, ivme = 0;
+  const _v = new THREE.Vector3(), sar = a => Math.atan2(Math.sin(a), Math.cos(a));
+  // Arabanın içini gösterir ya da saklar; gerçek gövdeden yalnızca kaput kalır
+  function iciAyarla(arac) {
+    const y = arac ? arabaIci(arac.tip) : null;
+    if (ic && ic !== y) ic.g.visible = false;
+    if (y && !y.g.parent) o.sahne.add(y.g);
+    ic = y; if (ic) ic.g.visible = true;
+    arac?.g.userData.tasit?.icten(ic.kes);
+  }
 
   const btn = $('#gozBtn');
   const tuval = o.renderer.domElement;
@@ -189,7 +165,7 @@ export function gozKur(o) {
       o.sahne.fog = null;
       gokKubbe.visible = false;
       kokpit.bisiklet.visible = false;
-      kokpit.araba.visible = false;
+      iciAyarla(null); o.ben?.arac?.g.userData.tasit?.icten(null); sonArac = null; gecis = null;
       o.lambalar?.gozAyarla(false);
       odaKapakAyarla();
       if (o.ben?.arac?.g) o.ben.arac.g.visible = true;
@@ -255,6 +231,7 @@ export function gozKur(o) {
     const oran = w / h;
     if (Math.abs(pkam.aspect - oran) > 1e-4) {
       pkam.aspect = oran;
+      pkam.fov = THREE.MathUtils.clamp(2 * Math.atan(.44 / oran) * 180 / Math.PI, 60, 80);   // dik telefonda yanlar da görünsün
       pkam.updateProjectionMatrix();
     }
     pkam.updateMatrixWorld();
@@ -262,52 +239,55 @@ export function gozKur(o) {
     o.golgeGuncelle?.(px, pz, o.ortam.icerde ? 32 : 85, durdu);
   }
 
-  function kare(dt, sx = 0, yur = false) {
+  function kare(dt) {
     if (!etkin) return;
     const ben = o.ben;
     if (!ben) return;
 
     if (o.tramici?.etkin) {
       kokpit.bisiklet.visible = false;
-      kokpit.araba.visible = false;
+      iciAyarla(null); sonArac = null; gecis = null;
       o.tramici.kameraGuncelle(pkam, api);
       pkam.rotation.set(pitch, yaw, 0);
     } else {
-      const oda = ben.oda;
-      const ox = oda ? 20000 : 0;
-      const arac = !oda && ben.arac;
-      const arabaMi = arac && arac.tur === 'araba';
-      const bisikletMi = arac && arac.tur === 'bisiklet';
-
-      let gozY = 2.1;
-      if (arabaMi) gozY = 1.88;
-      else if (bisikletMi) gozY = 2.25;
-      else if (yur) gozY = 2.1 + Math.abs(Math.cos(ben.faz)) * .035;
-
-      pkam.position.set(ben.x + ox, gozY, -ben.y);
-      pkam.rotation.set(pitch, yaw, 0);
-
-      // Kokpitler ve araç gövdesi görünürlüğü
-      gidonAci += (-sx * .42 - gidonAci) * Math.min(1, dt * 10);
-      if (arabaMi) {
-        arac.g.visible = false;
-        kokpit.araba.visible = true;
-        kokpit.bisiklet.visible = false;
-        if (arac.renk !== undefined) kokpit.kaputMat.color.setHex(arac.renk);
-        kokpit.araba.position.set(ben.x, 0, -ben.y);
-        kokpit.araba.rotation.y = yaw;
-        kokpit.direksiyon.rotation.z = gidonAci * 1.4;
-      } else if (bisikletMi) {
-        arac.g.visible = false;
-        kokpit.bisiklet.visible = true;
-        kokpit.araba.visible = false;
-        kokpit.bisiklet.position.set(ben.x, 0, -ben.y);
-        kokpit.bisiklet.rotation.y = yaw;
-        kokpit.gidon.rotation.y = gidonAci * .65;
-      } else {
-        kokpit.bisiklet.visible = false;
-        kokpit.araba.visible = false;
+      const arac = ben.oda ? null : ben.arac, araba = arac?.tur === 'araba', yer = ben.oda ? 0 : ben.h, hiz = Math.abs(ben.hiz);
+      if (arac !== sonArac) {   // binerken ve inerken kamera yerinden sıçramaz, koltuğa kayar
+        gecis = { p: pkam.position.clone(), yaw, pitch, t: 0 };
+        if (sonArac) { sonArac.g.userData.tasit?.icten(null); sonArac.g.visible = true; }
+        iciAyarla(null); kokpit.bisiklet.visible = false;
+        if (arac) { yaw = ben.aci + Math.PI; pitch = SURUS_EGIM; gecis.yaw = yaw - sar(yaw - gecis.yaw); } else pitch = 0;
+        sonArac = arac; sonAci = ben.aci;
       }
+      let roll = 0, egim = 0;
+      if (arac) {
+        // Bakış araçla döner; fare serbestçe etrafa bakar, sürerken yavaşça öne gelir
+        yaw += sar(ben.aci - sonAci); sonAci = ben.aci;
+        let f = sar(yaw - ben.aci - Math.PI); const sinirli = THREE.MathUtils.clamp(f, -2.5, 2.5); yaw += sinirli - f; f = sinirli;
+        if (hiz > 2 && performance.now() - sonBakis > 1400) { const k = Math.min(1, dt * 2.6); yaw -= f * k; pitch += (SURUS_EGIM - pitch) * k; }
+        ivme += (THREE.MathUtils.clamp((ben.hiz - sonHiz) / Math.max(dt, .004), -14, 9) - ivme) * Math.min(1, dt * 6); sonHiz = ben.hiz;
+        const sx = Math.sin(ben.aci), cx = Math.cos(ben.aci), sars = Math.sin(performance.now() * .031) * Math.min(1, hiz / 14) * .004;
+        if (araba) {
+          const g = arabaIci(arac.tip).goz; _v.set(ben.x + g.x * cx + g.z * sx, yer + g.y + sars, -ben.y - g.x * sx + g.z * cx);
+          roll = ben.dir * Math.min(1, hiz / 12) * .018; egim = ivme * .0016;
+        } else { _v.set(ben.x - sx * .1, yer + BISIKLET_GOZ + sars, -ben.y - cx * .1); roll = -ben.dir * Math.min(1, hiz / 7) * .09; }
+      } else {
+        const v = Math.hypot(ben.vx, ben.vy); salin += (Math.min(1, v / 5) - salin) * Math.min(1, dt * 8); sonHiz = 0;
+        const b = ben.oda ? 1.5 : 1, yanal = Math.sin(ben.faz) * .022 * salin * b; _v.set(ben.x + (ben.oda ? 20000 : 0) + Math.cos(yaw) * yanal, yer + (ben.oda ? ODA_GOZ : GOZ) + (Math.abs(Math.sin(ben.faz)) - .6) * .045 * salin * b, -ben.y - Math.sin(yaw) * yanal);
+      }
+      let y = yaw, p = pitch + egim, icte = !!arac;
+      if (gecis) {
+        gecis.t += dt / .5; const k = Math.min(1, gecis.t), e = k * k * (3 - 2 * k);
+        if (k >= 1 || gecis.p.distanceTo(_v) > 9) gecis = null;
+        else { _v.lerpVectors(gecis.p, _v, e); y = gecis.yaw + sar(y - gecis.yaw) * e; p = gecis.pitch + (p - gecis.pitch) * e; icte = icte && k > .55; }
+      }
+      pkam.position.copy(_v); pkam.rotation.set(p, y, roll);
+
+      if (araba && icte) {
+        if (!ic) iciAyarla(arac);
+        ic.g.position.set(ben.x, yer, -ben.y); ic.g.rotation.y = ben.aci; ic.kare(ben.hiz, ben.dir);
+      }
+      const bis = icte && !araba; kokpit.bisiklet.visible = bis; if (arac && !araba) arac.g.visible = !bis;
+      if (bis) { kokpit.bisiklet.position.set(ben.x, yer, -ben.y); kokpit.bisiklet.rotation.y = ben.aci + Math.PI; kokpit.gidon.rotation.y = -ben.dir * .35; }
     }
 
     if (!o.ortam.icerde) {
@@ -366,7 +346,7 @@ export function gozKur(o) {
       if (e.pointerId !== dokunId) return;
       const dx = e.clientX - dokunX, dy = e.clientY - dokunY;
       dokunX = e.clientX; dokunY = e.clientY;
-      yaw -= dx * .0055;
+      yaw -= dx * .0055; sonBakis = performance.now();
       pitch = THREE.MathUtils.clamp(pitch - dy * .0045, -DIKEY_SINIR, DIKEY_SINIR);
       o.ciz();
       return;
@@ -375,7 +355,7 @@ export function gozKur(o) {
     if (!fareSuruk) return;
     const dx = e.clientX - fareSuruk[0], dy = e.clientY - fareSuruk[1];
     fareSuruk[0] = e.clientX; fareSuruk[1] = e.clientY;
-    yaw -= dx * .0038;
+    yaw -= dx * .0038; sonBakis = performance.now();
     pitch = THREE.MathUtils.clamp(pitch - dy * .0032, -DIKEY_SINIR, DIKEY_SINIR);
     o.ciz();
   });
@@ -389,7 +369,7 @@ export function gozKur(o) {
 
   addEventListener('mousemove', e => {
     if (!etkin || document.pointerLockElement !== tuval) return;
-    yaw -= e.movementX * .0024;
+    yaw -= e.movementX * .0024; sonBakis = performance.now();
     pitch = THREE.MathUtils.clamp(pitch - e.movementY * .0022, -DIKEY_SINIR, DIKEY_SINIR);
     o.ciz();
   });

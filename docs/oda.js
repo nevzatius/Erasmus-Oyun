@@ -89,6 +89,7 @@ export function odaBagla({o, ben, SEC, gorunum, karakterYap, aracYap, adim, ODA,
       k.x+=dx*f; k.y+=dy*f;
       k.a+=Math.atan2(Math.sin(p.a-k.a),Math.cos(p.a-k.a))*f;
       g.position.set(k.x+(p.yer?ODA.x:0),0,-k.y); g.rotation.y=k.a;
+      if (!p.yer) model.scale.setScalar(o.goz?.etkin ? o.INSAN : 1.5);
       k.faz+=dt*11;
       adim(model,k.faz,!p.arac && Math.hypot(dx,dy)>.08 ? .75 : 0);
       k.it += dt; k.balon -= dt;
@@ -97,7 +98,7 @@ export function odaBagla({o, ben, SEC, gorunum, karakterYap, aracYap, adim, ODA,
       const ad = (em && (k.it < 4 || !EMOTE[em].sure) ? EMOTE[em].simge + ' ' : '') + p.ad + (p.arac ? ' · ' + p.arac : ''), [eAd, eBalon] = k.et.children;
       if (eAd.textContent !== ad) eAd.textContent = ad;
       eBalon.hidden = k.balon <= 0;
-      konum.copy(g.position); konum.y=4.5; konum.project(o.kam);
+      konum.copy(g.position); konum.y=o.goz?.etkin && !p.yer ? 2.6 : 4.5; konum.project(o.kam);
       if (Math.abs(konum.z)>1 || Math.abs(konum.x)>1 || Math.abs(konum.y)>1) continue;
       et.hidden=false;
       et.style.transform='translate('+((1+konum.x)*innerWidth/2)+'px,'+((1-konum.y)*innerHeight/2)+'px) translate(-50%,-100%)';

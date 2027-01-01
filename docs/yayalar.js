@@ -126,7 +126,7 @@ export function yayaKur({ o, karakterYap, adim, SEC, golge }) {
     p.x = en.x - en.dy * p.yan;
     p.y = en.y + en.dx * p.yan;
     p.aci = Math.atan2(en.dx * p.yon, -en.dy * p.yon);
-    p.g.position.set(p.x, 0, -p.y);
+    p.g.position.set(p.x, .14, -p.y);
     p.g.rotation.y = p.aci;
   }
 
@@ -173,8 +173,9 @@ export function yayaKur({ o, karakterYap, adim, SEC, golge }) {
     }
     const oran = innerWidth / Math.max(1, innerHeight);
     const ekranR = o.olcek * Math.hypot(1.85, oran) + 16;
-    const ekranR2 = ekranR * ekranR;
-    const hx = o.hedef.x, hz = o.hedef.z;
+    // Göz hizasında kuş bakışı hedefi yerinde kalır; görünürlük oyuncunun çevresine göredir
+    const gz = !!o.goz?.etkin, ekranR2 = gz ? r2Max : ekranR * ekranR;
+    const hx = gz ? cx : o.hedef.x, hz = gz ? -cy : o.hedef.z;
 
     for (const p of yayalar) {
       if (!p.e || (p.x - cx) ** 2 + (p.y - cy) ** 2 > r2Max) {
@@ -197,7 +198,7 @@ export function yayaKur({ o, karakterYap, adim, SEC, golge }) {
       fark = Math.atan2(Math.sin(fark), Math.cos(fark));
       p.aci += fark * Math.min(1, dt * 8);
       p.faz += dt * p.hiz * 3.1;
-      p.g.position.set(p.x, 0, -p.y);
+      p.g.position.set(p.x, .14, -p.y);
       p.g.rotation.y = p.aci;
       adim(p.g, p.faz, .65);
     }
