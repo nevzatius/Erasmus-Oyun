@@ -6,11 +6,11 @@ import { kiliseKur } from './kilise.js';
 import { yapilar, tarihiKur } from './tarihi.js';
 import { mimariKur } from './mimari.js';
 import { basecampKur } from './basecamp.js';
+import { YOL, yolKatmanlari } from './yollar.js';
 const $ = s => document.querySelector(s), al = async f => (await fetch('harita/' + f)).json();
 const TUR = { yurt: ['Yurtlar', 0x4f86e0], gece: ['Gece hayatı', 0xd9428f], market: ['Marketler', 0x3fa66b], okul: ['Üniversite', 0xe0a03a], kafe: ['Kafe ve yemek', 0xb5653a] };
 const DUVAR = [0xd8c3a5, 0xc98d6b, 0xb8705a, 0xe0d5c0, 0xa9b0ba, 0xcdb48a, 0x9c6a58, 0xbfc7c4].map(c => new THREE.Color(c));
 const CATI = [0x8c5a4c, 0x6d7484, 0x7a6a66, 0x59637a].map(c => new THREE.Color(c));
-const YOL = { primary: 15, secondary: 13, tertiary: 10, residential: 7.5, living_street: 6, unclassified: 7, pedestrian: 8, service: 4, footway: 2, path: 1.6, cycleway: 2.2, steps: 2, track: 3 };
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, matchMedia('(pointer:coarse)').matches ? 1.5 : 2)); renderer.shadowMap.enabled = true; renderer.shadowMap.autoUpdate = false;
@@ -161,7 +161,7 @@ duvarMat.onBeforeCompile = s => {
 const karU = { value: 0 }, catiMat = new THREE.MeshLambertMaterial({ vertexColors: true });
 catiMat.onBeforeCompile = s => { s.uniforms.kar = karU; dunya(s); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float kar;').replace('#include <color_fragment>', '#include <color_fragment>\n{vec2 q=vWp.xz; float kr=step(1.25,diffuseColor.r/max(diffuseColor.b,.01)); vec2 t=q*vec2(1.6,2.4); t.x+=.5*mod(floor(t.y),2.); diffuseColor.rgb*=.88+.2*gr(q*.22); diffuseColor.rgb*=1.-kr*sil(t)*(.28*(1.-step(.2,fract(t.y)))+.16*(hs(floor(t))-.3)); diffuseColor.rgb*=1.-(1.-kr)*.14*(hs(floor(q*2.2))-.5)*sil(q*2.2);}\ndiffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.90,.96),kar*.75);'); };
 const duz = c => new THREE.MeshLambertMaterial({ color: c, side: THREE.DoubleSide });
-const M = { zemin: duz(0x7f9a6c), yesil: duz(0x5f8f55), su: duz(0x4f8fb5), otopark: duz(0x6b7080), yol: duz(0x565b6b), yaya: duz(0xb9ad98), tram: duz(0xb8bdc9), cizgi: duz(0xe8e6da), agac: new THREE.MeshLambertMaterial({ flatShading: true }), govde: duz(0x6a4c3a) };
+const M = { zemin: duz(0x7f9a6c), yesil: duz(0x5f8f55), su: duz(0x4f8fb5), otopark: duz(0x6b7080), yol: duz(0x565b6b), yaya: duz(0xb9ad98), tram: duz(0x77756f), ray: duz(0xd3d7de), bordur: duz(0x9a978f), peron: duz(0xa9a59a), tunel: new THREE.MeshBasicMaterial({ color: 0x262a31, side: THREE.DoubleSide }), cizgi: duz(0xe8e6da), agac: new THREE.MeshLambertMaterial({ flatShading: true }), govde: duz(0x6a4c3a) };
 for (const [m, k] of [['zemin', 'cim'], ['yesil', 'cim'], ['otopark', 'asfalt'], ['yol', 'asfalt'], ['yaya', 'tas'], ['su', 'su']]) dokulu(M[m], k);
 const zemin = new THREE.Mesh(new THREE.PlaneGeometry(12000, 12000).rotateX(-Math.PI / 2), M.zemin); zemin.position.y = -.3; zemin.receiveShadow = true; sahne.add(zemin);
 
@@ -226,14 +226,6 @@ function binaMesh(D, C, grup) {
   const a = new THREE.Mesh(geo(D.pos, { pen: D.pen, cephe: D.cephe, color: D.color }), duvarMat), b = new THREE.Mesh(geo(C.pos, { color: C.color }), catiMat);
   for (const m of [a, b]) { m.castShadow = m.receiveShadow = true; grup.add(m); } return [a, b];
 }
-function serit(P, w, y, pos) {
-  const n = P.length, k = P.map((p, i) => {
-    const a = P[Math.max(0, i - 1)], b = P[Math.min(n - 1, i + 1)]; let dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1; dx /= L; dy /= L;
-    let g = w / 2; if (i && i < n - 1) { const ex = p[0] - a[0], ey = p[1] - a[1], l = Math.hypot(ex, ey) || 1; g /= Math.max(.5, (ex * dx + ey * dy) / l); }
-    return [p[0] - dy * g, p[1] + dx * g, p[0] + dy * g, p[1] - dx * g];
-  });
-  for (let i = 0; i < n - 1; i++) { const a = k[i], b = k[i + 1]; pos.push(a[2], y, -a[3], b[2], y, -b[3], b[0], y, -b[1], a[2], y, -a[3], b[0], y, -b[1], a[0], y, -a[1]); }
-}
 function yuzey(L, y, mat, grup) {
   const pos = []; for (const p of L) { const v = p.map(q => new THREE.Vector2(...q)); if (alan(p) < 0) v.reverse(); for (const t of THREE.ShapeUtils.triangulateShape(v, [])) for (const i of t) pos.push(v[i].x, y, -v[i].y); }
   ekle(pos, mat, grup);
@@ -256,10 +248,8 @@ function bolgeKur(z, kutu) {
   binaMesh(D, C, g);
   yuzey(z.yesil, .02, M.yesil, g); yuzey(z.su, .06, M.su, g); yuzey(z.otopark, .1, M.otopark, g);
   for (const y of z.yollar) if (y.ad && !/footway|service|path|steps/.test(y.tur)) { let L = 0; for (let i = 1; i < y.p.length; i++) L += Math.hypot(y.p[i][0] - y.p[i - 1][0], y.p[i][1] - y.p[i - 1][1]); if (L > 30) sokaklar.push({ L, ad: y.ad, p: y.p.length > 2 ? y.p[y.p.length >> 1] : [(y.p[0][0] + y.p[1][0]) / 2, (y.p[0][1] + y.p[1][1]) / 2] }); }
-  const yol = [], yaya = [], tram = [], cizgi = [];
-  for (const y of z.yollar) { const k = y.tur.replace('_link', ''), w = YOL[k] || 3, yy = /footway|path|cycleway|steps|pedestrian/.test(k); serit(y.p, w, yy ? .15 : .2 + w / 200, yy ? yaya : yol); if (w >= 10) serit(y.p, .35, .32, cizgi); }
-  for (const t of z.tramvay) serit(t, 1.6, .36, tram);
-  ekle(yaya, M.yaya, g); ekle(yol, M.yol, g); ekle(cizgi, M.cizgi, g); ekle(tram, M.tram, g);
+  yuzey(z.meydan || [], .13, M.yaya, g); yuzey((z.peron || []).filter(p => p.at(-1) !== 0), .42, M.peron, g);
+  const K = yolKatmanlari(z); for (const k in K) ekle(K[k], M[k], g);
   const n = z.agaclar.length, T = new THREE.InstancedMesh(tac, M.agac, n), G = new THREE.InstancedMesh(govde, M.govde, n), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), r = new THREE.Color();
   z.agaclar.forEach(([x, y], i) => { const s = .8 + (i * 7919 % 100) / 160; m4.compose(new THREE.Vector3(x, 0, -y), q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), i), new THREE.Vector3(s, s, s)); T.setMatrixAt(i, m4); G.setMatrixAt(i, m4); T.setColorAt(i, r.setHSL(.26 + (i % 9) / 90, .34, .32 + (i % 5) / 40)); });
   T.castShadow = true; T.frustumCulled = G.frustumCulled = false; g.add(T, G); lambalar.bolgeEkle(z, g); sahne.add(g);

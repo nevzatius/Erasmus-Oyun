@@ -139,7 +139,7 @@ export function lambaSistemiKur(YOL, YON) {
     for (const y of z.yollar) {
       const k = y.tur.replace('_link', '');
       if (!LAMBA_YOL.test(k) || y.p.length < 2) continue;
-      const w = YOL[k] || 7;
+      const w = y.w || YOL[k] || 7;
       const kenar = w / 2 + .65;
       let biriken = 0, hedef = ARALIK * .5;
       for (let i = 1; i < y.p.length; i++) {
