@@ -27,13 +27,12 @@ Yerelde çalıştırmak için `baslat.bat` (Python gerekir). Harita verisi `arac
 Yeni
 - **Daha gerçekçi çevre:** gökyüzü ve bulutlar, yumuşak gölgeler, yapraklı ağaçlar, arnavut kaldırımı, çatlak asfalt, derinliği olan pencereler, kornişler ve bacalar. Gece lambaları yeri aydınlatır, yağmurda ıslak zemin parlar.
 - **Polonya arabaları:** Fiat 126p "Maluch", Polski Fiat 125p, FSO Polonez ve FSC Żuk. Binilebilir; sokak kenarlarında ve otoparklarda da durur.
+- Park hâlindeki arabalar gerçek engeldir: yandan değince boyunca kayılır, karşıdan gelince durulur. Dar sokaklarda tek tarafa park edilir, yol açık kalır.
 - Tramvayın dışı yenilendi; Piotrkowska'ya kafe masaları ve banklar geldi.
 - **Görüntü ayarı:** Karakter ekranında Hafif (telefon), Normal ve Yüksek. Telefonda Hafif kendiliğinden seçilir.
 
 Düzeltilen
 - Bozuk yollar ve eksik tramvay hatları.
-
-Bilinen sınır: park hâlindeki arabalara çarpılmaz, içlerinden geçilir.
 
 **26 Aralık 2026**
 

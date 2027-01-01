@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { MODEL, polonyaArabasi, FAR, STOP, SINYAL, RENKLER } from './polonya-arabalar.js';
 import { HAFIF, U, mat } from './malzeme.js';
 import { yolTur, yolGen } from './yollar.js';
+import { arabaKutu } from './carpisma.js';
 const V3 = THREE.Vector3; export const OLCEK = 1.25;
 
 /* ---------- tek malzeme: yuz = (pürüz, metal, ışık türü, boya). Boya rengi her arabada ayrı ---------- */
@@ -55,6 +56,9 @@ function uzakYap(o) {
   for (const s of [-1, 1]) { const z1 = Math.max(...o.govde.map(p => p[0])), z0 = Math.min(...o.govde.map(p => p[0])); for (const [z, m, y] of [[z1, FAR, .62], [z0, STOP, .72]]) { const f = new THREE.Mesh(new THREE.BoxGeometry(.24, .13, .06), m); f.position.set(s * (o.W - .22), y + (o.esik > .4 ? .2 : 0), z); G.add(f); } } return topla(G).g;
 }
 const YENI_RENK = [0x8f9396, 0x1b1e22, 0xd8d8d4, 0x1d2f4c, 0x6a1518, 0x3b4045, 0x40503f, 0xb9bbbd], TUR = ['maluch', 'fiat125', 'polonez', 'zuk', 'yeni', 'suv'], kalip = {};
+const yarim = o => [Math.max(...o.govde.map(p => Math.abs(p[0]))) * OLCEK, o.W * OLCEK];
+// Çarpışma için yarım boy ve yarım en
+export const arabaBoy = t => yarim(t === 'yeni' ? YENI : t === 'suv' ? YUKSEK_ARABA : MODEL[t]);
 export const ADLAR = { maluch: 'Fiat 126p "Maluch"', fiat125: 'Polski Fiat 125p', polonez: 'FSO Polonez', zuk: 'FSC Żuk' };
 const model = t => kalip[t] ??= { ...topla(t === 'yeni' ? yeniAraba(0xffffff) : t === 'suv' ? yeniAraba(0xffffff, 1) : polonyaArabasi(t, 0xffffff)) }, uzak = {}, uzakG = t => uzak[t] ??= uzakYap(t === 'yeni' ? YENI : t === 'suv' ? YUKSEK_ARABA : MODEL[t]);
 const renkler = t => RENKLER[t] || YENI_RENK;
@@ -84,20 +88,25 @@ function tramGeo(k) {
 export function tramDisi(k) { const m = new THREE.Mesh(tramGeo(k), surusM); m.castShadow = m.receiveShadow = true; return m; }
 
 /* ---------- park yerleri: sokak kenarları ve otoparklar ---------- */
-export function parkKur(veri, sahne, dolu) {
+// Yerler ayrı hesaplanır: testler sahne kurmadan kullanır. bosYer: [x, y, r] araba konmayacak daireler (kapılar)
+export function parkYerleri(veri, { dolu, yolAcik, bosYer = [], seyrek = HAFIF }) {
   let th = 91; const rnd = () => (th = (th * 16807) % 2147483647) / 2147483647, H = 8, engel = new Map(), an = (x, y) => Math.floor(x / H) * 4096 + Math.floor(y / H), koy = (x, y, r, id) => { const k = an(x, y); engel.get(k)?.push([x, y, r, id]) ?? engel.set(k, [[x, y, r, id]]); };
   const engelli = (x, y, id) => { const a = Math.floor(x / H), b = Math.floor(y / H); for (let i = a - 2; i <= a + 2; i++) for (let j = b - 2; j <= b + 2; j++) for (const e of engel.get(i * 4096 + j) || []) if ((e[3] !== id || e[3] === undefined) && (e[0] - x) ** 2 + (e[1] - y) ** 2 < e[2] ** 2) return true; return false; };
   const boyunca = (p, adim, f) => { for (let i = 1; i < p.length; i++) { const a = p[i - 1], b = p[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (!L) continue; for (let s = 0; s < L; s += adim) f(a[0] + (b[0] - a[0]) * s / L, a[1] + (b[1] - a[1]) * s / L, (b[0] - a[0]) / L, (b[1] - a[1]) / L); } };
   const yollar = [], gordu = new Set(); for (const z of veri) { for (const y of z.yollar) { const k = y.p[0].join() + y.p.at(-1).join(); if (gordu.has(k) || /footway|path|cycleway|steps/.test(y.tur)) continue; gordu.add(k); yollar.push(y); } for (const t of z.tramvay) boyunca(t, 3, (x, y) => koy(x, y, 3.3)); for (const g of z.gecit || []) koy((g[0] + g[2]) / 2, (g[1] + g[3]) / 2, 8.5); }
   const ad = new Map(); yollar.forEach((y, i) => { y.kim = y.ad ? ad.get(y.ad) ?? (ad.set(y.ad, i), i) : i + .5; const w = yolGen(y) / 2; boyunca(y.p, 2.5, (x, q) => koy(x, q, w + 2.2, y.kim)); });
-  const L = [], ekle = (x, y, aci, sokak) => { const r = rnd(), t = r < .15 ? 0 : r < .24 ? 1 : r < .33 ? 2 : r < .37 ? 3 : r < .75 ? 4 : 5; L.push([x, y, aci, t, rnd() * 64 | 0, sokak ? .24 : .1]); koy(x, y, sokak ? 5.4 : 2.4); }, kosede = (x, y, tx, ty) => dolu(x + tx * 2, y + ty * 2) || dolu(x - tx * 2, y - ty * 2) || dolu(x, y);
-  for (const y of yollar) { const k = yolTur(y), w = yolGen(y); if (!/residential|tertiary|unclassified|living_street/.test(k) || w < 5.4) continue; const uc = y.p[0], son = y.p.at(-1); boyunca(y.p, 6.4, (x, q, tx, ty) => { if (rnd() < (HAFIF ? .6 : .34) || Math.hypot(x - uc[0], q - uc[1]) < 11 || Math.hypot(x - son[0], q - son[1]) < 11) return; const yan = rnd() < .5 ? 1 : -1, d = w / 2 - .95, px = x - ty * d * yan, py = q + tx * d * yan; if (engelli(px, py, y.kim) || kosede(px, py, tx, ty)) return; ekle(px, py, Math.atan2(tx, -ty) + (yan > 0 ? Math.PI : 0), 1); }); }
+  const L = [], ekle = (x, y, aci, sokak) => { const r = rnd(), t = r < .15 ? 0 : r < .24 ? 1 : r < .33 ? 2 : r < .37 ? 3 : r < .75 ? 4 : 5, ri = rnd() * 64 | 0, kutu = arabaKutu(x, y, aci, arabaBoy(TUR[t])); if (!yolAcik(kutu) || bosYer.some(b => (b[0] - x) ** 2 + (b[1] - y) ** 2 < b[2] ** 2)) return; L.push(Object.assign([x, y, aci, t, ri, sokak ? .24 : .1], { kutu })); koy(x, y, sokak ? 5.4 : 2.4); }, kosede = (x, y, tx, ty) => dolu(x + tx * 2, y + ty * 2) || dolu(x - tx * 2, y - ty * 2) || dolu(x, y);
+  for (const y of yollar) { const k = yolTur(y), w = yolGen(y); if (!/residential|tertiary|unclassified|living_street/.test(k) || w < 5.4) continue; const uc = y.p[0], son = y.p.at(-1), tek = Math.floor(y.kim) & 1; boyunca(y.p, 6.4, (x, q, tx, ty) => { if (rnd() < (seyrek ? .6 : .34) || Math.hypot(x - uc[0], q - uc[1]) < 11 || Math.hypot(x - son[0], q - son[1]) < 11) return; const yan = (w < 7.5 ? tek : rnd() < .5) ? 1 : -1, d = Math.max(w / 2 - .95, 2.55), px = x - ty * d * yan, py = q + tx * d * yan; if (engelli(px, py, y.kim) || kosede(px, py, tx, ty)) return; ekle(px, py, Math.atan2(tx, -ty) + (yan > 0 ? Math.PI : 0), 1); }); }
   const ic = (x, y, p) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > y) !== (p[j][1] > y) && x < (p[j][0] - p[i][0]) * (y - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) c = !c; return c; };
   const lot = new Set(); for (const z of veri) for (const p of z.otopark) {   // en uzun kenara paralel sıralar
     const k = p[0].join() + p.length; if (lot.has(k)) continue; lot.add(k); let en = 0, tx = 1, ty = 0, a0 = p[0]; p.forEach((a, i) => { const b = p[(i + 1) % p.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l > en) { en = l; tx = (b[0] - a[0]) / l; ty = (b[1] - a[1]) / l; a0 = a; } }); if (en < 9) continue;
     const K = p.map(q => [(q[0] - a0[0]) * tx + (q[1] - a0[1]) * ty, -(q[0] - a0[0]) * ty + (q[1] - a0[1]) * tx]), u0 = Math.min(...K.map(q => q[0])), u1 = Math.max(...K.map(q => q[0])), v0 = Math.min(...K.map(q => q[1])), v1 = Math.max(...K.map(q => q[1]));
-    for (let v = v0 + 3, s = 0; v < v1 - 2.6; v += s++ & 1 ? 5.9 : 12) for (let u = u0 + 1.8; u < u1 - 1.6; u += 3) { if (rnd() < (HAFIF ? .65 : .42)) continue; const x = a0[0] + tx * u - ty * v, y = a0[1] + ty * u + tx * v, f = (d, e) => ic(x + tx * d - ty * e, y + ty * d + tx * e, p); if (!f(-1, -2.4) || !f(1, 2.4) || !f(1, -2.4) || !f(-1, 2.4) || engelli(x, y) || kosede(x, y, -ty, tx)) continue; ekle(x, y, Math.atan2(-ty, -tx) + (s & 1 ? Math.PI : 0) + (rnd() - .5) * .05); }
+    for (let v = v0 + 3, s = 0; v < v1 - 2.6; v += s++ & 1 ? 5.9 : 12) for (let u = u0 + 1.8; u < u1 - 1.6; u += 3) { if (rnd() < (seyrek ? .65 : .42)) continue; const x = a0[0] + tx * u - ty * v, y = a0[1] + ty * u + tx * v, f = (d, e) => ic(x + tx * d - ty * e, y + ty * d + tx * e, p); if (!f(-1, -2.4) || !f(1, 2.4) || !f(1, -2.4) || !f(-1, 2.4) || engelli(x, y) || kosede(x, y, -ty, tx)) continue; ekle(x, y, Math.atan2(-ty, -tx) + (s & 1 ? Math.PI : 0) + (rnd() - .5) * .05); }
   }
+  return L;
+}
+export function parkKur(veri, sahne, kural) {
+  const L = parkYerleri(veri, kural);
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), Y = new V3(0, 1, 0), o1 = new V3(OLCEK, OLCEK, OLCEK), o0 = new V3(1e-4, 1e-4, 1e-4), c = new THREE.Color(), KARE = 260, parca = new Map(), uzaklar = [];
   const mtr = (a, v) => m4.compose(new V3(a[0], a[5], -a[1]), q.setFromAxisAngle(Y, a[2]), v), renk = a => { const R = renkler(TUR[a[3]]); return c.setHex(R[a[4] % R.length]); };
   for (const a of L) { const k = Math.floor(a[0] / KARE) + ',' + Math.floor(a[1] / KARE) + ',' + a[3]; parca.has(k) ? parca.get(k).push(a) : parca.set(k, [a]); }

@@ -61,3 +61,22 @@ for (let i = 0; i < 20; i++) {
 }
 assert.ok(!alan.dolu(ben.x, ben.y));
 console.log('Duvar, geçit ve otomatik kurtarma başarılı');
+
+// Park hâlindeki arabalar: yolu kapatmaz, içine girilmez, yanında sıkışılmaz.
+const { parkYerleri } = await import('../docs/tasit.js');
+for (const seyrek of [true, false]) {
+  const c = carpismaKur(veri), L = parkYerleri(veri, { ...c, seyrek }); c.arabaKoy(L.map(a => a.kutu));
+  assert.ok(L.length > 3000); assert.ok(L.every(a => c.yolAcik(a.kutu)));
+  let takilan = 0, deneme = 0; const SINIR = { yaya: [9, .6], bisiklet: [17, .8], araba: [32, 1.2] };
+  for (let n = 0; n < 1500; n++) {
+    const a = L[Math.floor(rastgele() * L.length)], tur = ['yaya', 'bisiklet', 'araba'][n % 3], yon = rastgele() * 2 * Math.PI, hiz = SINIR[tur][0];
+    const b = { x: a[0] + Math.cos(yon) * 7, y: a[1] + Math.sin(yon) * 7, aci: 0, arac: tur === 'yaya' ? null : { tur } };
+    if (c.dolu(b.x, b.y) || c.arabada(b.x, b.y, 3)) continue; deneme++;
+    // arabaya doğru sür, sonra rastgele dön
+    const sur = (A, kare) => { for (let i = 0; i < kare; i++) { const m = hiz / 30, k = Math.ceil(m / .5); for (let j = 0; j < k; j++) c.adimAt(b, Math.cos(A) * m / k, Math.sin(A) * m / k, false); const h = Math.atan2(Math.cos(A), -Math.sin(A)); let f = h - b.aci; f = Math.atan2(Math.sin(f), Math.cos(f)); b.aci += f * Math.min(1, (tur === 'araba' ? 6 : 12) / 30); c.arabaIt(b); assert.ok(Number.isFinite(b.x + b.y)); assert.ok(!c.dolu(b.x, b.y)); assert.ok(!c.arabada(b.x, b.y, .2), tur + ' arabanın içine girdi'); } };
+    sur(yon + Math.PI, 30); sur(rastgele() * 2 * Math.PI, 30); const [x, y] = [b.x, b.y];
+    inisDene2(c, b); let en = 0; for (let k = 0; k < 8 && en < 4; k++) { b.x = x; b.y = y; sur(k * Math.PI / 4, 30); en = Math.max(en, Math.hypot(b.x - x, b.y - y)); } if (en < 4) takilan++;
+  }
+  console.log(L.length, 'park arabası,', deneme, 'çarpma denemesi, sıkışan', takilan); assert.ok(takilan <= deneme * .005);
+}
+function inisDene2(c, b) { const q = c.inis(b.x, b.y, 2.4, []); assert.ok(!c.dolu(...q) && (!c.arabada(...q, .3) || (q[0] === b.x && q[1] === b.y))); }
