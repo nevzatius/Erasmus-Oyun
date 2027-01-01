@@ -1,5 +1,6 @@
 // WebAudio ses sistemi: tamamı kodda üretilir, dış dosya ya da bilinen şarkı yok.
 // İlk dokunuştan sonra başlar; sekme gizlenince ya da kapalıyken susar; sürekli uğultu yatağı yok.
+import { motorKur, kapiSesi, carpmaSesi, kornaSesi } from './motorses.js';
 const o = window.oyun;
 const ANA_SES = 0.35;
 const KAYIT_ANAHTAR = 'erasmusSes';
@@ -69,7 +70,7 @@ let sahneBitis = 0;
 
 // Kalıcı sürekli kaynaklar (yalnız araba sürerken ya da yağmur yağarken çalışır)
 let arabaSes = null, yagmurSes = null, yagmurAcik = false;
-let sonAdimSay = null, sonAracTur = null, sonOdaAd = null, sonX = null, sonY = null, arabaHiz = 0;
+let sonAdimSay = null, sonAracTur = null, sonOdaAd = null, sonX = null, sonY = null, marsla = false;
 let marketSayac = 0, kafeSayac = 0, raySayac = 0;
 const tramBekleDurum = new WeakMap();
 
@@ -507,36 +508,19 @@ function bisikletZili() {
   }
 }
 
-/* ---------- Hıza bağlı araba motoru (yalnız arabadayken var) ---------- */
-function arabaGuncelle(hiz) {
+/* ---------- Araba motoru: devir ve vites oyundan gelir (yalnız arabadayken var) ---------- */
+function arabaGuncelle(ben, mars) {
   if (!aktifMi()) { arabaKapat(); return; }
-  const t = ctx.currentTime;
-  if (!arabaSes) {
-    const osc1 = ctx.createOscillator(), osc2 = ctx.createOscillator();
-    const f = ctx.createBiquadFilter(), g = ctx.createGain();
-    osc1.type = 'sawtooth'; osc2.type = 'triangle';
-    f.type = 'lowpass'; f.Q.value = 1.2;
-    g.gain.setValueAtTime(0.0001, t);
-    osc1.connect(f); osc2.connect(f); f.connect(g).connect(ana);
-    osc1.start(t); osc2.start(t);
-    arabaSes = { osc1, osc2, f, g };
-  }
-  const oran = Math.min(1, hiz / 32);
-  const taban = 46 + oran * 74;
-  arabaSes.osc1.frequency.setTargetAtTime(taban, t, 0.07);
-  arabaSes.osc2.frequency.setTargetAtTime(taban * 0.5, t, 0.07);
-  arabaSes.f.frequency.setTargetAtTime(140 + oran * 240, t, 0.08);
-  arabaSes.g.gain.setTargetAtTime(0.055 + oran * 0.085, t, 0.08);
+  const tip = ben.arac.tip;
+  if (arabaSes && arabaSes.tip !== tip) arabaKapat();
+  if (!arabaSes) { arabaSes = motorKur(ctx, ana, gurultu, tip, mars); arabaSes.tip = tip; if (mars) kapiSesi(ctx, ana, gurultu, ctx.currentTime); }
+  arabaSes.kare({ devir: ben.devir, gaz: ben.gaz, hiz: ben.hiz, vites: ben.vites, vt: ben.vt, fren: ben.fren, icinde: !!o.goz?.etkin });
+  if (ben.carpma > 1.5 && ctx.currentTime - sonCarpma > .35) { sonCarpma = ctx.currentTime; carpmaSesi(ctx, ana, gurultu, sonCarpma, ben.carpma); }
 }
-
-function arabaKapat(sure = 0.2) {
-  if (!arabaSes || !ctx) { arabaSes = null; return; }
+let sonCarpma = 0;
+function arabaKapat(sure = 0.2, sondur = false) {
   const s = arabaSes; arabaSes = null;
-  const t = ctx.currentTime;
-  s.g.gain.cancelScheduledValues(t);
-  s.g.gain.setValueAtTime(s.g.gain.value, t);
-  s.g.gain.linearRampToValueAtTime(0, t + sure);
-  try { s.osc1.stop(t + sure + 0.04); s.osc2.stop(t + sure + 0.04); } catch { }
+  if (s && ctx) s.kapat(sure, sondur);
 }
 
 /* ---------- Yağmur varken hafif yağmur (yalnız dışarıda yağmur varken) ---------- */
@@ -676,7 +660,8 @@ function kare(dt) {
   const aracTur = oda ? null : (ben.arac?.tur || null);
   if (aracTur !== sonAracTur) {
     if (aracTur === 'bisiklet') bisikletZili();
-    if (sonAracTur === 'araba' && aracTur !== 'araba') arabaKapat();
+    if (sonAracTur === 'araba' && aracTur !== 'araba') { arabaKapat(.2, true); if (aktifMi() && !oda) kapiSesi(ctx, ana, gurultu, ctx.currentTime + .1); }
+    marsla = aracTur === 'araba';
     sonAracTur = aracTur;
   }
 
@@ -684,10 +669,8 @@ function kare(dt) {
   sonX = ben.x; sonY = ben.y;
 
   if (aracTur === 'araba') {
-    arabaHiz += (Math.min(36, anlikHiz) - arabaHiz) * Math.min(1, dt * 8);
-    arabaGuncelle(arabaHiz);
+    arabaGuncelle(ben, marsla); marsla = false;
   } else {
-    arabaHiz = 0;
     if (arabaSes) arabaKapat();
   }
 
@@ -705,11 +688,12 @@ function kare(dt) {
   yagmurAyarla(!!(o.ortam.yagmur && !o.ortam.icerde));
 }
 
-// Bisiklet sürerken boşluk ya da B tuşuyla zil çalabilme
+// Boşluk ya da B: bisiklette zil, arabada korna
 addEventListener('keydown', e => {
   if ((e.code === 'Space' || e.code === 'KeyB') && !e.repeat && o.ben?.arac?.tur === 'bisiklet' && !o.ben.oda && e.target.tagName !== 'INPUT') {
     bisikletZili();
   }
+  if ((e.code === 'Space' || e.code === 'KeyB') && !e.repeat && o.ben?.arac?.tur === 'araba' && e.target.tagName !== 'INPUT' && aktifMi()) kornaSesi(ctx, ana, ctx.currentTime, o.ben.arac.tip);
 });
 
 /* ---------- Intro tekil sesleri (döngü ya da sürekli uğultu yok, ses anahtarına uyar) ---------- */

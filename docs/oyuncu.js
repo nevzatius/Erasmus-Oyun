@@ -13,7 +13,7 @@ import { kafeKur } from './kafeler.js';
 import { istasyonKur } from './istasyon.js';
 import { introKur } from './intro.js';
 import { gozKur } from './goz.js';
-import { gozSur, kusSur } from './surus.js';
+import { gozSur, kusSur, sanziman, ROLANTI } from './surus.js';
 import { tramIciKur } from './tramici.js';
 const o = window.oyun, $ = s => document.querySelector(s), V3 = THREE.Vector3, dokunmatik = matchMedia('(pointer:coarse)').matches;
 const lam = c => malz({ color: c });
@@ -58,7 +58,7 @@ let kayit = {}; try { kayit = JSON.parse(localStorage.erasmusOyun || '{}'); } ca
 let gorunum = kayit.gorunum || { ad: '', ten: SEC.ten[0], sac: SEC.sac[1], ust: SEC.ust[1], alt: SEC.alt[0], bas: 'Yok', cins: 'Erkek', boy: 'Kısa' }, gorev = kayit.gorev || 0, adimNo = kayit.adim || 0;
 if (!SEC.bas.includes(gorunum.bas)) gorunum.bas = 'Yok'; gorunum.cins ||= 'Erkek'; gorunum.boy ||= 'Kısa';   // eski kayıtlar
 const kaydet = () => { try { localStorage.erasmusOyun = JSON.stringify({ gorunum, gorev, adim: adimNo }); } catch { } };
-const ben = { x: 0, y: 0, aci: 0, faz: 0, arac: null, tram: null, oda: null, hiz: 0, dir: 0, iniyor: false, vx: 0, vy: 0, h: .1 }; let oyunda = false, kr = null;
+const ben = { x: 0, y: 0, aci: 0, faz: 0, arac: null, tram: null, oda: null, hiz: 0, dir: 0, vites: 0, devir: ROLANTI, vt: 0, gaz: 0, fren: 0, carpma: 0, iniyor: false, vx: 0, vy: 0, h: .1 }; let oyunda = false, kr = null;
 function giydir() { if (kr) o.sahne.remove(kr); kr = karakterYap(gorunum, true); kr.add(golge(.55)); o.sahne.add(kr); }
 
 /* ---------- Bisiklet ve araba ---------- */
@@ -399,11 +399,11 @@ function bin(v) {
     const i = sokaktan.length > 10 ? sokaktan.findIndex(a => a !== v && !a.gel && Math.hypot(a.x - ben.x, a.y - ben.y) > 120) : -1;
     if (i >= 0) { const [a] = sokaktan.splice(i, 1); araclar.splice(araclar.indexOf(a), 1); a.g.userData.tasit.sok(); }
   }
-  ben.arac = v; ben.hiz = ben.dir = 0; ben.iniyor = false; v.g.userData.tasit?.yakin(true); v.g.userData.tasit?.sur(true); ben.x = v.x; ben.y = v.y; ben.aci = v.aci; ben.dans = 0; ilerlet('bin', v.tur);
+  ben.arac = v; ben.hiz = ben.dir = ben.vites = ben.vt = ben.gaz = ben.fren = 0; ben.devir = ROLANTI; ben.iniyor = false; v.g.userData.tasit?.yakin(true); v.g.userData.tasit?.sur(true); ben.x = v.x; ben.y = v.y; ben.aci = v.aci; ben.dans = 0; ilerlet('bin', v.tur);
 }
 // Uzanınca yetişilen araç: [uzaklık, araç, karşısında mı]. Arabada merkeze değil gövdeye uzaklık sayılır
 function yakinArac() {
-  const k = yakinAraba(ben.x, ben.y, 1.9); let en = k && [k[0], k[1].arac || k[1], k[1]];
+  const k = yakinAraba(ben.x, ben.y, 2.4); let en = k && [k[0], k[1].arac || k[1], k[1]];
   for (const v of araclar) if (v.tur === 'bisiklet') { const d = Math.hypot(v.x - ben.x, v.y - ben.y) - .5; if (d < 2 && (!en || d < en[0])) en = [d, v, v]; }
   if (!en) return null; const a = goz.etkin ? goz.yaw + Math.PI : ben.aci, dx = en[2].x - ben.x, dy = en[2].y - ben.y;
   return [en[0], en[1], Math.sin(a) * dx - Math.cos(a) * dy > .3 * Math.hypot(dx, dy)];
@@ -416,7 +416,8 @@ function eylem() {   // o an yapılabilecek tek eylem: [yazı, işlev]
   let y = null, yd = 1e9; for (const q of yerler.values()) { const d = Math.min(kenar(ben.x, ben.y, q.b.p) - 5, Math.hypot(q.kapi[0] - ben.x, q.kapi[1] - ben.y)); if (d < 5 && d < yd) { yd = d; y = q; } }
   if (binis && (a[2] || suAnki()?.tur === 'bin' && suAnki().arac === a[1].tur)) return binis;   // baktığın araç önce gelir
   if (y) return [y.ad + ': gir', () => gir(y)];
-  const t = tramlar.find(t => Math.hypot(t.x - ben.x, t.y - ben.y) < 15); if (t) return ['Tramvaya bin', () => tramici.bin(t)];
+  const t = tramlar.find(t => Math.hypot(t.x - ben.x, t.y - ben.y) < 15); if (binis && !(t?.bekle > 0)) return binis;   // geçip giden tramvay arabaya binmeyi engellemez
+  if (t) return ['Tramvaya bin', () => tramici.bin(t)];
   return binis;
 }
 
@@ -439,15 +440,16 @@ const YAKIN = dokunmatik ? 34 : 30, c45 = Math.SQRT1_2; let sonBolge = null, say
 o.INSAN = .77;
 function boyAyar(gz) { const k = gz ? o.INSAN : 1.5, b = gz ? .88 : 1.5; for (const y of yayaSistemi.yayalar) if (y.g.scale.x !== k) y.g.scale.setScalar(k); for (const a of araclar) if (a.tur === 'bisiklet' && a.g.scale.x !== b) a.g.scale.setScalar(b); }
 function surKare(dt, sx, sy, gz) {
-  const tur = ben.arac.tur, araba = tur === 'araba'; let aci;
+  const tur = ben.arac.tur, araba = tur === 'araba', once = ben.hiz; let aci, gaz = 0; ben.carpma = 0;
   if (ben.iniyor) { ben.hiz = Math.sign(ben.hiz) * Math.max(0, Math.abs(ben.hiz) - 26 * dt); aci = ben.aci; if (Math.abs(ben.hiz) < .5) return in_(); }
-  else if (gz) aci = gozSur(ben, ben.aci, sy, sx, dt, tur);
-  else { const cb = Math.cos(o.bakis), sb = Math.sin(o.bakis), a = (sx - sy) * c45, b = (sx + sy) * c45, g = Math.hypot(sx, sy); aci = kusSur(ben, ben.aci, g > .1 ? Math.atan2(a * cb - b * sb, -(a * sb + b * cb)) : null, Math.min(1, g), dt, tur); }
+  else if (gz) { gaz = ben.hiz < -.2 ? Math.max(0, -sy) : ben.hiz < .2 ? Math.abs(sy) : Math.max(0, sy); aci = gozSur(ben, ben.aci, sy, sx, dt, tur); }
+  else { const cb = Math.cos(o.bakis), sb = Math.sin(o.bakis), a = (sx - sy) * c45, b = (sx + sy) * c45, g = Math.hypot(sx, sy); aci = kusSur(ben, ben.aci, g > .1 ? Math.atan2(a * cb - b * sb, -(a * sb + b * cb)) : null, Math.min(1, g), dt, tur); gaz = g > .1 ? ben.hiz > once + .01 || ben.vt > 0 ? g : ben.hiz < once - .01 ? 0 : .35 : 0; }
+  ben.gaz += (gaz - ben.gaz) * Math.min(1, dt * 14); ben.fren += (Math.max(0, (Math.abs(once) - Math.abs(ben.hiz)) / Math.max(dt, .004)) - ben.fren) * Math.min(1, dt * 14); if (araba) sanziman(ben, ben.arac.tip, gaz, dt);
   ben.aci = Math.atan2(Math.sin(aci), Math.cos(aci)); if (Math.abs(ben.hiz) < .02) { if (araba) arabaIt(ben); return; } o.takip = true;
   const s = Math.sin(ben.aci), c = -Math.cos(ben.aci), yol = ben.hiz * dt, n = Math.max(1, Math.ceil(Math.abs(yol) / .5)), x = ben.x, y = ben.y, uc = araba ? Math.sign(yol) * (arabaBoy(ben.arac.tip)[0] - .3) : 0;
   for (let i = 0; i < n; i++) { if (araba && dolu(ben.x + s * uc, ben.y + c * uc)) break; adimAt(ben, s * yol / n, c * yol / n, gz); }   // burun ya da arka duvara değince durur
   if (araba) arabaIt(ben);
-  const giden = ((ben.x - x) * s + (ben.y - y) * c) / yol; if (giden < .85) ben.hiz *= Math.max(0, giden);   // çarpınca hız kaybolur
+  const giden = ((ben.x - x) * s + (ben.y - y) * c) / yol; if (giden < .85) { const v = Math.abs(ben.hiz); ben.hiz *= Math.max(0, giden); ben.carpma = v - Math.abs(ben.hiz); }   // çarpınca hız kaybolur
   ben.faz += Math.abs(ben.hiz) * dt * .9;
 }
 function inisYeri(x, y, r) { return inis(x, y, r, araclar); }

@@ -93,3 +93,15 @@ for (const tur of ['araba', 'bisiklet']) {
   for (let i = 0; i < 90; i++) b = kusSur(k, b, null, 0, 1 / 30, tur); assert.equal(k.hiz, 0);
 }
 console.log('Sürüş başarılı');
+
+// Vites: sırayla büyür, devir sınırda kalır, sabit hızda vites gidip gelmez, durunca boşa döner.
+const { sanziman, SANZIMAN, ROLANTI, KIRMIZI } = await import('../docs/surus.js');
+for (const tip of Object.keys(SANZIMAN)) for (const kus of [false, true]) {
+  const d = { hiz: 0, dir: 0, vites: 0, devir: ROLANTI, vt: 0 }, gecis = []; let aci = 0, t = 0;
+  const kare = gaz => { const v = d.vites; if (kus) aci = kusSur(d, aci, gaz > 0 ? 0 : null, gaz, 1 / 60, 'araba'); else aci = gozSur(d, aci, gaz, 0, 1 / 60, 'araba'); sanziman(d, tip, Math.max(0, gaz), 1 / 60); t += 1 / 60; assert.ok(d.devir >= ROLANTI - 1 && d.devir <= KIRMIZI + 1); if (d.vites !== v) gecis.push([+t.toFixed(1), d.vites]); };
+  for (let i = 0; i < 720; i++) kare(1); const ust = gecis.map(g => g[1]); assert.deepEqual(ust, ust.map((_, i) => i + 1), tip + ' ' + JSON.stringify(gecis)); assert.ok(ust.length >= 3);
+  const n = gecis.length; for (let i = 0; i < 300; i++) kare(1); assert.equal(gecis.length, n, 'sabit hızda vites oynamaz');
+  if (!kus) console.log(tip, gecis.map(g => g.join('sn→')).join(' '), 'hız', d.hiz.toFixed(1));
+  for (let i = 0; i < 900; i++) kare(0); assert.ok(d.hiz === 0 && d.vites === 0 && d.devir < ROLANTI + 20);
+  if (!kus) { for (let i = 0; i < 60; i++) kare(-1); assert.equal(d.vites, -1); }
+}

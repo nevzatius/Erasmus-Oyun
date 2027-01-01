@@ -73,7 +73,7 @@ export function gozKur(o) {
   let sonBolgeX = 1e9, sonBolgeY = 1e9;
   // Ölçüler (m): göz yerden 1,70; odaların içi ve eşyası iri olduğundan orada göz de yüksek
   const GOZ = 1.70, ODA_GOZ = 2.92, BISIKLET_GOZ = 1.68, SURUS_EGIM = -.09;
-  let ic = null, sonArac = null, sonAci = 0, sonBakis = 0, gecis = null, salin = 0, sonHiz = 0, ivme = 0;
+  let ic = null, sonArac = null, sonAci = 0, sonBakis = 0, gecis = null, salin = 0, sonHiz = 0, ivme = 0, sarsinti = 0;
   const _v = new THREE.Vector3(), sar = a => Math.atan2(Math.sin(a), Math.cos(a));
   // Arabanın içini gösterir ya da saklar; gerçek gövdeden yalnızca kaput kalır
   function iciAyarla(arac) {
@@ -265,10 +265,11 @@ export function gozKur(o) {
         let f = sar(yaw - ben.aci - Math.PI); const sinirli = THREE.MathUtils.clamp(f, -2.5, 2.5); yaw += sinirli - f; f = sinirli;
         if (hiz > 2 && performance.now() - sonBakis > 1400) { const k = Math.min(1, dt * 2.6); yaw -= f * k; pitch += (SURUS_EGIM - pitch) * k; }
         ivme += (THREE.MathUtils.clamp((ben.hiz - sonHiz) / Math.max(dt, .004), -14, 9) - ivme) * Math.min(1, dt * 6); sonHiz = ben.hiz;
-        const sx = Math.sin(ben.aci), cx = Math.cos(ben.aci), sars = Math.sin(performance.now() * .031) * Math.min(1, hiz / 14) * .004;
+        const sx = Math.sin(ben.aci), cx = Math.cos(ben.aci), sn = performance.now() / 1000; if (ben.carpma > 1.5) sarsinti = Math.min(1, ben.carpma / 9); sarsinti *= Math.exp(-dt * 7);
+        const titre = araba ? Math.sin(sn * ben.devir * .105) * .0011 * Math.max(0, 1 - hiz / 3) : 0, sars = Math.sin(sn * 31) * Math.min(1, hiz / 14) * .004 + titre + Math.sin(sn * 62) * sarsinti * .05;   // rölantide gövde hafifçe titrer
         if (araba) {
           const g = arabaIci(arac.tip).goz; _v.set(ben.x + g.x * cx + g.z * sx, yer + g.y + sars, -ben.y - g.x * sx + g.z * cx);
-          roll = ben.dir * Math.min(1, hiz / 12) * .018; egim = ivme * .0016;
+          roll = ben.dir * Math.min(1, hiz / 12) * .018; egim = ivme * .0024 + Math.sin(sn * 47) * sarsinti * .02;
         } else { _v.set(ben.x - sx * .1, yer + BISIKLET_GOZ + sars, -ben.y - cx * .1); roll = -ben.dir * Math.min(1, hiz / 7) * .09; }
       } else {
         const v = Math.hypot(ben.vx, ben.vy); salin += (Math.min(1, v / 5) - salin) * Math.min(1, dt * 8); sonHiz = 0;
@@ -284,7 +285,7 @@ export function gozKur(o) {
 
       if (araba && icte) {
         if (!ic) iciAyarla(arac);
-        ic.g.position.set(ben.x, yer, -ben.y); ic.g.rotation.y = ben.aci; ic.kare(ben.hiz, ben.dir);
+        ic.g.position.set(ben.x, yer, -ben.y); ic.g.rotation.y = ben.aci; ic.kare(ben);
       }
       const bis = icte && !araba; kokpit.bisiklet.visible = bis; if (arac && !araba) arac.g.visible = !bis;
       if (bis) { kokpit.bisiklet.position.set(ben.x, yer, -ben.y); kokpit.bisiklet.rotation.y = ben.aci + Math.PI; kokpit.gidon.rotation.y = -ben.dir * .35; }
