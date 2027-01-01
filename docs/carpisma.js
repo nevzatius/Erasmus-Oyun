@@ -91,7 +91,7 @@ export function carpismaKur(veri) {
   const yakinArabalar = (x, y) => { const L = gezenler().filter(k => Math.abs(k.x - x) < AH && Math.abs(k.y - y) < AH), a = Math.floor(x / AH), b = Math.floor(y / AH); for (let i = a - 1; i <= a + 1; i++) for (let j = b - 1; j <= b + 1; j++) { const h = arabaI.get(ai(i, j)); if (h) L.push(...h); } return L; };
   const arabaSil = k => { const L = arabaI.get(ai(Math.floor(k.x / AH), Math.floor(k.y / AH))), i = L ? L.indexOf(k) : -1; if (i >= 0) L.splice(i, 1); };
   // En yakın araba: [uzaklık, kutu]
-  const yakinAraba = (x, y, sinir) => { let en = null; for (const k of yakinArabalar(x, y)) { const d = kutuya(x, y, k)[0]; if (d < sinir && (!en || d < en[0])) en = [d, k]; } return en; };
+  const yakinAraba = (x, y, sinir) => { let en = null; for (const k of yakinArabalar(x, y)) { if (k.trafik) continue; const d = kutuya(x, y, k)[0]; if (d < sinir && (!en || d < en[0])) en = [d, k]; } return en; };
   // Yerin yüksekliği: yol ve kaldırım çimenden biraz yüksektir
   const zeminY = (x, y) => { let h = .06; for (const s of yolI.get(an(x, y)) || []) { const m = parca(x, y, s[0], s[1])[0]; if (m < s[3]) h = Math.max(h, s[4]); else if (!s[2] && m < s[3] + 2.4) h = Math.max(h, .13); } return h; };
   const arabada = (x, y, r = .35) => yakinArabalar(x, y).some(k => kutuya(x, y, k)[0] < r);

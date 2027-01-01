@@ -8,6 +8,8 @@ import { mat as malz } from './malzeme.js';
 import { arabaYap, arabaBoy, KLASIK, ADLAR, tramDisi, parkKur } from './tasit.js';
 import { tabelaKur, duvar } from './tabela.js';
 import { yayaKur } from './yayalar.js';
+import { trafikAg } from './trafik.js';
+import { trafikSahne } from './trafikgorunum.js';
 import { esyaKur } from './esya.js';
 import { kafeKur } from './kafeler.js';
 import { istasyonKur } from './istasyon.js';
@@ -51,7 +53,8 @@ const adim = (g, f, k = .75) => { const s = Math.sin(f) * k; g.uz[0].rotation.x 
 const { binalar, binada, dolu, kenar, yakinYol, adimAt, kurtar, inis, acik, arabaKoy, arabaSil, yakinAraba, zeminY, arabada, arabaIt, yolAcik } = carpismaKur(o.veri);
 const yerler = new Map(o.dizin.ozel.map(y => [y.ad, y]));
 for (const y of yerler.values()) { y.b = binalar.get(y.bina); const w = duvar(y.b, y.p); y.kapi = w ? yakinYol(w.a[0] + w.dx * w.t + w.nx * 6, w.a[1] + w.dy * w.t + w.ny * 6) : yakinYol(...y.p); }   // kapı, kameranın gördüğü cephede
-tabelaKur(o, binalar, (x, y) => dolu(x, y)); o.park = parkKur(o.veri, o.sahne, { dolu, yolAcik, bosYer: [...yerler.values()].map(y => [...y.kapi, 7]) });
+const yolAgi = trafikAg(o.trafikVeri);
+tabelaKur(o, binalar, (x, y) => dolu(x, y)); o.park = parkKur(o.veri, o.sahne, { dolu, yolAcik: k => yolAcik(k) && !yolAgi.kutuda(k), bosYer: [...yerler.values()].map(y => [...y.kapi, 7]) });
 
 /* ---------- Oyuncu ve durum ---------- */
 let kayit = {}; try { kayit = JSON.parse(localStorage.erasmusOyun || '{}'); } catch { }
@@ -73,9 +76,10 @@ function aracYap(tur, renk, tip) {
 }
 function aracKoy(tur, x, y, renk, aci = 0, tip = tur === 'araba' ? arabaTuru(renk) : '') { const a = { tur, tip, x, y, aci, renk, ad: ADLAR[tip], g: aracYap(tur, renk, tip) }; a.g.position.set(x, zeminY(x, y), -y); a.g.rotation.y = aci; o.sahne.add(a.g); araclar.push(a); return a; }
 // Boş duran binilebilir arabalar da engeldir; gelmekte olan ve oyuncunun sürdüğü değildir
-arabaKoy(o.park.yerler.map(a => a.kutu), () => araclar.filter(a => a.tur === 'araba' && a !== ben.arac && !a.gel).map(a => Object.assign(arabaKutu(a.x, a.y, a.aci, arabaBoy(a.tip)), { arac: a })));
-const bos = (x, y, r) => { for (let i = 0; i < 40; i++) { const a = i * 2.4, d = r + i * .35, q = [x + Math.cos(a) * d, y + Math.sin(a) * d]; if (!dolu(...q) && !arabada(...q, 2.3) && !araclar.some(v => Math.hypot(v.x - q[0], v.y - q[1]) < 4)) return q; } return [x, y]; };
-[...yerler.values()].forEach((y, i) => { const q = bos(...y.kapi, 4); aracKoy('bisiklet', q[0], q[1], [0xe07a2f, 0x2f8f6b, 0x3a6fc4][i % 3], i); if (i % 2 === 0) { const r = bos(...y.kapi, 9); aracKoy('araba', r[0], r[1], KLASIK[(i >> 1) % KLASIK.length][1], i * .8); } });
+arabaKoy(o.park.yerler.map(a => a.kutu), () => [...araclar.filter(a => a.tur === 'araba' && a !== ben.arac && !a.gel).map(a => Object.assign(arabaKutu(a.x, a.y, a.aci, arabaBoy(a.tip)), { arac: a })), ...trafik?.kutular || []]);
+let trafik = null;
+const bos = (x, y, r, yolDisi) => { for (let i = 0; i < 40; i++) { const a = i * 2.4, d = r + i * .35, q = [x + Math.cos(a) * d, y + Math.sin(a) * d]; if (!dolu(...q) && !arabada(...q, 2.3) && !(yolDisi && yolAgi.seritte(...q, 3.8)) && !araclar.some(v => Math.hypot(v.x - q[0], v.y - q[1]) < 4)) return q; } return [x, y]; };
+[...yerler.values()].forEach((y, i) => { const q = bos(...y.kapi, 4, true); aracKoy('bisiklet', q[0], q[1], [0xe07a2f, 0x2f8f6b, 0x3a6fc4][i % 3], i); if (i % 2 === 0) { const r = bos(...y.kapi, 9, true); aracKoy('araba', r[0], r[1], KLASIK[(i >> 1) % KLASIK.length][1], i * .8); } });
 
 /* ---------- Araba çağırma: en yakın boş araba yoldan gelir ---------- */
 function cagirilabilir() { return !ben.oda && !ben.arac && !ben.tram && !araclar.some(a => a.gel); }
@@ -113,12 +117,21 @@ function ilerle(t, m) {
 const uzunRay = [...ray].sort((a, b) => b.L - a.L);
 for (let i = 0; i < Math.min(14, ray.length); i++) {
   const g = [0, 1].map(k => { const v = new THREE.Group(), dis = tramDisi(k); v.add(dis); v.userData.dis = dis; v.scale.setScalar(1.25); o.sahne.add(v); return v; });
-  tramlar.push({ e: uzunRay[i * 3 % uzunRay.length], s: 5, yon: 1, bekle: 0, sonDurak: null, iz: [], g, x: 0, y: 0 });
+  tramlar.push({ e: uzunRay[i * 3 % uzunRay.length], s: 5, yon: 1, bekle: 0, hiz: 0, kal: 0, yonu: [1, 0], sonDurak: null, iz: [], g, x: 0, y: 0 });
+}
+// Yakındaki tramvay kırmızıda ve önü kapalıyken yavaşlayıp durur
+function tramHiz(t, dt) {
+  const [, , a, b] = nokta(t.e, t.s), l = Math.hypot(a, b) || 1; t.yonu = [a / l * t.yon, b / l * t.yon]; let v = 17;
+  if (trafik && oyunda && Math.hypot(t.x - ben.x, t.y - ben.y) < 230) {
+    const onde = m => { const s = t.s + m * t.yon, k = Math.max(0, Math.min(t.e.L, s)), q = nokta(t.e, k), f = Math.abs(s - k); return [q[0] + t.yonu[0] * f, q[1] + t.yonu[1] * f]; };
+    const m = trafik.tramOnu(t, onde, t.hiz * t.hiz / 5 + 8); v = Math.min(v, Math.sqrt(5 * Math.max(0, m - 1)));
+  }
+  if (v < .4) v = 0; t.hiz = v > t.hiz ? Math.min(v, t.hiz + 2.4 * dt) : Math.max(v, t.hiz - 6 * dt); return t.hiz;
 }
 function tramKare(dt) {
   for (const t of tramlar) {
-    if (t.bekle > 0) t.bekle -= dt; else {
-      ilerle(t, 17 * dt); const [x, y] = nokta(t.e, t.s); t.x = x; t.y = y; if (!t.iz.length || Math.hypot(t.iz[0][0] - x, t.iz[0][1] - y) > 1) { t.iz.unshift([x, y]); if (t.iz.length > 40) t.iz.pop(); }
+    if (t.bekle > 0) { t.bekle -= dt; t.hiz = 0; } else {
+      ilerle(t, tramHiz(t, dt) * dt); const [x, y] = nokta(t.e, t.s); t.x = x; t.y = y; if (!t.iz.length || Math.hypot(t.iz[0][0] - x, t.iz[0][1] - y) > 1) { t.iz.unshift([x, y]); if (t.iz.length > 40) t.iz.pop(); }
       const d = duraklar.find(d => Math.hypot(d.p[0] - x, d.p[1] - y) < 9); if (d && d.ad !== t.sonDurak) { t.sonDurak = d.ad; t.bekle = 5; tramici.durakOldu(t, d); }
     }
     const yer = m => t.iz[Math.min(t.iz.length - 1, m)] || [t.x, t.y];
@@ -126,7 +139,8 @@ function tramKare(dt) {
   }
 }
 
-let esya = null; const yayaSistemi = yayaKur({ o, karakterYap, adim, SEC, golge });
+trafik = trafikSahne({ o, ag: yolAgi, ben, araclar, tramlar, zeminY, dolu });
+let esya = null; const yayaSistemi = yayaKur({ o, karakterYap, adim, SEC, golge, trafik });
 
 /* ---------- İç mekânlar ---------- */
 const ODA = new V3(20000, 0, 0); let odaG = null, odaIsik = [];
@@ -454,8 +468,8 @@ function surKare(dt, sx, sy, gz) {
 }
 function inisYeri(x, y, r) { return inis(x, y, r, araclar); }
 o.kare = dt => {
-  o.havaKare?.(dt); tramKare(dt); gelenKare(dt); if (!oyunda) { yayaSistemi.kare(dt, ben, true); o.ciz(); return; } sayac += dt;
-  yayaSistemi.kare(dt, ben, !!ben.oda); esya?.kare(ben);
+  o.havaKare?.(dt); tramKare(dt); gelenKare(dt); if (!oyunda) { trafik.kare(dt, true); yayaSistemi.kare(dt, ben, true); o.ciz(); return; } sayac += dt;
+  trafik.kare(dt, !!ben.oda); yayaSistemi.kare(dt, ben, !!ben.oda); esya?.kare(ben);
   let sx = kol.x + (tus.has('KeyD') || tus.has('ArrowRight')) - (tus.has('KeyA') || tus.has('ArrowLeft')), sy = kol.y + (tus.has('KeyW') || tus.has('ArrowUp')) - (tus.has('KeyS') || tus.has('ArrowDown')); const l = Math.hypot(sx, sy); if (l > 1) { sx /= l; sy /= l; }
   const gz = goz.etkin; if (ben.iniyor) sx = sy = 0;
   const yur = l > .1 && !ben.tram && !ben.iniyor; if (yur) { ben.dans = 0; o.takip = true; }
@@ -575,7 +589,7 @@ function isinlan(y) { if (!oyunda) return; if (ben.oda) cik(); tramici.in(); bir
 for (const b of document.querySelectorAll('#yerler button')) { const y = yerler.get(b.textContent); if (!y) continue; const r = document.createElement('div'), i = Object.assign(document.createElement('button'), { textContent: 'Işınlan', className: 'isin', onclick: () => isinlan(y) }); i.setAttribute('aria-label', y.ad + ': ışınlan'); r.className = 'yer'; b.replaceWith(r); r.append(b, i); }
 $('#haritaBtn').onclick = () => ben.oda ? bildir('Önce dışarı çık') : mod(document.body.classList.contains('haritada')); $('#karakterBtn').onclick = () => { vitrin(); $('#karakter').showModal(); };
 $('#sifirla').onclick = () => { gorev = adimNo = 0; kaydet(); gorevYaz(); bildir('Görevler baştan başladı'); };
-Object.assign(o, { arabaOk, arabaCagir, binada, ben, yerler, araclar, tramlar, yayalar: yayaSistemi.yayalar, zeminY, bin, eylem, dolu, arabada, gir, cik, gorevDurum: () => [gorev, adimNo], isinla(ad) { const y = yerler.get(ad); ben.x = y.kapi[0]; ben.y = y.kapi[1]; o.takip = true; } });
+Object.assign(o, { arabaOk, arabaCagir, binada, ben, yerler, araclar, tramlar, yayalar: yayaSistemi.yayalar, trafik, zeminY, bin, eylem, dolu, arabada, gir, cik, gorevDurum: () => [gorev, adimNo], isinla(ad) { const y = yerler.get(ad); ben.x = y.kapi[0]; ben.y = y.kapi[1]; o.takip = true; } });
 esya = esyaKur({ o, bildir, yakinYol, bos: p => !dolu(...p) && !arabada(...p, 1) }); o.esyalar = esya.esyalar;
 // Üst çubuk uzun bölge adı, oda düğmesi ya da dar ekranla büyür; görev kutusu hep onun altında dursun
 const ustOlc = new ResizeObserver(() => { for (const [k, ad] of [['#ust', '--ustAlt'], ['#gorev', '--gorevAlt']]) { const b = $(k).getBoundingClientRect().bottom; if (b) document.body.style.setProperty(ad, b + 8 + 'px'); } });

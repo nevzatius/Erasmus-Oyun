@@ -64,13 +64,14 @@ export const arabaBoy = t => yarim(govdeOlcu(t));
 export const ADLAR = { maluch: 'Fiat 126p "Maluch"', fiat125: 'Polski Fiat 125p', polonez: 'FSO Polonez', zuk: 'FSC Żuk' };
 const model = t => kalip[t] ??= { ...topla(t === 'yeni' ? yeniAraba(0xffffff) : t === 'suv' ? yeniAraba(0xffffff, 1) : polonyaArabasi(t, 0xffffff)) }, uzak = {}, uzakG = t => uzak[t] ??= uzakYap(t === 'yeni' ? YENI : t === 'suv' ? YUKSEK_ARABA : MODEL[t]);
 const renkler = t => RENKLER[t] || YENI_RENK;
+export const arabaRenk = (t, i) => renkler(t)[i % renkler(t).length];
 
 /* ---------- oyuncunun binebildiği araba ---------- */
 const surulen = [], bir = new THREE.Matrix4();
 export function arabaYap(tur, renk) {
   const g = new THREE.Group(), tek = (geo, m) => { const k = new THREE.InstancedMesh(geo, m, 1); k.setMatrixAt(0, bir); k.setColorAt(0, new THREE.Color(renk)); k.castShadow = k.receiveShadow = true; k.computeBoundingSphere(); g.add(k); return k; };
   const u = tek(uzakG(tur), parkM); let y = null; g.scale.setScalar(OLCEK);
-  let surer = false; const a = { g, yakin(v) { if (v && !y) { const k = model(tur); y = [tek(k.g, parkM)]; if (k.plaka) { const p = new THREE.Mesh(...k.plaka); g.add(p); y.push(p); } } if (y) for (const k of y) k.visible = v; u.visible = !v; }, sur(v) { surer = v; if (y) y[0].material = v ? surusM : parkM; },
+  let surer = false; const a = { g, yakin(v) { if (v && !y) { const k = model(tur); y = [tek(k.g, parkM)]; if (k.plaka) { const p = new THREE.Mesh(...k.plaka); g.add(p); y.push(p); } } if (y) for (const k of y) k.visible = v; u.visible = !v; }, sur(v) { surer = v; u.material = v ? surusM : parkM; if (y) y[0].material = v ? surusM : parkM; },
     icten(kes) { if (!y) return; const v = kes !== null; if (v) kesZ.value.set(...kes); y[0].material = v ? icM : surer ? surusM : parkM; if (y[1]) y[1].visible = !v; },
     sok() { surulen.splice(surulen.indexOf(a), 1); g.parent?.remove(g); u.dispose(); y?.[0].dispose(); } }; surulen.push(a); g.userData.tasit = a; return g;
 }
@@ -100,7 +101,7 @@ export function parkYerleri(veri, { dolu, yolAcik, bosYer = [], seyrek = HAFIF }
   const yollar = [], gordu = new Set(); for (const z of veri) { for (const y of z.yollar) { const k = y.p[0].join() + y.p.at(-1).join(); if (gordu.has(k) || /footway|path|cycleway|steps/.test(y.tur)) continue; gordu.add(k); yollar.push(y); } for (const t of z.tramvay) boyunca(t, 3, (x, y) => koy(x, y, 3.3)); for (const g of z.gecit || []) koy((g[0] + g[2]) / 2, (g[1] + g[3]) / 2, 8.5); }
   const ad = new Map(); yollar.forEach((y, i) => { y.kim = y.ad ? ad.get(y.ad) ?? (ad.set(y.ad, i), i) : i + .5; const w = yolGen(y) / 2; boyunca(y.p, 2.5, (x, q) => koy(x, q, w + 2.2, y.kim)); });
   const L = [], ekle = (x, y, aci, sokak) => { const r = rnd(), t = r < .15 ? 0 : r < .24 ? 1 : r < .33 ? 2 : r < .37 ? 3 : r < .75 ? 4 : 5, ri = rnd() * 64 | 0, kutu = arabaKutu(x, y, aci, arabaBoy(TUR[t])); if (!yolAcik(kutu) || bosYer.some(b => (b[0] - x) ** 2 + (b[1] - y) ** 2 < b[2] ** 2)) return; L.push(Object.assign([x, y, aci, t, ri, sokak ? .24 : .1], { kutu })); kutu.yer = L.at(-1); koy(x, y, sokak ? 5.4 : 2.4); }, kosede = (x, y, tx, ty) => dolu(x + tx * 2, y + ty * 2) || dolu(x - tx * 2, y - ty * 2) || dolu(x, y);
-  for (const y of yollar) { const k = yolTur(y), w = yolGen(y); if (!/residential|tertiary|unclassified|living_street/.test(k) || w < 5.4) continue; const uc = y.p[0], son = y.p.at(-1), tek = Math.floor(y.kim) & 1; boyunca(y.p, 6.4, (x, q, tx, ty) => { if (rnd() < (seyrek ? .6 : .34) || Math.hypot(x - uc[0], q - uc[1]) < 11 || Math.hypot(x - son[0], q - son[1]) < 11) return; const yan = (w < 7.5 ? tek : rnd() < .5) ? 1 : -1, d = Math.max(w / 2 - .95, 2.55), px = x - ty * d * yan, py = q + tx * d * yan; if (engelli(px, py, y.kim) || kosede(px, py, tx, ty)) return; ekle(px, py, Math.atan2(tx, -ty) + (yan > 0 ? Math.PI : 0), 1); }); }
+  for (const y of yollar) { const k = yolTur(y), w = yolGen(y); if (!/residential|tertiary|unclassified|living_street/.test(k) || w < 5.4) continue; const uc = y.p[0], son = y.p.at(-1), tek = Math.floor(y.kim) & 1; boyunca(y.p, 6.4, (x, q, tx, ty) => { if (rnd() < (seyrek ? .6 : .34) || Math.hypot(x - uc[0], q - uc[1]) < 11 || Math.hypot(x - son[0], q - son[1]) < 11) return; const yan = (w < 7.5 ? tek : rnd() < .5) ? 1 : -1, d = Math.max(w / 2 + .35, 2.55), px = x - ty * d * yan, py = q + tx * d * yan; if (engelli(px, py, y.kim) || kosede(px, py, tx, ty)) return; ekle(px, py, Math.atan2(tx, -ty) + (yan > 0 ? Math.PI : 0), 1); }); }
   const ic = (x, y, p) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > y) !== (p[j][1] > y) && x < (p[j][0] - p[i][0]) * (y - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) c = !c; return c; };
   const lot = new Set(); for (const z of veri) for (const p of z.otopark) {   // en uzun kenara paralel sıralar
     const k = p[0].join() + p.length; if (lot.has(k)) continue; lot.add(k); let en = 0, tx = 1, ty = 0, a0 = p[0]; p.forEach((a, i) => { const b = p[(i + 1) % p.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l > en) { en = l; tx = (b[0] - a[0]) / l; ty = (b[1] - a[1]) / l; a0 = a; } }); if (en < 9) continue;
@@ -126,7 +127,7 @@ export function parkKur(veri, sahne, kural) {
     },
     guncelle(x, y) {
       if ((x - px) ** 2 + (y - py) ** 2 < 36) return false; px = x; py = y;
-      for (const a of surulen) { const p = a.g.position; a.yakin((p.x - x) ** 2 + (p.z + y) ** 2 < (HAFIF ? 14 : 45) ** 2); }
+      for (const a of surulen) { if (a.kendi) continue; const p = a.g.position; a.yakin((p.x - x) ** 2 + (p.z + y) ** 2 < (HAFIF ? 14 : 45) ** 2); }
       if (!R) { for (const k of uzaklar) { const c = k.boundingSphere.center; k.visible = !document.body.classList.contains('gozde') || (c.x - x) ** 2 + (c.z + y) ** 2 < 420 ** 2; } return true; } for (const a of acik) { a[6].setMatrixAt(a[7], mtr(a, o1)); a[6].instanceMatrix.needsUpdate = true; } acik = []; const n = TUR.map(() => 0);
       for (const a of L) if ((a[0] - x) ** 2 + (a[1] - y) ** 2 < R * R && n[a[3]] < N) { const t = a[3], M = yk[t] ??= (k => [[k.g, parkM], k.plaka].filter(Boolean).map(([g, m], i) => { const b = new THREE.InstancedMesh(g, m, N); b.frustumCulled = false; b.castShadow = !i; b.receiveShadow = true; b.setColorAt(0, c.setHex(0xffffff)); sahne.add(b); return b; }))(model(TUR[t])); for (const [i, b] of M.entries()) { b.setMatrixAt(n[t], mtr(a, o1)); b.setColorAt(n[t], i ? c.setHex(0xffffff) : renk(a)); } n[t]++; a[6].setMatrixAt(a[7], mtr(a, o0)); a[6].instanceMatrix.needsUpdate = true; acik.push(a); }
       yk.forEach((M, t) => M?.forEach(b => { b.count = n[t]; b.instanceMatrix.needsUpdate = b.instanceColor.needsUpdate = true; })); return true;

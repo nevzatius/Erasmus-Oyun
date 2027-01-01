@@ -742,6 +742,8 @@ o.ses = {
   kasaBip,
   biletBip,
   bisikletZili,
+  // Yolu kapatılan arabanın kornası, uzaklığa göre kısılır
+  korna(tip, uzak) { if (!aktifMi()) return; const g = ctx.createGain(); g.gain.value = .5 * Math.max(0, 1 - uzak / 40); g.connect(ana); kornaSesi(ctx, g, ctx.currentTime, tip); setTimeout(() => g.disconnect(), 2000); },
   introDur, introRay, introFren, introSinyal, introAdim, introAkor,
   sahneBasla(sure = 18) { if (ctx) sahneBitis = ctx.currentTime + sure; },
   get acik() { return acik; },

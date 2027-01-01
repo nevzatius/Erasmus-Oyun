@@ -316,6 +316,170 @@ for k, e in ham.items():
         if d < 25: mural.append(dict(ad=t.get('name', ''), sanatci=t.get('artist_name', ''), p=q, bina=o['id']))
 (KOK/'docs/harita/muraller.json').write_text(json.dumps(mural, ensure_ascii=False, separators=(',', ':')), 'utf-8')
 print('mural', len(mural), [(m['ad'], m['sanatci']) for m in mural][:14])
+# ---- trafik: araba yolu ağı, gerçek ışıklı kavşaklar ve yaya geçitleri (docs/harita/trafik.json)
+def trafik():
+    SINIF = dict(primary=4, secondary=3, tertiary=2, unclassified=1, residential=1)
+    KAPALI = ('no', 'private')
+    seg = []; GEC = []
+    for k, e in ham.items():
+        t = e.get('tags', {}); hw = (t.get('highway') or '').replace('_link', '')
+        if k[0] != 'w': continue
+        G = [xy(g['lat'], g['lon']) for g in e.get('geometry', []) if g]; H = [(g['lat'], g['lon']) for g in e.get('geometry', []) if g]
+        if t.get('highway') == 'footway' and t.get('footway') == 'crossing' and t.get('crossing') not in ('unmarked', 'no') and t.get('crossing:markings') != 'no' and t.get('tunnel') != 'yes':
+            GEC.append((H, t.get('crossing') == 'traffic_signals' or t.get('crossing:signals') == 'yes')); continue
+        if hw not in SINIF or t.get('area') == 'yes' or t.get('tunnel') == 'yes': continue
+        izin = t.get('motor_vehicle') or t.get('vehicle') or t.get('access')
+        donel = t.get('junction') in ('roundabout', 'circular'); tek = t.get('oneway') in ('yes', '-1') or donel
+        if t.get('oneway') == '-1': H = H[::-1]
+        w = genislik(t['highway'], t) or 6; n = int(sayi(t.get('lanes')) or (1 if tek else 2)); n = max(n, 1 if tek else 2)
+        ileri = n if tek else max(1, min(n-1, int(sayi(t.get('lanes:forward')) or n//2)))
+        geri = 0 if tek else max(1, min(n-ileri, int(sayi(t.get('lanes:backward')) or n//2)))
+        oz = (w, n, ileri, geri, 9 if donel else SINIF[hw], 0 if izin in KAPALI else 1)
+        par = []
+        for q in H:
+            if yol_alani(*q): par.append(q)
+            else:
+                if len(par) > 1: seg.append((par, oz))
+                par = []
+        if len(par) > 1: seg.append((par, oz))
+    der = Counter(); ozel_uc = collections.defaultdict(set)
+    for P, oz in seg:
+        for a, b in zip(P, P[1:]): der[a] += 1; der[b] += 1; ozel_uc[a].add(oz); ozel_uc[b].add(oz)
+    # kavşaklarda böl, aynı özellikteki ardışık parçaları birleştir
+    par = []
+    for P, oz in seg:
+        q = [P[0]]
+        for p in P[1:]:
+            q.append(p)
+            if der[p] != 2 and p is not P[-1]: par.append((q, oz)); q = [p]
+        par.append((q, oz))
+    bas = collections.defaultdict(list)
+    for q in par: bas[q[0][0]].append(q)
+    uclar = Counter(x for q, _ in par for x in (q[0], q[-1])); bitti = set(); kenar = []
+    birles = lambda q: der[q] == 2 and len(ozel_uc[q]) == 1 and len(bas[q]) == 1 and uclar[q] == 2
+    sira = [x for x in par if not birles(x[0][0])] + par
+    for q, oz in sira:
+        if id(q) in bitti: continue
+        bitti.add(id(q)); P = list(q)
+        while birles(P[-1]) and id(bas[P[-1]][0][0]) not in bitti:
+            r = bas[P[-1]][0][0]; bitti.add(id(r)); P += r[1:]
+        kenar.append((P, oz))
+    dugum = {}; dno = lambda q: dugum.setdefault(q, len(dugum))
+    K = []; uzeri = collections.defaultdict(list)
+    for P, oz in kenar:
+        X = [xy(*p) for p in P]; u = [0]
+        for a, b in zip(X, X[1:]): u.append(u[-1]+math.dist(a, b))
+        if u[-1] < .5: continue
+        i = len(K); K.append(dict(a=dno(P[0]), b=dno(P[-1]), X=X, oz=oz, L=u[-1]))
+        for j, q in enumerate(P):
+            a, b = X[max(0, j-1)], X[min(len(X)-1, j+1)]; uzeri[q].append((i, u[j], math.atan2(b[1]-a[1], b[0]-a[0])))
+    yer = {v: xy(*q) for q, v in dugum.items()}; kol = collections.defaultdict(list)
+    for i, k in enumerate(K): kol[k['a']].append(i); kol[k['b']].append(i)
+    kavsak = {d for d, L in kol.items() if len(L) > 2}
+    # ışıklı geçitlerin yolu kestiği noktalar, yakın kavşakla kümelenir
+    nokta = []
+    for g, (H, isik) in enumerate(GEC):
+        for q in dict.fromkeys(H):
+            for i, s, aci in uzeri.get(q, ()):
+                if (g, i) not in [(n[0], n[1]) for n in nokta[-4:]]: nokta.append((g, i, s, aci, isik, xy(*q)))
+    ata = {}
+    def kok(a):
+        ata.setdefault(a, a)
+        while ata[a] != a: a = ata[a]
+        return a
+    bagla = lambda a, b: ata.__setitem__(kok(a), kok(b))
+    isikli = [n for n in range(len(nokta)) if nokta[n][4]]; degen = set()
+    for n in isikli:
+        g, i, s, *_ = nokta[n]; k = K[i]; uc = []
+        for d, m in ((k['a'], s), (k['b'], k['L']-s)):
+            if d in kavsak and m <= 35: uc.append((m, d))
+        if uc: m, d = min(uc); bagla(('n', n), ('d', d)); degen.add(d)
+        else: kok(('n', n))
+    for k in K:
+        if k['L'] <= 32 and k['a'] in degen and k['b'] in degen: bagla(('d', k['a']), ('d', k['b']))
+    for a in isikli:
+        for b in isikli:
+            if a < b and math.dist(nokta[a][5], nokta[b][5]) < 16: bagla(('n', a), ('n', b))
+    kume = {}
+    for n in isikli: kume.setdefault(kok(('n', n)), ([], []))[0].append(n)
+    for d in degen: kume[kok(('d', d))][1].append(d)
+    fark = lambda a, b: abs((a-b+math.pi/2) % math.pi - math.pi/2)
+    isiklar = []; geciti = {}; dur = [[None, None] for _ in K]
+    for no, (N, D) in enumerate(kume.values()):
+        D = set(D); ana = max(N, key=lambda n: (K[nokta[n][1]]['oz'][4], K[nokta[n][1]]['oz'][0])); eksen = nokta[ana][3]
+        grup = lambda a: 0 if fark(a, eksen) < math.pi/4 else 1
+        for n in N: geciti[n] = (no, grup(nokta[n][3]))
+        merkez = [sum(nokta[n][5][j] for n in N)/len(N) for j in (0, 1)]
+        gir = []
+        for d in D:
+            for i in kol[d]:
+                k = K[i]
+                for y, (a, b) in enumerate(((k['a'], k['b']), (k['b'], k['a']))):
+                    if b != d or a in D or (y and not k['oz'][3]): continue
+                    ks = [nokta[n][2] if not y else k['L']-nokta[n][2] for n in N if nokta[n][1] == i]
+                    ks = [s for s in ks if k['L']-s <= 45]
+                    X = k['X'] if not y else k['X'][::-1]; q = X[-1]; r = next((p for p in X[::-1] if math.dist(p, q) > 8), X[0])
+                    gir.append((i, y, (min(ks)-3) if ks else k['L']-max(6, 0), grup(math.atan2(q[1]-r[1], q[0]-r[0]))))
+        if not D:
+            for n in N:
+                _, i, s, a, *_ = nokta[n]; k = K[i]; gir.append((i, 0, s-3, 0)); k['oz'][3] and gir.append((i, 1, k['L']-s-3, 0))
+        for i, y, s, gr in gir:
+            if s > 4 and (dur[i][y] is None or s < dur[i][y][0]): dur[i][y] = [round(s, 1), no, gr]
+        isiklar.append([round(merkez[0], 1), round(merkez[1], 1), round(eksen, 2), 1 if D else 0, round(max([math.dist(merkez, nokta[n][5]) for n in N]), 1)])
+    # köprü ve alt geçitler oyunda düz: kavşaksız kesişen iki yoldan önemsizi trafiğe kapanır
+    yon2 = lambda p, q, r: (q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0])
+    kesis = lambda p, q, r, s: yon2(p, q, r)*yon2(p, q, s) < 0 and yon2(r, s, p)*yon2(r, s, q) < 0
+    for i, k in enumerate(K):
+        for m in K[:i]:
+            if k['oz'][5] and m['oz'][5] and not {k['a'], k['b']} & {m['a'], m['b']} and any(kesis(p, q, r, t) for p, q in zip(k['X'], k['X'][1:]) for r, t in zip(m['X'], m['X'][1:])):
+                z = min(k, m, key=lambda x: (x['oz'][4], x['L'])); z['oz'] = (*z['oz'][:5], 0); print('kavşaksız kesişme', k['X'][0], m['X'][0])
+    # yalnız birbirine ulaşılabilen yönler: araba hiç çıkmaza girmez
+    yon = [(i, y) for i, k in enumerate(K) for y in (0, 1) if (k['oz'][3] or not y) and k['oz'][5]]
+    cik = collections.defaultdict(list)
+    def uc(i, y, son):
+        X = K[i]['X'] if not y else K[i]['X'][::-1]
+        if son: X = X[::-1]
+        r = next((p for p in X if math.dist(p, X[0]) > 6), X[-1]); a = math.atan2(r[1]-X[0][1], r[0]-X[0][0]); return a+math.pi if son else a
+    for i, y in yon: cik[K[i]['b' if y else 'a']].append((i, y))
+    ileri, geri = {}, collections.defaultdict(list)
+    for i, y in yon:
+        a = uc(i, y, 1); ileri[i, y] = [q for q in cik[K[i]['a' if y else 'b']] if q[0] != i and abs((uc(*q, 0)-a+math.pi) % (2*math.pi)-math.pi) < 2.45]
+        for q in ileri[i, y]: geri[q].append((i, y))
+    def ulas(A, b):
+        g = {b}; S = [b]
+        while S:
+            for q in A[S.pop()]:
+                if q not in g: g.add(q); S.append(q)
+        return g
+    en = set()
+    for b in sorted(yon, key=lambda q: -K[q[0]]['oz'][4]*K[q[0]]['L'])[:20]:
+        if b not in en: c = ulas(ileri, b) & ulas(geri, b); en = max(en, c, key=len)
+    yollar = []
+    for i, k in enumerate(K):
+        P = sade(k['X'], .15); w, n, f, g, sin, _ = k['oz']; uz = sum(math.dist(*c) for c in zip(P, P[1:]))/k['L']
+        yollar.append(dict(p=P, a=k['a'], b=k['b'], w=w, n=n, f=f, g=g, s=sin, t=int((i, 0) in en)+2*int((i, 1) in en)))
+        for j, ad in enumerate(('d0', 'd1')):
+            if dur[i][j]: yollar[-1][ad] = [round(dur[i][j][0]*uz, 1), *dur[i][j][1:]]
+    gecitler = []; bag = collections.defaultdict(list)
+    for n, q in enumerate(nokta): bag[q[0]].append(n)
+    for g, (H, isik) in enumerate(GEC):
+        if g not in bag: continue
+        X = [xy(*p) for p in H]; u = [0]
+        for a, b in zip(X, X[1:]): u.append(u[-1]+math.dist(a, b))
+        if u[-1] < 2: continue
+        ara = []
+        for n in bag[g]:
+            _, i, s, aci, _, q = nokta[n]; j = min(range(len(X)), key=lambda j: math.dist(X[j], q)); a, b = X[max(0, j-1)], X[min(len(X)-1, j+1)]
+            dik = max(.6, abs(math.sin(math.atan2(b[1]-a[1], b[0]-a[0])-aci))); y = K[i]['oz'][0]/2/dik; no = geciti.get(n, (-1, 0))
+            ara.append([round(max(0, u[j]-y), 1), round(min(u[-1], u[j]+y), 1), *no])
+        ara.sort(); bir = [ara[0]]
+        for r in ara[1:]:
+            if r[0] < bir[-1][1]+1.6: bir[-1][1] = max(bir[-1][1], r[1])
+            else: bir.append(r)
+        gecitler.append(dict(p=X, r=bir))
+    (KOK/'docs/harita/trafik.json').write_text(json.dumps(dict(yollar=yollar, gecitler=gecitler, isiklar=isiklar), ensure_ascii=False, separators=(',', ':')), 'utf-8')
+    print('trafik: yol', len(yollar), 'dolaşılan yön', len(en), '/', len(yon), 'geçit', len(gecitler), 'ışıklı yer', len(isiklar), 'kavşak', sum(i[3] for i in isiklar), 'dur çizgisi', sum(d is not None for k in dur for d in k))
+trafik()
 dizin = []
 for k, ad, _ in BOLGELER:
     z = cikti[k]; f = KOK/f'docs/harita/{k}.json'

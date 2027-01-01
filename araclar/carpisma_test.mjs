@@ -1,8 +1,10 @@
-// Node 24: node araclar/carpisma_test.mjs
+// Node 24: node araclar/carpisma_test.mjs   Hızlı: bölümler ayrı ayrı aynı anda çalışır: ... carpisma_test.mjs mekan | park | parkSik | diger
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import { carpismaKur } from '../docs/carpisma.js';
+import { trafikAg } from '../docs/trafik.js';
+const BOLUM = process.argv[2], calis = ad => !BOLUM || BOLUM === ad;
 
 // Tarayıcıdaki importmap ile aynı Three.js dosyasını kullan.
 const three = new URL('../docs/lib/three.module.js', import.meta.url).href;
@@ -23,7 +25,7 @@ function inisDene([x, y], r) {
 }
 
 // Her mekânda 10 dakika, sabit tohumla tekrarlanabilir.
-for (const yer of dizin.ozel) {
+if (calis('mekan')) for (const yer of dizin.ozel) {
   const w = duvar(binalar.get(yer.bina), yer.p);
   const kapi = w ? yakinYol(w.a[0] + w.dx * w.t + w.nx * 6, w.a[1] + w.dy * w.t + w.ny * 6) : yakinYol(...yer.p);
   assert.ok(!dolu(...kapi), yer.ad);
@@ -42,8 +44,8 @@ for (const yer of dizin.ozel) {
   }
 }
 const duraklar = veri.flatMap(z => z.mekanlar.filter(m => m.tur === 'durak'));
-for (const d of duraklar) inisDene(d.p, 5);
-console.log(dizin.ozel.length, 'mekân,', duraklar.length, 'durak başarılı');
+if (calis('mekan')) for (const d of duraklar) inisDene(d.p, 5);
+if (calis('mekan')) console.log(dizin.ozel.length, 'mekân,', duraklar.length, 'durak başarılı');
 
 const alan = carpismaKur([{ binalar: [{ p: [[0, 0], [20, 20], [0, 20]] }],
   yollar: [{ tur: 'residential', p: [[-10, 10], [30, 10]] }] }]);
@@ -64,8 +66,9 @@ console.log('Duvar, geçit ve otomatik kurtarma başarılı');
 
 // Park hâlindeki arabalar: yolu kapatmaz, içine girilmez, yanında sıkışılmaz.
 const { parkYerleri } = await import('../docs/tasit.js');
-for (const seyrek of [true, false]) {
-  const c = carpismaKur(veri), L = parkYerleri(veri, { ...c, seyrek }); c.arabaKoy(L.map(a => a.kutu));
+const ag = trafikAg(oku('trafik'));
+for (const seyrek of [true, false].filter(s => calis(s ? 'park' : 'parkSik'))) {
+  const c = carpismaKur(veri), L = parkYerleri(veri, { ...c, seyrek, yolAcik: k => c.yolAcik(k) && !ag.kutuda(k) }); c.arabaKoy(L.map(a => a.kutu));
   assert.ok(L.length > 3000); assert.ok(L.every(a => c.yolAcik(a.kutu)));
   let takilan = 0, deneme = 0; const SINIR = { yaya: [9, .6], bisiklet: [17, .8], araba: [32, 1.2] };
   for (let n = 0; n < 1500; n++) {
@@ -83,7 +86,7 @@ function inisDene2(c, b) { const q = c.inis(b.x, b.y, 2.4, []); assert.ok(!c.dol
 
 // Sürüş: hız sınırı, geri vites, direksiyon yönü; dururken araç dönmez.
 const { gozSur, kusSur, ARAC } = await import('../docs/surus.js');
-for (const tur of ['araba', 'bisiklet']) {
+if (calis('diger')) for (const tur of ['araba', 'bisiklet']) {
   const d = { hiz: 0, dir: 0 }; let aci = 0;
   for (let i = 0; i < 30; i++) aci = gozSur(d, aci, 0, 1, 1 / 30, tur); assert.equal(aci, 0);
   d.dir = 0; for (let i = 0; i < 300; i++) aci = gozSur(d, aci, 1, 0, 1 / 30, tur); assert.ok(d.hiz > ARAC[tur].gozMax * .8 && d.hiz <= ARAC[tur].gozMax && Math.abs(aci) < 1e-9);
@@ -96,7 +99,7 @@ console.log('Sürüş başarılı');
 
 // Vites: sırayla büyür, devir sınırda kalır, sabit hızda vites gidip gelmez, durunca boşa döner.
 const { sanziman, SANZIMAN, ROLANTI, KIRMIZI } = await import('../docs/surus.js');
-for (const tip of Object.keys(SANZIMAN)) for (const kus of [false, true]) {
+if (calis('diger')) for (const tip of Object.keys(SANZIMAN)) for (const kus of [false, true]) {
   const d = { hiz: 0, dir: 0, vites: 0, devir: ROLANTI, vt: 0 }, gecis = []; let aci = 0, t = 0;
   const kare = gaz => { const v = d.vites; if (kus) aci = kusSur(d, aci, gaz > 0 ? 0 : null, gaz, 1 / 60, 'araba'); else aci = gozSur(d, aci, gaz, 0, 1 / 60, 'araba'); sanziman(d, tip, Math.max(0, gaz), 1 / 60); t += 1 / 60; assert.ok(d.devir >= ROLANTI - 1 && d.devir <= KIRMIZI + 1); if (d.vites !== v) gecis.push([+t.toFixed(1), d.vites]); };
   for (let i = 0; i < 720; i++) kare(1); const ust = gecis.map(g => g[1]); assert.deepEqual(ust, ust.map((_, i) => i + 1), tip + ' ' + JSON.stringify(gecis)); assert.ok(ust.length >= 3);

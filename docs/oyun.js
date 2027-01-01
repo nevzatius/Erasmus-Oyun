@@ -282,5 +282,5 @@ for (const t in TUR) { $('#yerler').append(Object.assign(document.createElement(
 bolgeyeGit(dizin.bolgeler[0]); hedef.copy(git); olcek = gitOlcek; let n = 0;
 await Promise.all(dizin.bolgeler.map(async b => { bolgeKur({ id: b.id, ...await al(b.id + '.json') }, b.kutu); sokaklar.sort((a, b) => b.L - a.L); $('#durum').textContent = ++n < dizin.bolgeler.length ? `Yükleniyor ${n}/${dizin.bolgeler.length}` : `${dizin.bolgeler.reduce((t, b) => t + b.bina, 0).toLocaleString('tr')} gerçek bina`; _baslikKirli = true; }));
 maskeKur(veri, lambalar.noktalar); mobilyaKur(veri, sahne); oyun.dizin = dizin; kirli = true;
-simgelerKur(oyun); kiliseKur(oyun); basecampKur(oyun); mimariKur(oyun);
+oyun.trafikVeri = await al('trafik.json'); simgelerKur(oyun); kiliseKur(oyun); basecampKur(oyun); mimariKur(oyun);
 await import('./oyuncu.js'); import('./hava.js'); import('./ses.js');

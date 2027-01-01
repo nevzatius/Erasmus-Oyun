@@ -25,6 +25,9 @@ Yerelde çalıştırmak için `baslat.bat` (Python gerekir). Harita verisi `arac
 **1 Ocak 2027**
 
 Yeni
+- **Şehir trafiği:** sakin yoğunlukta arabalar kendi şeridinde gider, ışıkta ve yayada durur, yol verir. Yolun ortasında durursan önünde bekler, sonra korna çalar.
+- **Trafik lambaları:** gerçekte ışıklı olan 87 kavşakta ve 26 yaya geçidinde. Odadaki herkes aynı ışığı görür; arabalar ve yayalar herkesin kendi ekranında ayrıdır.
+- **Yayalar karşıya geçiyor:** ışıkta yeşili, ışıksız geçitte yolun boşalmasını bekler. Tramvay da kırmızıda ve önü kapalıyken durur.
 - **Daha gerçekçi çevre:** gökyüzü ve bulutlar, yumuşak gölgeler, yapraklı ağaçlar, arnavut kaldırımı, çatlak asfalt, derinliği olan pencereler, kornişler ve bacalar. Gece lambaları yeri aydınlatır, yağmurda ıslak zemin parlar.
 - **Polonya arabaları:** Fiat 126p "Maluch", Polski Fiat 125p, FSO Polonez ve FSC Żuk. Binilebilir; sokak kenarlarında ve otoparklarda da durur.
 - Park hâlindeki arabalar gerçek engeldir: yandan değince boyunca kayılır, karşıdan gelince durulur. Dar sokaklarda tek tarafa park edilir, yol açık kalır.
