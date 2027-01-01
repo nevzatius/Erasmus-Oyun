@@ -1,6 +1,7 @@
 // Dworzec Łódź Fabryczna (r6791118): mevcut 3 parça üstüne modern kavisli çelik kaburgalı cam çatı,
 // cam cephe, giriş saçakları ve "ŁÓDŹ FABRYCZNA" yazıları. Malzeme başına tek mesh (4 mesh, <15 bin üçgen).
 import * as THREE from 'three';
+import { mat as malz } from './malzeme.js';
 import { birlestir } from './simgeler.js';
 
 function alan(p) {
@@ -327,20 +328,20 @@ export function istasyonKur(o) {
   const camDoku = camDokuYap();
   const tabelaDoku = tabelaDokuYap();
 
-  const celikMat = new THREE.MeshLambertMaterial({ color: 0x343e4c });
-  const camMat = new THREE.MeshLambertMaterial({
+  const celikMat = malz({ color: 0x343e4c });
+  const camMat = malz({
     map: camDoku,
     emissive: 0x264b68,
     emissiveMap: camDoku,
     emissiveIntensity: 0.48,
     side: THREE.DoubleSide,
   });
-  const aydinMat = new THREE.MeshLambertMaterial({
+  const aydinMat = malz({
     color: 0xf4eee0,
     emissive: 0xffd78a,
     emissiveIntensity: 0.62,
   });
-  const tabelaMat = new THREE.MeshLambertMaterial({
+  const tabelaMat = malz({
     map: tabelaDoku,
     emissive: 0xcfe2ff,
     emissiveMap: tabelaDoku,

@@ -42,10 +42,10 @@ function duvar(a, b, h, pos) { const A = [a[0], -a[1]], B = [b[0], -b[1]], dx = 
 
 // Bir bölgenin yol katmanlarını üçgen listeleri olarak verir; ağları oyun.js kurar
 export function yolKatmanlari(z) {
-  const K = { yaya: [], bordur: [], yol: [], tram: [], ray: [], cizgi: [], peron: [], tunel: [] }, agiz = new Set((z.tunel || []).map(anahtar));
+  const K = { yaya: [], tas: [], bordur: [], yol: [], tram: [], ray: [], cizgi: [], peron: [], tunel: [] }, agiz = new Set((z.tunel || []).map(anahtar));
   for (const y of z.yollar) {
     const k = yolTur(y), w = yolGen(y);
-    if (YAYA.test(k)) { yuvarlakSerit(y.p, w, k === 'pedestrian' ? .14 : .15, K.yaya); continue; }
+    if (YAYA.test(k)) { yuvarlakSerit(y.p, w, k === 'pedestrian' ? .14 : .15, k === 'pedestrian' ? K.tas : K.yaya); continue; }
     if (y.kal) yuvarlakSerit(y.p, w + KALDIRIM * 2, .12, K.yaya);
     if (k !== 'track') yuvarlakSerit(y.p, w + .5, .17, K.bordur, agiz);
     yuvarlakSerit(y.p, w, .2 + Math.min(w, 15) / 200, K.yol, agiz);

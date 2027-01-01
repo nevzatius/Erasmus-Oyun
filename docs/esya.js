@@ -1,7 +1,8 @@
 // Yerde duran küçük sürprizler: yanına gelince ya da fareyle üzerine gelince yazısı çıkar
 import * as THREE from 'three';
+import { mat as malz } from './malzeme.js';
 export function esyaKur({ o, bildir, bos, yakinYol }) {
-  const siyah = new THREE.MeshLambertMaterial({ color: 0x17181d }), bilek = new THREE.MeshLambertMaterial({ color: 0x2c2e37 });
+  const siyah = malz({ color: 0x17181d }), bilek = malz({ color: 0x2c2e37 });
   function eldiven() {
     const g = new THREE.Group(), kap = (r, l, x, z, a, m = siyah) => { const k = new THREE.Mesh(new THREE.CapsuleGeometry(r, l, 3, 8).rotateX(Math.PI / 2), m); k.position.set(x, .16, z); k.rotation.y = a; k.castShadow = true; g.add(k); };
     const avuc = new THREE.Mesh(new THREE.SphereGeometry(.5, 12, 8), siyah); avuc.scale.set(.82, .34, .9); avuc.position.y = .17; avuc.castShadow = true; g.add(avuc);

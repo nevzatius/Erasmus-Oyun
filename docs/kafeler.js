@@ -1,5 +1,6 @@
 // Üç özel iç mekân: Manekin (krep), The Brick Coffee Factory (kahveci), Czupito (shot barı)
 import * as THREE from 'three';
+import { mat as malz } from './malzeme.js';
 
 function seri(g, geo, mat, list) {
   if (!list.length) return null;
@@ -61,7 +62,7 @@ function tuglaMat(rx, ry) {
       }
     }
   }, [rx, ry]);
-  return new THREE.MeshLambertMaterial({ map: tex });
+  return malz({ map: tex });
 }
 
 /* ---------- 1. Manekin (sıcak, biraz tiyatro havasında krep restoranı) ---------- */
@@ -169,9 +170,9 @@ function manekinKur({ kutu, nk, kisi, parlak, kure, engel, odaIsik, W, D, g }) {
     odaIsik.push({ m: lm, mod: 'mum', i });
   });
 
-  seri(g, new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({ color: 0xffffff }), bx);
-  seri(g, new THREE.CylinderGeometry(.5, .5, 1, 12), new THREE.MeshLambertMaterial({ color: 0xffffff }), cy);
-  seri(g, new THREE.SphereGeometry(.5, 10, 8), new THREE.MeshLambertMaterial({ color: 0xffffff }), sp);
+  seri(g, new THREE.BoxGeometry(1, 1, 1), malz({ color: 0xffffff }), bx);
+  seri(g, new THREE.CylinderGeometry(.5, .5, 1, 12), malz({ color: 0xffffff }), cy);
+  seri(g, new THREE.SphereGeometry(.5, 10, 8), malz({ color: 0xffffff }), sp);
 
   // Garson ve bir konuk
   kisi(-2.5, -7.1, 0, 3);
@@ -309,9 +310,9 @@ function brickKur({ kutu, nk, kisi, parlak, kure, engel, odaIsik, W, D, g }) {
     odaIsik.push({ m: lm, mod: 'mum', i });
   });
 
-  seri(g, new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({ color: 0xffffff }), bx);
-  seri(g, new THREE.CylinderGeometry(.5, .5, 1, 12), new THREE.MeshLambertMaterial({ color: 0xffffff }), cy);
-  seri(g, new THREE.SphereGeometry(.5, 10, 8), new THREE.MeshLambertMaterial({ color: 0xffffff }), sp);
+  seri(g, new THREE.BoxGeometry(1, 1, 1), malz({ color: 0xffffff }), bx);
+  seri(g, new THREE.CylinderGeometry(.5, .5, 1, 12), malz({ color: 0xffffff }), cy);
+  seri(g, new THREE.SphereGeometry(.5, 10, 8), malz({ color: 0xffffff }), sp);
 
   // Barista ve bir müşteri
   kisi(-1.0, -6.6, 0, 5);
@@ -415,8 +416,8 @@ function czupitoKur({ kutu, nk, kisi, parlak, kure, engel, odaIsik, dans, W, D, 
     shot.push({ p: [8.6, 1.77, mz + .12], s: [.24, .34, .24], c: 0xff2e97 });
   }
 
-  seri(g, new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({ color: 0xffffff }), bx);
-  seri(g, new THREE.CylinderGeometry(.5, .5, 1, 12), new THREE.MeshLambertMaterial({ color: 0xffffff }), cy);
+  seri(g, new THREE.BoxGeometry(1, 1, 1), malz({ color: 0xffffff }), bx);
+  seri(g, new THREE.CylinderGeometry(.5, .5, 1, 12), malz({ color: 0xffffff }), cy);
   seri(g, new THREE.CylinderGeometry(.42, .34, 1, 10), new THREE.MeshBasicMaterial({ color: 0xffffff }), shot);
 
   // Barmen ve birkaç kişi

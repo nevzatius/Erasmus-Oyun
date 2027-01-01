@@ -1,6 +1,7 @@
 // Simge yapılar: Poznański Sarayı kubbeleri, Manufaktura giriş kapısı, EC1 baca ve soğutma kulesi.
 // Tüm konumlar o.veri içindeki gerçek bina çokgenlerinden hesaplanır; yolların üstüne taşmaz.
 import * as THREE from 'three';
+import { mat as malz } from './malzeme.js';
 
 const ARAC_YOL = /^(primary|secondary|tertiary|residential|living_street|unclassified|service)$/;
 
@@ -136,8 +137,8 @@ function poznanskiKubbeleri(o, grup) {
       new THREE.CylinderGeometry(.06, .12, r * .42, 6).translate(x, kTop + r * 1.92, z),
     );
   }
-  ekleMesh(grup, tasG, new THREE.MeshLambertMaterial({ color: 0xd4cbb6 }));
-  ekleMesh(grup, kubbeG, new THREE.MeshLambertMaterial({ color: 0x4b5f58, flatShading: true }));
+  ekleMesh(grup, tasG, malz({ color: 0xd4cbb6 }));
+  ekleMesh(grup, kubbeG, malz({ color: 0x4b5f58, flatShading: true }));
 }
 
 /* ---------- 2. Manufaktura: tuğla kemerli büyük giriş kapısı ve "MANUFAKTURA" yazısı ---------- */
@@ -215,8 +216,8 @@ function manufakturaKapisi(o, grup) {
     ekle(susG, new THREE.BoxGeometry(.42, .38, D + .38).translate(x, 10.65, 0));
   }
 
-  ekleMesh(grup, tuglaG, new THREE.MeshLambertMaterial({ color: 0x9a4632 }));
-  ekleMesh(grup, susG, new THREE.MeshLambertMaterial({ color: 0xd9c8a9 }));
+  ekleMesh(grup, tuglaG, malz({ color: 0x9a4632 }));
+  ekleMesh(grup, susG, malz({ color: 0xd9c8a9 }));
 
   // "MANUFAKTURA" tabelası (ön ve arka yüzde okunur)
   const cv = document.createElement('canvas');
@@ -229,7 +230,7 @@ function manufakturaKapisi(o, grup) {
   g2.fillText('MANUFAKTURA', 256, 51);
   const doku = new THREE.CanvasTexture(cv);
   doku.colorSpace = THREE.SRGBColorSpace; doku.anisotropy = 4;
-  const tabelaMat = new THREE.MeshLambertMaterial({ map: doku, emissive: 0x3b2a1a, emissiveMap: doku, emissiveIntensity: .45 });
+  const tabelaMat = malz({ map: doku, emissive: 0x3b2a1a, emissiveMap: doku, emissiveIntensity: .45 });
   const tabelaGeo = birlestir([
     new THREE.PlaneGeometry(8.9, 1.62).translate(0, 12.18, D / 2 + .12),
     new THREE.PlaneGeometry(8.9, 1.62).rotateY(Math.PI).translate(0, 12.18, -(D / 2 + .12)),
@@ -331,10 +332,10 @@ function ec1Yapilari(o, grup) {
     new THREE.CylinderGeometry(5.04, 4.92, .45, 16).translate(kx, kuleH - .25, kz),
   );
 
-  ekleMesh(grup, bacaTugla, new THREE.MeshLambertMaterial({ color: 0x96422f }));
-  ekleMesh(grup, bacaSus, new THREE.MeshLambertMaterial({ color: 0xd8c6a6 }));
-  ekleMesh(grup, betonG, new THREE.MeshLambertMaterial({ color: 0x9c9890 }));
-  ekleMesh(grup, koyuG, new THREE.MeshLambertMaterial({ color: 0x262932 }));
+  ekleMesh(grup, bacaTugla, malz({ color: 0x96422f }));
+  ekleMesh(grup, bacaSus, malz({ color: 0xd8c6a6 }));
+  ekleMesh(grup, betonG, malz({ color: 0x9c9890 }));
+  ekleMesh(grup, koyuG, malz({ color: 0x262932 }));
 }
 
 /* ---------- 4. Yakın binalar (60 m) ve simgeler: saçak çıkıntısı ve balkon (InstancedMesh, <= 400) ---------- */
@@ -362,8 +363,8 @@ function cepheDetayKur(o, grup) {
     new THREE.BoxGeometry(.14, .22, .56).translate(.82, -.16, .28),
   ]);
 
-  const sacakMat = new THREE.MeshLambertMaterial({ color: 0xe6dfd0 });
-  const balkonMat = new THREE.MeshLambertMaterial({ color: 0xd9d2c4 });
+  const sacakMat = malz({ color: 0xe6dfd0 });
+  const balkonMat = malz({ color: 0xd9d2c4 });
   const sacakMesh = new THREE.InstancedMesh(sacakGeo, sacakMat, MAX_SACAK);
   const balkonMesh = new THREE.InstancedMesh(balkonGeo, balkonMat, MAX_BALKON);
   sacakMesh.count = balkonMesh.count = 0;

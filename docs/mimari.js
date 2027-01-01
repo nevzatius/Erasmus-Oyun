@@ -1,6 +1,7 @@
 // Şehir mimarisi: Piotrkowska 19. yüzyıl eklektik kamienica cepheleri ve Manufaktura kırmızı tuğla iplikhaneleri.
 // Yalnız ek 3B geometri üretir; binaların kendi duvarına, harita verisine ve çarpışmaya dokunmaz.
 import * as THREE from 'three';
+import { mat as malz } from './malzeme.js';
 import { birlestir } from './simgeler.js';
 import { duvar } from './tabela.js';
 
@@ -1317,10 +1318,10 @@ export function mimariKur(o) {
   const g = new THREE.Group();
   g.name = 'mimari';
 
-  const sivaMesh = torbaMesh(SIVA, new THREE.MeshLambertMaterial({ vertexColors: true }), true);
-  const tuglaMesh = torbaMesh(TUGLA, new THREE.MeshLambertMaterial({ vertexColors: true }), true);
-  const metalMesh = torbaMesh(METAL, new THREE.MeshLambertMaterial({ vertexColors: true }), true);
-  const camMesh = torbaMesh(CAM, new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: .60 }), false);
+  const sivaMesh = torbaMesh(SIVA, malz({ vertexColors: true }), true);
+  const tuglaMesh = torbaMesh(TUGLA, malz({ vertexColors: true }), true);
+  const metalMesh = torbaMesh(METAL, malz({ vertexColors: true }), true);
+  const camMesh = torbaMesh(CAM, malz({ vertexColors: true, transparent: true, opacity: .10, roughness: .05 }), false);
 
   for (const [m, ad] of [[sivaMesh, 'siva'], [tuglaMesh, 'tugla'], [metalMesh, 'metal'], [camMesh, 'cam']]) {
     if (m) { m.name = ad; g.add(m); }

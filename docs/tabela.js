@@ -1,7 +1,8 @@
 // Marka tabelaları, mekân neonları ve duvar resimleri. Hepsi kodla çizilir; dışarıdan logo kullanılmaz. Fotoğraflı duvar resimleri: murallar/kaynaklar.html
 import * as THREE from 'three';
+import { mat as malz } from './malzeme.js';
 const YAZI = '"Arial Black","Segoe UI Black",Arial,sans-serif';
-function tuval(w, h, ciz) { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.textAlign = 'center'; g.textBaseline = 'middle'; ciz(g, w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return new THREE.MeshBasicMaterial({ map: t }); }
+function tuval(w, h, ciz) { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.textAlign = 'center'; g.textBaseline = 'middle'; ciz(g, w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return new THREE.MeshBasicMaterial({ map: t, color: 0xa8a8a8 }); }
 function yaz(g, s, x, y, enB, boy, renk, font = YAZI) { do g.font = `${boy}px ${font}`; while (g.measureText(s).width > enB && --boy > 8); g.fillStyle = renk; g.fillText(s, x, y); }
 const neon = (g, s, w, h, renk, zemin) => { g.fillStyle = zemin; g.fillRect(0, 0, w, h); g.strokeStyle = renk; g.lineWidth = 6; g.shadowColor = renk; g.shadowBlur = 22; g.strokeRect(12, 12, w - 24, h - 24); yaz(g, s, w / 2, h / 2 + 4, w - 60, h * .6, renk); g.shadowBlur = 0; g.globalAlpha = .55; yaz(g, s, w / 2, h / 2 + 4, w - 60, h * .6, '#fff'); g.globalAlpha = 1; };
 function bocek(g, x, y, r) {
@@ -44,7 +45,7 @@ function as(o, w, m, en, boy, y) {
 }
 function resim(tohum) {   // özgün duvar resimleri: sekiz farklı kompozisyon
   let r = tohum * 9301 + 7; const R = () => (r = (r * 16807) % 2147483647) / 2147483647, PAL = [['#0f3d5c', '#f2b134', '#ed553b', '#f6e7cb', '#3caea3'], ['#2d1e40', '#ff6f59', '#ffd97d', '#aaf0d1', '#5b6ee1'], ['#16302b', '#f4d35e', '#ee964b', '#faf0ca', '#83c5be'], ['#4a1942', '#eabfcb', '#f5853f', '#fff1d0', '#2a9d8f']][Math.floor(R() * 4)], [z, a, b, c, d] = PAL;
-  return tuval(384, 512, (g, w, h) => {
+  const t = tuval(384, 512, (g, w, h) => {
     g.fillStyle = z; g.fillRect(0, 0, w, h); const daire = (x, y, r, f) => { g.fillStyle = f; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }, elips = (x, y, rx, ry, q, f) => { g.fillStyle = f; g.beginPath(); g.ellipse(x, y, rx, ry, q, 0, 7); g.fill(); };
     for (let i = 0; i < 7; i++) { g.globalAlpha = .28; elips(R() * w, R() * h, 60 + R() * 90, 14 + R() * 26, R() * 3, PAL[1 + i % 4]); } g.globalAlpha = 1;
     switch (tohum % 8) {
@@ -58,6 +59,7 @@ function resim(tohum) {   // özgün duvar resimleri: sekiz farklı kompozisyon
       default: for (let i = 0; i < 16; i++) { const x = i % 4 * 96, y = Math.floor(i / 4) * 128; g.fillStyle = PAL[1 + Math.floor(R() * 4)]; if (i % 3 === 0) g.fillRect(x, y, 96, 128); else if (i % 3 === 1) { g.beginPath(); g.moveTo(x, y); g.lineTo(x + 96, y + 128); g.lineTo(x, y + 128); g.fill(); } else elips(x + 48, y + 64, 44, 58, 0, g.fillStyle); }   // geometrik
     }
   });
+  return malz({ map: t.map });   // tabela gibi parlamaz, güneşten ve lambadan ışık alır
 }
 export async function tabelaKur(o, binalar, dolu) {
   const M = {}, al = k => M[k] ??= MARKA[k](), kap = new Set(), ekle = (ad, p, b, tur, uzun = .5) => {
@@ -67,11 +69,11 @@ export async function tabelaKur(o, binalar, dolu) {
       const en = Math.min(w.L * .95, m === 'lidl' ? 5 : m === 'zabka' ? 8 : 12), boy = en / oran; as(o, w, mat, en, boy, Math.max(boy / 2 + .4, Math.min(b.h - boy / 2 - .3, 4.4)));
       if (m === 'zabka' || m === 'nano') as(o, w, serit, Math.min(w.L * .95, 11), .45, 3);
     }
-  }, serit = new THREE.MeshBasicMaterial({ color: 0x6cff2e });
+  }, serit = new THREE.MeshBasicMaterial({ color: 0x1f5210 });
   for (const y of o.dizin.ozel) ekle(y.ad, y.ad === 'Czupito' ? [-1234, -227] : y.p /* kaydı köşede; tabela Piotrkowska cephesine */, binalar.get(y.bina), y.tur, y.tur === 'kafe' || y.ad === 'Czupito' ? 0 : .5);
   const L = [...binalar.values()]; for (const z of o.veri) for (const m of z.mekanlar) if (marka(m.ad) && !o.dizin.ozel.some(y => marka(y.ad) === marka(m.ad) && Math.hypot(y.p[0] - m.p[0], y.p[1] - m.p[1]) < 30)) { let en = null; for (const b of L) { const d = Math.abs(b.p[0][0] - m.p[0]) + Math.abs(b.p[0][1] - m.p[1]); if (d > 220) continue; const w = duvar(b, m.p); if (w && (!en || w.d < en.d)) en = { d: w.d, b }; } if (en) ekle(m.ad, m.p, en.b); }
   const [mur, foto] = await Promise.all(['muraller', 'mural-foto'].map(async a => (await fetch(`harita/${a}.json`)).json())); let n = 0; const yukle = new THREE.TextureLoader();
-  mur.forEach((m, i) => { const b = binalar.get(m.bina), f = foto[m.bina], w = b && b.h > 5 && (f && gercekDuvar(b, m.p, dolu) || duvar(b, m.p, 5) || duvar(b, m.p, 3)); if (!w) return; const oran = f ? f[1] : .75, boy = Math.min(b.h - 1.2, w.L * .92 / oran, f ? 60 : 24), k = as(o, w, f ? new THREE.MeshLambertMaterial({ color: 0x8d8a84 }) : resim(i), boy * oran, boy, b.h - boy / 2 - .5); k.userData.mural = m; n++;
+  mur.forEach((m, i) => { const b = binalar.get(m.bina), f = foto[m.bina], w = b && b.h > 5 && (f && gercekDuvar(b, m.p, dolu) || duvar(b, m.p, 5) || duvar(b, m.p, 3)); if (!w) return; const oran = f ? f[1] : .75, boy = Math.min(b.h - 1.2, w.L * .92 / oran, f ? 60 : 24), k = as(o, w, f ? malz({ color: 0x8d8a84 }) : resim(i), boy * oran, boy, b.h - boy / 2 - .5); k.userData.mural = m; n++;
     if (f) yukle.load(`murallar/${f[0]}.jpg`, t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; k.material.map = t; k.material.color.set(0xffffff); k.material.needsUpdate = true; o.ciz(); }); });
   o.muralSayisi = n; o.muraller = mur; o.ciz();
 }

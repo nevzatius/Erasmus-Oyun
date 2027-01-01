@@ -4,6 +4,8 @@ import { odaBagla } from './oda.js';
 import { emoteKur } from './emote.js';
 // Oynanış: karakter, çarpışma, araçlar, tramvay, iç mekânlar, görevler, dokunmatik kontrol
 import * as THREE from 'three';
+import { mat as malz } from './malzeme.js';
+import { arabaYap, KLASIK, ADLAR, tramDisi, parkKur } from './tasit.js';
 import { tabelaKur, duvar } from './tabela.js';
 import { yayaKur } from './yayalar.js';
 import { esyaKur } from './esya.js';
@@ -13,9 +15,9 @@ import { introKur } from './intro.js';
 import { gozKur } from './goz.js';
 import { tramIciKur } from './tramici.js';
 const o = window.oyun, $ = s => document.querySelector(s), V3 = THREE.Vector3, dokunmatik = matchMedia('(pointer:coarse)').matches;
-const lam = c => new THREE.MeshLambertMaterial({ color: c });
+const lam = c => malz({ color: c });
 const matHavuz = new Map(), paylasMat = new Set();
-const lamOrtak = c => { let m = matHavuz.get(c); if (!m) { m = new THREE.MeshLambertMaterial({ color: c }); matHavuz.set(c, m); paylasMat.add(m); } return m; };
+const lamOrtak = c => { let m = matHavuz.get(c); if (!m) { m = malz({ color: c }); matHavuz.set(c, m); paylasMat.add(m); } return m; };
 const siluet = new THREE.MeshBasicMaterial({ color: 0xf5c542, transparent: true, opacity: .55, depthFunc: THREE.GreaterDepth, depthWrite: false });
 paylasMat.add(siluet);
 const kutuG = new THREE.BoxGeometry(1, 1, 1);
@@ -48,7 +50,7 @@ const adim = (g, f, k = .75) => { const s = Math.sin(f) * k; g.uz[0].rotation.x 
 const { binalar, binada, dolu, kenar, yakinYol, adimAt, kurtar, inis, acik } = carpismaKur(o.veri);
 const yerler = new Map(o.dizin.ozel.map(y => [y.ad, y]));
 for (const y of yerler.values()) { y.b = binalar.get(y.bina); const w = duvar(y.b, y.p); y.kapi = w ? yakinYol(w.a[0] + w.dx * w.t + w.nx * 6, w.a[1] + w.dy * w.t + w.ny * 6) : yakinYol(...y.p); }   // kapı, kameranın gördüğü cephede
-tabelaKur(o, binalar, (x, y) => dolu(x, y));
+tabelaKur(o, binalar, (x, y) => dolu(x, y)); o.park = parkKur(o.veri, o.sahne, dolu);
 
 /* ---------- Oyuncu ve durum ---------- */
 let kayit = {}; try { kayit = JSON.parse(localStorage.erasmusOyun || '{}'); } catch { }
@@ -61,15 +63,16 @@ function giydir() { if (kr) o.sahne.remove(kr); kr = karakterYap(gorunum, true);
 /* ---------- Bisiklet ve araba ---------- */
 const teker = new THREE.TorusGeometry(.42, .06, 6, 16).rotateY(Math.PI / 2), silindir = new THREE.CylinderGeometry(.5, .5, 1, 12).rotateZ(Math.PI / 2);
 const HIZ = { yaya: 9, bisiklet: 17, araba: 32 }, araclar = [];
+const TUR_RENK = new Map(KLASIK.map(([t, r]) => [r, t]));
 function aracYap(tur, renk) {
   const g = new THREE.Group();
   if (tur === 'bisiklet') { const m = lam(renk); for (const z of [-.62, .62]) kutu(g, 1, 1, 1, 0, .5, z, 0x1f2430, teker); kutu(g, .08, .08, 1.1, 0, .82, 0, m); const e = kutu(g, .08, .6, .08, 0, .8, -.3, m); e.rotation.x = .3; kutu(g, .2, .08, .36, 0, 1.13, -.38, 0x20242e); kutu(g, .08, .65, .08, 0, .92, .55, m); kutu(g, .66, .07, .07, 0, 1.24, .5, 0x20242e); g.add(golge(.7)); }
-  else { const m = lam(renk), cam = lam(0x26344a); kutu(g, 1.8, .6, 4.1, 0, .72, 0, m); kutu(g, 1.58, .56, 2.1, 0, 1.28, -.25, cam); kutu(g, 1.6, .1, 1.9, 0, 1.58, -.25, m); for (const x of [-.85, .85]) for (const z of [-1.25, 1.25]) kutu(g, .26, .7, .7, x, .38, z, 0x171a22, silindir); for (const x of [-.6, .6]) { kutu(g, .36, .16, .06, x, .8, 2.06, new THREE.MeshBasicMaterial({ color: 0xfff2c0 })); kutu(g, .36, .14, .06, x, .8, -2.06, new THREE.MeshBasicMaterial({ color: 0xd02828 })); } const s = golge(1.4); s.scale.z = 1.7; g.add(s); }
-  g.scale.setScalar(tur === 'araba' ? 1.35 : 1.5); return g;
+  else return arabaYap(TUR_RENK.get(renk) || 'polonez', renk);
+  g.scale.setScalar(1.5); return g;
 }
-function aracKoy(tur, x, y, renk, aci = 0) { const a = { tur, x, y, aci, g: aracYap(tur, renk) }; a.g.position.set(x, 0, -y); a.g.rotation.y = aci; o.sahne.add(a.g); araclar.push(a); return a; }
+function aracKoy(tur, x, y, renk, aci = 0) { const a = { tur, x, y, aci, renk, ad: ADLAR[TUR_RENK.get(renk)], g: aracYap(tur, renk) }; a.g.position.set(x, 0, -y); a.g.rotation.y = aci; o.sahne.add(a.g); araclar.push(a); return a; }
 const bos = (x, y, r) => { for (let i = 0; i < 40; i++) { const a = i * 2.4, d = r + i * .35, q = [x + Math.cos(a) * d, y + Math.sin(a) * d]; if (!dolu(...q) && !araclar.some(v => Math.hypot(v.x - q[0], v.y - q[1]) < 4)) return q; } return [x, y]; };
-[...yerler.values()].forEach((y, i) => { const q = bos(...y.kapi, 4); aracKoy('bisiklet', q[0], q[1], [0xe07a2f, 0x2f8f6b, 0x3a6fc4][i % 3], i); if (i % 2 === 0) { const r = bos(...y.kapi, 9); aracKoy('araba', r[0], r[1], [0xb8322a, 0x3b5fa8, 0xd9d9d6, 0x2d3036, 0xd6a436][i % 5], i * .8); } });
+[...yerler.values()].forEach((y, i) => { const q = bos(...y.kapi, 4); aracKoy('bisiklet', q[0], q[1], [0xe07a2f, 0x2f8f6b, 0x3a6fc4][i % 3], i); if (i % 2 === 0) { const r = bos(...y.kapi, 9); aracKoy('araba', r[0], r[1], KLASIK[(i >> 1) % KLASIK.length][1], i * .8); } });
 
 /* ---------- Araba çağırma: en yakın boş araba yoldan gelir ---------- */
 function cagirilabilir() { return !ben.oda && !ben.arac && !ben.tram && !araclar.some(a => a.gel); }
@@ -80,12 +83,12 @@ function arabaCagir() {
   let puan = 0; for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, p = yakinYol(u[0] + Math.cos(a) * 48, u[1] + Math.sin(a) * 48), d = Math.hypot(p[0] - u[0], p[1] - u[1]); if (d > puan && d < 75 && acik(p, u)) { puan = d; bas = p; } }
   if (puan > 8) { const k = 3.2 / puan; son = [u[0] + (bas[0] - u[0]) * k, u[1] + (bas[1] - u[1]) * k]; }   // oyuncunun üstünde değil, az önünde durur
   const a = araclar.filter(v => v.tur === 'araba').sort((p, q) => Math.hypot(p.x - ben.x, p.y - ben.y) - Math.hypot(q.x - ben.x, q.y - ben.y))[0];
-  a.gel = { bas, son, t: 0, sure: Math.max(.8, puan / 17) }; bildir('Araban geliyor');
+  a.g.userData.tasit?.yakin(true); a.g.userData.tasit?.sur(true); a.gel = { bas, son, t: 0, sure: Math.max(.8, puan / 17) }; bildir('Araban geliyor');
 }
 function gelenKare(dt) {
   for (const a of araclar) if (a.gel) {
     const g = a.gel, dx = g.son[0] - g.bas[0], dy = g.son[1] - g.bas[1]; g.t = Math.min(1, g.t + dt / g.sure); const e = 1 - (1 - g.t) ** 2;
-    a.x = g.bas[0] + dx * e; a.y = g.bas[1] + dy * e; if (Math.hypot(dx, dy) > 1) a.aci = Math.atan2(dx, -dy); a.g.position.set(a.x, 0, -a.y); a.g.rotation.y = a.aci; if (g.t >= 1) { a.gel = null; bildir('Araban geldi'); }
+    a.x = g.bas[0] + dx * e; a.y = g.bas[1] + dy * e; if (Math.hypot(dx, dy) > 1) a.aci = Math.atan2(dx, -dy); a.g.position.set(a.x, 0, -a.y); a.g.rotation.y = a.aci; if (g.t >= 1) { a.gel = null; a.g.userData.tasit?.sur(false); bildir('Araban geldi'); }
   }
 }
 
@@ -105,7 +108,7 @@ function ilerle(t, m) {
 }
 const uzunRay = [...ray].sort((a, b) => b.L - a.L);
 for (let i = 0; i < Math.min(14, ray.length); i++) {
-  const g = [0, 1].map(k => { const v = new THREE.Group(), s = lam(0xd8342b), sari = lam(0xf2c230), c = new THREE.MeshBasicMaterial({ color: 0xffe6a8 }); const dis = new THREE.Group(); v.add(dis); v.userData.dis = dis; kutu(dis, 2.5, 1.1, 12, 0, 1, 0, s); kutu(dis, 2.45, 1.1, 11.8, 0, 2.05, 0, c); kutu(dis, 2.5, .5, 12, 0, 2.85, 0, sari); for (let z = -5; z <= 5; z += 2) kutu(dis, 2.54, 1.1, .3, 0, 2.05, z, s); kutu(dis, 1.4, .2, 3, 0, 3.2, 0, 0x4a4f5c); v.scale.setScalar(1.25); o.sahne.add(v); return v; });
+  const g = [0, 1].map(k => { const v = new THREE.Group(), dis = tramDisi(k); v.add(dis); v.userData.dis = dis; v.scale.setScalar(1.25); o.sahne.add(v); return v; });
   tramlar.push({ e: uzunRay[i * 3 % uzunRay.length], s: 5, yon: 1, bekle: 0, sonDurak: null, iz: [], g, x: 0, y: 0 });
 }
 function tramKare(dt) {
@@ -186,7 +189,7 @@ function odaKur(y) {
       pizza(-8.6, 1.13, 5.7); pizza(-8.4, 2.23, 1.2); for (const [x, yy, z] of [[-8.3, 1.4, 4.6], [-8.9, 1.4, 4.9], [-8.2, 2.5, -.6], [-8.2, 2.5, -3.2]]) { kutu(g, .24, .5, .24, x, yy, z, 0xe8a22c); kutu(g, .26, .13, .26, x, yy + .29, z, 0xfff6e0); }
       // Indeks'in karaokecisi: büyük kırmızı yuvarlak gözlük ve sağ elinde mikrofon
       const kg = karakterYap({ ten: SEC.ten[0], sac: SEC.sac[0], ust: '#30343f', alt: SEC.alt[0], bas: 'Yok', cins: 'Erkek', boy: 'Kısa' });
-      const gozMat = new THREE.MeshLambertMaterial({ color: 0xe21c24, emissive: 0x3b0608 });
+      const gozMat = malz({ color: 0xe21c24, emissive: 0x3b0608 });
       const halkaG = new THREE.TorusGeometry(.155, .03, 8, 20);
       for (const sx of [-1, 1]) {
         const halka = new THREE.Mesh(halkaG, gozMat);
@@ -301,7 +304,7 @@ function odaKur(y) {
       // Dönen disko topu
       kutu(g, .08, 1.4, .08, 2.0, 5.9, .6, 0xc8ccd8);
       const top = new THREE.Group(); top.position.set(2.0, 5.1, .6);
-      top.add(new THREE.Mesh(new THREE.IcosahedronGeometry(1.05, 1), new THREE.MeshLambertMaterial({ color: 0xe6eeff, flatShading: true })));
+      top.add(new THREE.Mesh(new THREE.IcosahedronGeometry(1.05, 1), malz({ color: 0xe6eeff, flatShading: true })));
       for (let i = 0; i < 14; i++) { const f = i * 2.399, yk = 1 - (i / 13) * 2, r = Math.sqrt(Math.max(0, 1 - yk * yk)) * 1.06; kutu(top, .24, .24, .24, Math.cos(f) * r, yk * 1.06, Math.sin(f) * r, parlak(i % 2 ? 0xffffff : 0x7ef6ff)); }
       g.add(top); donen.push({ m: top, eksen: 'y', hiz: 1.4 });
       // 80'ler dama tahtası disko pisti (6x5)
@@ -375,7 +378,7 @@ function hedefYer() {
 
 /* ---------- Eylem ---------- */
 let bz; function bildir(m, sure = 2600) { const b = $('#bildirim'); b.textContent = m; b.hidden = false; clearTimeout(bz); bz = setTimeout(() => b.hidden = true, sure); }
-const in_ = () => { const a = ben.arac; if (!a) return; a.x = ben.x; a.y = ben.y; ben.arac = null; const q = inisYeri(ben.x, ben.y, 2.4); ben.x = q[0]; ben.y = q[1]; };
+const in_ = () => { const a = ben.arac; if (!a) return; a.x = ben.x; a.y = ben.y; a.g.userData.tasit?.sur(false); ben.arac = null; const q = inisYeri(ben.x, ben.y, 2.4); ben.x = q[0]; ben.y = q[1]; };
 function eylem() {   // o an yapılabilecek tek eylem: [yazı, işlev]
   if (ben.oda) { const e = ben.oda.E.map(e => [Math.hypot(e.x - ben.x, e.z + ben.y), e]).sort((a, b) => a[0] - b[0])[0]; return e[0] < 2.4 ? [e[1].metin, () => { if (e[1].tur === 'cikis') return cik(); const t = e[1].tur; if (t === 'pist' || t === 'sahne' || t === 'dj') ben.dans = 4; if (t === 'kasa') o.ses?.kasaBip(); if (t === 'sahne' && ben.oda.y.ad === 'Indeks') { o.ses?.sahneBasla(18); if (ben.oda.karaokeci) ben.oda.karaokeci.eslik = 16; } bildir({ yatak: 'Yerleştin', raf: 'Sepete kondu', kasa: 'Ödendi, dziękuję!', masa: ben.oda.y.tur === 'kafe' ? 'Masaya oturdun, keyifli bir mola' : 'Oturdun, ders başlıyor', bar: 'Na zdrowie!', pist: 'Pist senin', sahne: 'Bütün mekân sana eşlik ediyor', bilardo: 'Güzel atış! 8 topu cebe gidiyor', kitap: 'Raftan eski bir Łódź romanı aldın', koltuk: 'Loş ışıkta biraz soluklandın', dj: "80'ler hitleri çalıyor!", vip: 'VIP locada gece devam ediyor', krep: 'Sıcak krep geliyor, smacznego!', kahve: 'Taze kavrulmuş kahven hazır', cam: 'Cam kenarında kahveni yudumluyorsun', shot: 'Renkli shot geldi, na zdrowie!' }[t] || 'Tamam'); ilerlet('kullan', t); }] : null; }
   if (ben.tram) return ben.tram.bekle > 0 ? ['Tramvaydan in', () => tramici.in()] : ['Durakta inebilirsin', () => bildir('Tramvay hareket hâlinde, durağı bekle')];
@@ -385,7 +388,7 @@ function eylem() {   // o an yapılabilecek tek eylem: [yazı, işlev]
   if (y && (istenen || !(a && a[0] < 3)) && !(bisikletIste && a && a[0] < 4)) return [y.ad + ': gir', () => gir(y)];
   if (ben.arac) return [ben.arac.tur === 'araba' ? 'Arabadan in' : 'Bisikletten in', in_];
   const t = tramlar.find(t => Math.hypot(t.x - ben.x, t.y - ben.y) < 15); if (t) return ['Tramvaya bin', () => tramici.bin(t)];
-  if (a && a[0] < 4) return [a[1].tur === 'araba' ? 'Arabaya bin' : 'Bisiklete bin', () => { ben.arac = a[1]; ben.x = a[1].x; ben.y = a[1].y; ben.aci = a[1].aci; ilerlet('bin', a[1].tur); }];
+  if (a && a[0] < 4) return [a[1].tur === 'araba' ? (a[1].ad || 'Araba') + ': bin' : 'Bisiklete bin', () => { ben.arac = a[1]; a[1].g.userData.tasit?.yakin(true); a[1].g.userData.tasit?.sur(true); ben.x = a[1].x; ben.y = a[1].y; ben.aci = a[1].aci; ilerlet('bin', a[1].tur); }];
   return null;
 }
 

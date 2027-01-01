@@ -1,5 +1,6 @@
 // Basecamp 1 (w122355291, Rewolucji 1905 r. 45). Oranlar kuzeybatı köşesi ve avlu fotoğraflarına bakılarak çizildi; güney ve dış doğu yüzleri tahmin.
 import * as THREE from 'three';
+import { mat as malz } from './malzeme.js';
 
 const ID = 'w122355291', H = 20, ZEMIN = 4.1, BANT = 9.3, GOVDE = 18.1;
 // Haritadaki taban, bir iki metrelik girintiler düzlenmiş hali; saat yönünün tersine, x doğu, y kuzey
@@ -81,8 +82,8 @@ export function basecampKur(o) {
   ek(new THREE.BoxGeometry(6, .16, 78).rotateY(.1354).translate(c0[0], .03, -c0[1]), RENK.cim);
   for (let k = 0; k < 110; k++) { const p = nokta(1.2 + R() * 1.6, (R() - .5) * 76), s = .22 + R() * .26; if (Math.hypot(p[0] + 594, p[1] - 970) < 13) continue; ek(new THREE.IcosahedronGeometry(s, 0).scale(1, .8, 1).rotateY(R() * 6).translate(p[0], .1 + s * .5, -p[1]), RENK.cali); }
   const g = new THREE.Group(); g.name = 'basecamp1';
-  const govde = new THREE.Mesh(topla(K, true), new THREE.MeshLambertMaterial({ vertexColors: true })); govde.castShadow = govde.receiveShadow = true;
-  const cam = new THREE.Mesh(topla(CAM), new THREE.MeshLambertMaterial({ color: 0x4a6070 })), im = new THREE.MeshLambertMaterial({ color: 0x5a7080, emissive: 0xffc873, emissiveIntensity: 0 }), isik = new THREE.Mesh(topla(ISIK), im);
+  const govde = new THREE.Mesh(topla(K, true), malz({ vertexColors: true })); govde.castShadow = govde.receiveShadow = true;
+  const cam = new THREE.Mesh(topla(CAM), malz({ color: 0x4a6070 })), im = malz({ color: 0x5a7080, emissive: 0xffc873, emissiveIntensity: 0 }), isik = new THREE.Mesh(topla(ISIK), im);
   isik.onBeforeRender = () => { im.emissiveIntensity = o.geceMi ? .85 : 0; }; g.add(govde, cam, isik);
   const tm = tabela(); for (const [a, e, n, ac, s, y, w, h, dis] of TAB) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), tm); m.rotation.y = ac; m.position.set(a[0] + e[0] * s + n[0] * dis, y + h / 2, -(a[1] + e[1] * s + n[1] * dis)); g.add(m); }
   // görünmez kabuk: haritadaki tıklama ve vurgu çerçevesi için

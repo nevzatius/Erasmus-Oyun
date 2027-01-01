@@ -1,5 +1,6 @@
 // Sokak lambaları: yolların kenarına 35 m arayla InstancedMesh, gece ışık halesi (gündüz hale yok).
 import * as THREE from 'three';
+import { mat as malz } from './malzeme.js';
 
 const LAMBA_YOL = /^(primary|secondary|tertiary|residential|living_street|unclassified|pedestrian)$/;
 const ARALIK = 35;
@@ -68,21 +69,16 @@ export function lambaSistemiKur(YOL, YON) {
     havaHaleGeo.attributes.position.needsUpdate = true;
   }
   bakisAyarla(YON);
-  const yerHaleGeo = new THREE.PlaneGeometry(13.5, 13.5).rotateX(-Math.PI / 2);
 
-  const direkMat = new THREE.MeshLambertMaterial({ color: 0x353c4a });
+  const direkMat = malz({ color: 0x353c4a });
   const ampulMat = new THREE.MeshBasicMaterial({ color: 0xffe6a3 });
   const havaHaleMat = new THREE.MeshBasicMaterial({
     map: haleDoku([[0, 'rgba(255,248,212,1)'], [.26, 'rgba(255,204,110,.58)'], [.58, 'rgba(255,170,70,.16)'], [1, 'rgba(255,150,50,0)']]),
-    transparent: true, opacity: .78, blending: THREE.AdditiveBlending, depthWrite: false,
-  });
-  const yerHaleMat = new THREE.MeshBasicMaterial({
-    map: haleDoku([[0, 'rgba(255,214,132,.85)'], [.38, 'rgba(255,188,92,.42)'], [.72, 'rgba(255,160,65,.11)'], [1, 'rgba(255,145,45,0)']]),
-    transparent: true, opacity: .4, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1,
+    transparent: true, opacity: .22, blending: THREE.AdditiveBlending, depthWrite: false,
   });
 
   const lambaIzgara = new Map();
-  const havaHaleler = [], yerHaleler = [];
+  const havaHaleler = [], tumNoktalar = [];
   let sonGece = true;
   let gozModu = false;
   let toplam = 0;
@@ -168,12 +164,11 @@ export function lambaSistemiKur(YOL, YON) {
 
     const n = noktalar.length;
     if (!n) return 0;
-    toplam += n;
+    toplam += n; tumNoktalar.push(...noktalar);
 
     const direk = new THREE.InstancedMesh(direkGeo, direkMat, n);
     const ampul = new THREE.InstancedMesh(ampulGeo, ampulMat, n);
     const havaHale = new THREE.InstancedMesh(havaHaleGeo, havaHaleMat, n);
-    const yerHale = new THREE.InstancedMesh(yerHaleGeo, yerHaleMat, n);
 
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), pos = new THREE.Vector3(), olc = new THREE.Vector3(1, 1, 1), eksen = new THREE.Vector3(0, 1, 0);
     for (let i = 0; i < n; i++) {
@@ -186,27 +181,21 @@ export function lambaSistemiKur(YOL, YON) {
       const hx = lx + ix * 1.25, hz = -(ly + iy * 1.25);
       m4.makeTranslation(hx, 5.95, hz);
       havaHale.setMatrixAt(i, m4);
-      m4.makeTranslation(hx, .42, hz);
-      yerHale.setMatrixAt(i, m4);
     }
-    direk.instanceMatrix.needsUpdate = ampul.instanceMatrix.needsUpdate = havaHale.instanceMatrix.needsUpdate = yerHale.instanceMatrix.needsUpdate = true;
-    direk.frustumCulled = ampul.frustumCulled = havaHale.frustumCulled = yerHale.frustumCulled = false;
+    direk.instanceMatrix.needsUpdate = ampul.instanceMatrix.needsUpdate = havaHale.instanceMatrix.needsUpdate = true;
+    direk.frustumCulled = ampul.frustumCulled = havaHale.frustumCulled = false;
     havaHale.renderOrder = 2;
-    yerHale.renderOrder = 1;
     havaHale.visible = sonGece && !gozModu;
-    yerHale.visible = sonGece;
 
     havaHaleler.push(havaHale);
-    yerHaleler.push(yerHale);
-    grup.add(direk, ampul, havaHale, yerHale);
+    grup.add(direk, ampul, havaHale);
     return n;
   }
 
   function geceAyarla(n) {
     sonGece = !!n;
-    ampulMat.color.setHex(sonGece ? 0xffe6a3 : 0x7c828f);
+    ampulMat.color.setHex(sonGece ? 0xffd08a : 0x7c828f).multiplyScalar(sonGece ? 5 : 1);
     for (const h of havaHaleler) h.visible = sonGece && !gozModu;
-    for (const h of yerHaleler) h.visible = sonGece;
   }
 
   function gozAyarla(etkin) {
@@ -214,5 +203,5 @@ export function lambaSistemiKur(YOL, YON) {
     for (const h of havaHaleler) h.visible = sonGece && !gozModu;
   }
 
-  return { bolgeEkle, geceAyarla, gozAyarla, bakisAyarla, get sayi() { return toplam; } };
+  return { bolgeEkle, geceAyarla, gozAyarla, bakisAyarla, noktalar: tumNoktalar, get sayi() { return toplam; } };
 }

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mat as malz } from './malzeme.js';
 import { birlestir } from './simgeler.js';
 
 // OSM tabanları ve girişin karşısındaki ziyaret noktaları. Yükseklikler temsili.
@@ -102,7 +103,7 @@ export function tarihiKur(b, grup) {
     halka(bakir,-909,-76,h+16,4.8,12,.22,8); hac(-909,-76,h+28,1.25);
   }
   for(const [color,geo] of parcalar){
-    const m=new THREE.Mesh(birlestir(geo),new THREE.MeshLambertMaterial({color}));
+    const m=new THREE.Mesh(birlestir(geo),malz({color}));
     m.name=ad; m.castShadow=m.receiveShadow=true; grup.add(m);
   }
 }

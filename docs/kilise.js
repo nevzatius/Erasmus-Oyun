@@ -1,5 +1,6 @@
 // Kościół św. Teresy od Dzieciątka Jezus i św. Jana Bosko (w103651313). Oranlar Vikipedi'deki kuzey cephesi fotoğrafına bakılarak çizildi; doğu, güney ve batı yüzleri tahmin.
 import * as THREE from 'three';
+import { mat as malz } from './malzeme.js';
 import { birlestir } from './simgeler.js';
 
 function doku(ciz, tekrar) { const c = document.createElement('canvas'); c.width = c.height = 256; ciz(c.getContext('2d')); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1 / tekrar, 1 / tekrar); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
@@ -54,6 +55,6 @@ export function kiliseKur(o) {
   sil(T, mx, my, 11.4, 11.8, h, 1.6, 8); kubbe(mx, my, 9.6, h + 1.4, 11, 24, .92, false);
   for (const s of [-1, 1]) for (const t of [-1, 1]) { const [x, y] = nokta(s * 14.6, t * 15.2); T.push(new THREE.BoxGeometry(8, 1.2, 8).rotateY(.13).translate(x, h + .6, -y)); kubbe(x, y, 3.1, h + 1.1, 5.6, 10, 1, true); }
   const g = new THREE.Group(), ek = (L, m) => { const k = new THREE.Mesh(uvKur(birlestir(L)), m); k.castShadow = k.receiveShadow = true; g.add(k); };
-  ek(T, new THREE.MeshLambertMaterial({ map: doku(beton, 4) })); ek(C, new THREE.MeshLambertMaterial({ map: doku(bakir, 7) })); ek(H, new THREE.MeshLambertMaterial({ color: 0x343d42 })); ek(B, new THREE.MeshLambertMaterial({ color: 0x2b2b2d }));
+  ek(T, malz({ map: doku(beton, 4) })); ek(C, malz({ map: doku(bakir, 7) })); ek(H, malz({ color: 0x343d42 })); ek(B, malz({ color: 0x2b2b2d }));
   g.name = 'teresa'; o.sahne.add(g); o.ciz(); return g;
 }

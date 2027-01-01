@@ -1,52 +1,15 @@
 // Göz hizası kamera (70° PerspectiveCamera), gök kubbe, sis, pointer lock / dokunmatik bakış, bisiklet ve araba kokpiti
 import * as THREE from 'three';
+import { mat as malz } from './malzeme.js';
+import { gokKubbeYap } from './gok.js';
 
 const KAYIT = 'erasmusGoz';
 const DIKEY_SINIR = 80 * Math.PI / 180;
 const dokunmatik = matchMedia('(pointer:coarse)').matches;
 const $ = s => document.querySelector(s);
 
-function gokKubbeYap() {
-  const geo = new THREE.SphereGeometry(1350, 24, 14);
-  const mat = new THREE.ShaderMaterial({
-    side: THREE.BackSide,
-    depthWrite: false,
-    fog: false,
-    uniforms: {
-      ustRenk: { value: new THREE.Color(0x0c1124) },
-      ufukRenk: { value: new THREE.Color(0x212c4a) },
-      altRenk: { value: new THREE.Color(0x141a2e) },
-    },
-    vertexShader: `
-      varying vec3 vYon;
-      void main() {
-        vYon = normalize(position);
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-      }
-    `,
-    fragmentShader: `
-      uniform vec3 ustRenk;
-      uniform vec3 ufukRenk;
-      uniform vec3 altRenk;
-      varying vec3 vYon;
-      void main() {
-        float y = vYon.y;
-        vec3 c = y >= 0.0
-          ? mix(ufukRenk, ustRenk, pow(clamp(y, 0.0, 1.0), 0.58))
-          : mix(ufukRenk, altRenk, clamp(-y * 3.5, 0.0, 1.0));
-        gl_FragColor = vec4(c, 1.0);
-      }
-    `,
-  });
-  const m = new THREE.Mesh(geo, mat);
-  m.frustumCulled = false;
-  m.renderOrder = -1;
-  m.visible = false;
-  return { m, mat };
-}
-
 function kokpitlerKur() {
-  const lam = c => new THREE.MeshLambertMaterial({ color: c });
+  const lam = c => malz({ color: c });
   const kutuG = new THREE.BoxGeometry(1, 1, 1);
   const ekle = (g, w, h, d, x, y, z, m, geo) => {
     const k = new THREE.Mesh(geo || kutuG, m.isMaterial ? m : lam(m));
@@ -122,10 +85,10 @@ function kokpitlerKur() {
 }
 
 export function gozKur(o) {
-  const pkam = new THREE.PerspectiveCamera(70, innerWidth / Math.max(1, innerHeight), .1, 1400);
+  const pkam = new THREE.PerspectiveCamera(70, innerWidth / Math.max(1, innerHeight), dokunmatik ? .2 : .25, 1500);
   pkam.rotation.order = 'YXZ';
 
-  const { m: gokKubbe, mat: gokMat } = gokKubbeYap();
+  const gokKubbe = gokKubbeYap();
   o.sahne.add(gokKubbe);
 
   const sis = new THREE.Fog(0x212c4a, 500, 1300);
@@ -157,26 +120,12 @@ export function gozKur(o) {
   }
 
   // Gök kubbe ve sis renklerini isik() ile senkron tut
-  const _ust = new THREE.Color(), _ufuk = new THREE.Color(), _alt = new THREE.Color();
+  const _bulut = new THREE.Color();
   function isikGuncelle(geceMi, ortam) {
-    const n = geceMi && !ortam.icerde;
-    const b = ortam.icerde ? 0 : (ortam.bulut || 0);
-    if (n) {
-      _ust.setHex(0x0b1022).lerp(new THREE.Color(0x161b28), b);
-      _ufuk.setHex(0x222e4e).lerp(new THREE.Color(0x293040), b);
-      _alt.setHex(0x101526);
-    } else {
-      _ust.setHex(0x5288c4).lerp(new THREE.Color(0x7c8a98), b);
-      _ufuk.setHex(0xd4e5f0).lerp(new THREE.Color(0xb0bac2), b);
-      _alt.setHex(0x9cb0bc).lerp(new THREE.Color(0x8c969e), b);
-    }
-    gokMat.uniforms.ustRenk.value.copy(_ust);
-    gokMat.uniforms.ufukRenk.value.copy(_ufuk);
-    gokMat.uniforms.altRenk.value.copy(_alt);
-    sis.color.copy(_ufuk);
-    // Telefonda göz hizasında uzak bölgeler gizlendiği için sis hafif daha yakında başlar
-    sis.near = dokunmatik ? 320 : 500;
-    sis.far = dokunmatik ? 820 : 1300;
+    const n = geceMi && !ortam.icerde, b = ortam.icerde ? 0 : (ortam.bulut || 0);
+    if (n) sis.color.setRGB(.030, .026, .028); else sis.color.setRGB(.50, .58, .66).lerp(_bulut.setRGB(.44, .48, .53), b);
+    // Telefonda göz hizasında uzak bölgeler gizlendiği için sis daha yakında kapanır
+    sis.near = n ? 20 : 30; sis.far = dokunmatik ? 520 : (n ? 480 : 950) * (ortam.yagmur ? .75 : 1);
     if (etkin) {
       o.sahne.fog = ortam.icerde ? null : sis;
       gokKubbe.visible = !ortam.icerde;
